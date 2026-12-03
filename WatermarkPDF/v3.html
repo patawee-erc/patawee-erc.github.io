@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PDF Studio — ลายน้ำ &amp; เลขหน้า</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4726/4726010.png">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --p: #4f46e5;
+            --pl: #eef2ff;
+            --g1: #f3f4f6;
+            --g2: #e5e7eb;
+            --g5: #6b7280;
+            --g8: #1f2937;
+            --ok: #059669
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0
+        }
+
+        body {
+            font: 14px/1.5 Sarabun, system-ui, sans-serif;
+            color: var(--g8);
+            background: #f5f6fa;
+            display: flex;
+            flex-direction: column
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            background: #fff;
+            border-bottom: 1px solid var(--g2)
+        }
+
+        .logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--p);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 13px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .brand small {
+            color: var(--g5)
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .chip {
+            background: var(--g1);
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 12px;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .app {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 350px 1fr
+        }
+
+        aside {
+            overflow: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #fff;
+            border-right: 1px solid var(--g2)
+        }
+
+        .card {
+            border: 1px solid var(--g2);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 14px
+        }
+
+        fieldset {
+            border: 0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0
+        }
+
+        fieldset:disabled {
+            opacity: .4;
+            pointer-events: none
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        label.row {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 8px
+        }
+
+        label small {
+            font-weight: 400;
+            color: var(--g5);
+            line-height: 1.4
+        }
+
+        .lh {
+            display: flex;
+            justify-content: space-between
+        }
+
+        output {
+            color: var(--p);
+            font-weight: 800
+        }
+
+        input[type=text],
+        input[type=number],
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid var(--g2);
+            border-radius: 9px;
+            font: inherit;
+            background: #fff
+        }
+
+        textarea {
+            resize: none
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus,
+        button:focus-visible,
+        #mk:focus-visible {
+            outline: 3px solid #c7d2fe;
+            border-color: var(--p)
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--p)
+        }
+
+        input[type=checkbox] {
+            accent-color: var(--p);
+            margin-top: 4px
+        }
+
+        .cols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px
+        }
+
+        label.cc {
+            font-weight: 400;
+            align-items: center
+        }
+
+        .cc input {
+            margin: 0
+        }
+
+        .cc i {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, .15)
+        }
+
+        .nw {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            color: var(--p);
+            font-weight: 800
+        }
+
+        input.num {
+            width: 70px;
+            padding: 3px 6px;
+            text-align: center;
+            font-weight: 800;
+            color: var(--p);
+            background: var(--pl);
+            border-color: #c7d2fe
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--g8);
+            background: var(--g1);
+            display: inline-block;
+            text-align: center
+        }
+
+        .btn:hover {
+            filter: brightness(.96)
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: wait
+        }
+
+        .pri {
+            background: var(--p);
+            color: #fff;
+            padding: 11px 28px
+        }
+
+        .ok {
+            background: var(--ok);
+            color: #fff
+        }
+
+        .pos {
+            display: grid;
+            grid-template-columns: repeat(3, 34px);
+            gap: 4px
+        }
+
+        .pos button {
+            height: 26px;
+            border: 1.5px solid var(--g2);
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer
+        }
+
+        .pos button:hover {
+            background: var(--pl);
+            border-color: var(--p)
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0
+        }
+
+        .bar,
+        .foot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: #fff
+        }
+
+        .bar {
+            border-bottom: 1px solid var(--g2)
+        }
+
+        .foot {
+            border-top: 1px solid var(--g2);
+            padding: 10px 16px
+        }
+
+        .bar button {
+            width: 32px;
+            height: 32px;
+            padding: 0
+        }
+
+        #note {
+            color: #b45309;
+            font-size: 12.5px
+        }
+
+        #prog {
+            flex: 1;
+            height: 8px;
+            border-radius: 9px;
+            background: var(--g1);
+            overflow: hidden
+        }
+
+        #prog i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--p);
+            transition: width .2s
+        }
+
+        #stage {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: var(--g1) radial-gradient(#d1d5db 1px, transparent 1px) 0 0/20px 20px
+        }
+
+        #drop {
+            width: min(440px, 86%);
+            padding: 44px 20px;
+            border: 2px dashed #a5b4fc;
+            border-radius: 16px;
+            background: #fff;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        #drop.over,
+        #drop:hover {
+            background: var(--pl);
+            border-color: var(--p)
+        }
+
+        #drop span {
+            color: var(--g5)
+        }
+
+        #drop div {
+            font-size: 34px
+        }
+
+        #sheet {
+            position: relative;
+            background: #fff;
+            box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .25)
+        }
+
+        #sheet canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%
+        }
+
+        #mk {
+            position: absolute;
+            outline: 1.5px dashed var(--p);
+            background: rgba(99, 102, 241, .12);
+            cursor: grab;
+            touch-action: none
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translate(-50%, 90px);
+            background: var(--g8);
+            color: #fff;
+            padding: 11px 20px;
+            border-radius: 12px;
+            opacity: 0;
+            transition: .3s;
+            z-index: 9;
+            pointer-events: none;
+            font-weight: 600
+        }
+
+        #toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1
+        }
+
+        #toast.err {
+            background: #dc2626
+        }
+
+        @media(max-width:900px) {
+            .app {
+                grid-template-columns: 1fr;
+                overflow: auto
+            }
+
+            main {
+                order: -1;
+                height: 78vh
+            }
+
+            aside {
+                border: 0
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top">
+        <div class="brand"><span class="logo">PS</span><b>PDF Studio</b><small>ลายน้ำ &amp; เลขหน้า</small></div>
+        <span id="fname" class="chip" hidden></span>
+        <div class="sp"></div>
+    </header>
+    <div class="app">
+        <aside id="panel">
+            <section class="card">
+                <h3>ไฟล์และการใช้งาน</h3>
+                <button class="btn" id="pick">📄 เลือกไฟล์ PDF</button>
+                <label>ฟอนต์
+   <select id="font" data-s><option value="Sarabun">สารบรรณ (Sarabun)</option><option value="Mitr">มิตร (Mitr)</option><option value="Chakra">ชาตราเพชร (Chakra Petch)</option></select></label>
+            </section>
+            <section class="card">
+                <h3><label class="row"><input type="checkbox" id="wm" data-s checked> เปิดใช้ลายน้ำ</label></h3>
+                <fieldset id="wmf">
+                    <label>ข้อความ (สูงสุด 5 บรรทัด)<textarea id="text" data-s rows="3">เอกสารลับเฉพาะ</textarea></label>
+                    <div class="two">
+                        <label>รูปแบบ<select id="pat" data-s><option value="grid">เต็มหน้า แถวตรง</option><option value="zig">เต็มหน้า สลับฟันปลา</option><option value="center">ตรงกลาง 1 จุด</option></select></label>
+                        <label>การจัดข้อความ<select id="align" data-s><option value="center">กลาง</option><option value="left">ชิดซ้าย</option><option value="right">ชิดขวา</option></select></label>
+                    </div>
+                    <label>สี<div class="cols" data-for="wcol"></div><input type="hidden" id="wcol" data-s value="gray"></label>
+                    <label><span class="lh">ขนาดตัวอักษร<output for="size"></output></span><input type="range" id="size" data-s min="10" max="150" value="40"></label>
+                    <label><span class="lh">ความเข้ม<output for="op"></output></span><input type="range" id="op" data-s data-u="%" min="5" max="100" step="5" value="30"></label>
+                    <label><span class="lh">องศาเอียง<output for="angle"></output></span><input type="range" id="angle" data-s data-u="°" min="-180" max="180" value="45"></label>
+                    <label><span class="lh">ระยะห่าง<output for="gap"></output></span><input type="range" id="gap" data-s data-u="px" min="0" max="300" step="10" value="60"></label>
+                    <label class="row"><input type="checkbox" id="flip" data-s> พลิกลายน้ำกลับหัว</label>
+                    <label class="row"><input type="checkbox" id="lock" data-s checked><span>ล็อกลายน้ำ (ลบออกไม่ได้)<small>แปลงหน้าที่ใส่ลายน้ำเป็นภาพ จึงลบหรือแก้ลายน้ำไม่ได้ แต่ข้อความหน้านั้นจะเลือก/ค้นหาไม่ได้ และไฟล์ใหญ่ขึ้น</small></span></label>
+                    <label id="dpiw">ความละเอียดภาพ<select id="dpi" data-s><option value="150">150 DPI (ไฟล์เล็ก)</option><option value="200" selected>200 DPI (แนะนำ)</option><option value="300">300 DPI (คมชัด)</option></select></label>
+                </fieldset>
+            </section>
+            <section class="card">
+                <h3><label class="row"><input type="checkbox" id="pn" data-s> เปิดใช้เลขหน้า</label></h3>
+                <fieldset id="pnf">
+                    <label>รูปแบบข้อความ<input type="text" id="fmt" data-s value="หน้า {page}"><small>{page} = เลขหน้า, {total} = เลขหน้าสุดท้าย</small></label>
+                    <div class="two">
+                        <label>เลขหน้าเริ่มต้น<input type="number" id="start" data-s value="1"></label>
+                        <label>ชนิดตัวเลข<select id="nt" data-s><option value="ar">อารบิก 1 2 3</option><option value="th">ไทย ๑ ๒ ๓</option></select></label>
+                    </div>
+                    <label>สี<div class="cols" data-for="pcol"></div><input type="hidden" id="pcol" data-s value="black"></label>
+                    <label class="row"><input type="checkbox" id="pflip" data-s> พลิกกลับหัว</label>
+                    <label><span class="lh">ขนาดตัวอักษร<output for="psize"></output></span><input type="range" id="psize" data-s min="8" max="36" value="14"></label>
+                    <label>ตำแหน่งด่วน (หรือลากกล่องบนพรีวิว)<div class="pos" id="pos"></div></label>
+                </fieldset>
+            </section>
+        </aside>
+        <main>
+            <div class="bar">
+                <button class="btn" id="prev" aria-label="หน้าก่อนหน้า">‹</button><span id="pg">ยังไม่ได้เลือกไฟล์</span><button class="btn" id="next" aria-label="หน้าถัดไป">›</button><span class="sp"></span><span id="note"></span>
+            </div>
+            <div id="stage">
+                <div id="drop">
+                    <div>📄</div><b>ลากไฟล์ PDF มาวางที่นี่</b><span>หรือคลิกเพื่อเลือกไฟล์</span>
+                </div>
+                <div id="sheet" hidden><canvas id="base"></canvas><canvas id="ov"></canvas>
+                    <div id="mk" tabindex="0" title="ลากเพื่อย้ายเลขหน้า"></div>
+                </div>
+            </div>
+            <div class="foot">
+                <div id="prog"><i></i></div><button class="btn pri" id="go">✨ สร้างไฟล์ PDF</button>
+            </div>
+        </main>
+    </div>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    <div id="toast" role="status"></div>
+    <script>
+        const $=i=>document.getElementById(i),V=i=>{const e=$(i);return e.type=='checkbox'?e.checked:e.value};
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const COL={gray:'#808080',black:'#111827',red:'#dc2626',blue:'#2563eb'};
+const FONTS={Sarabun:'sarabun/Sarabun-Regular.ttf',Mitr:'mitr/Mitr-Regular.ttf',Chakra:'chakrapetch/ChakraPetch-Regular.ttf'};
+const BASES=['https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/','https://raw.githubusercontent.com/google/fonts/main/ofl/'];
+const KEY='pdfstudio.v2',clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+let S={doc:null,n:0,cur:0,k:1,vw:0,vh:0,rk:''},pos={x:50,y:95,al:'center'},tk=0,fb={},dg=null;
+const mc=document.createElement('canvas').getContext('2d');
+const fam=()=>'PS-'+V('font'),W=(t,s)=>{mc.font=`${s}px "${fam()}"`;return mc.measureText(t).width};
+const toTh=s=>s.replace(/\d/g,d=>'๐๑๒๓๔๕๖๗๘๙'[d]);
+function toast(m,e){const t=$('toast');t.textContent=m;t.className='show'+(e?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
+async function font(n){if(fb[n])return fb[n];
+ for(const b of BASES){try{const r=await fetch(b+FONTS[n]);if(!r.ok)continue;const buf=await r.arrayBuffer(),ff=new FontFace('PS-'+n,buf);await ff.load();document.fonts.add(ff);return fb[n]=buf}catch(e){}}
+ throw new Error('โหลดฟอนต์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
+function cfg(){return{wm:V('wm'),pn:V('pn'),font:V('font'),range:'',text:V('text'),align:V('align'),pat:V('pat'),wcol:COL[V('wcol')],size:+V('size'),op:V('op')/100,angle:+V('angle'),gap:+V('gap'),flip:V('flip'),lock:V('lock'),dpi:+V('dpi'),fmt:V('fmt'),start:+V('start')||0,th:V('nt')=='th',pcol:COL[V('pcol')],psize:+V('psize'),pflip:V('pflip')}}
+function range(s,n){const o=new Set();if(!s.trim()){for(let i=0;i<n;i++)o.add(i);return o}
+ s.split(/[,\s]+/).forEach(p=>{const m=p.match(/^(\d+)(?:-(\d*))?$/);if(!m)return;const a=+m[1],b=m[2]===undefined?a:m[2]===''?n:+m[2];for(let i=Math.max(a,1);i<=Math.min(b,n);i++)o.add(i-1)});return o}
+function plan(){const c=cfg(),idx=[...range(c.range,S.n)].sort((a,b)=>a-b);return{c,idx,rank:new Map(idx.map((v,i)=>[v,i]))}}
+function numFor(i,P){if(!P.c.pn||!P.rank.has(i))return null;const c=P.c,t=c.fmt.replace(/\{page\}/g,c.start+P.rank.get(i)).replace(/\{total\}/g,c.start+P.idx.length-1);return c.th?toTh(t):t}
+function pnBox(vw,vh,t,c){const s=c.psize,w=W(t,s),f=c.pflip,sh=pos.al=='left'?w/2:pos.al=='right'?-w/2:0;return{w,s,sh,f,cx:pos.x/100*vw+(f?-sh:sh),cy:pos.y/100*vh}}
+function layout(vw,vh,num,c){const R=[];
+ if(c.wm&&c.text.trim()){
+  const L=c.text.split('\n').slice(0,5),s=c.size,lh=s*1.2,ws=L.map(t=>W(t,s)),mw=Math.max(...ws),n=L.length;
+  const a=c.angle+(c.flip?180:0),r=a*Math.PI/180,co=Math.cos(r),si=Math.sin(r);
+  const bw=Math.abs(mw*co)+Math.abs(n*lh*si),bh=Math.abs(mw*si)+Math.abs(n*lh*co);
+  const tile=(cx,cy)=>L.forEach((t,i)=>{const lx=c.align=='left'?-mw/2:c.align=='right'?mw/2-ws[i]:-ws[i]/2,up=-((i-(n-1)/2)*lh+.32*s);
+   R.push({t,x:cx+lx*co-up*si,y:cy-(lx*si+up*co),a,s,col:c.wcol,op:c.op})});
+  if(c.pat=='center')tile(vw/2,vh/2);
+  else{const sx=Math.max(bw+c.gap,10),sy=Math.max(bh+c.gap,10);
+   for(let m=Math.ceil((-bh/2-vh/2)/sy);m<=Math.floor((vh/2+bh/2)/sy);m++){
+    const off=c.pat=='zig'&&(m&1)?sx/2:0;
+    for(let k=Math.ceil((-bw/2-vw/2-off)/sx);k<=Math.floor((vw/2+bw/2-off)/sx);k++)tile(vw/2+off+k*sx,vh/2+m*sy)}}}
+ if(num!=null){const b=pnBox(vw,vh,num,c);R.push({t:num,x:b.cx+(b.f?b.w/2:-b.w/2),y:b.cy+(b.f?-.32:.32)*b.s,a:b.f?180:0,s:b.s,col:c.pcol,op:1})}
+ return R}
+function paint(x,R,sc){R.forEach(r=>{x.save();x.font=`${r.s*sc}px "${fam()}"`;x.fillStyle=r.col;x.globalAlpha=r.op;x.translate(r.x*sc,r.y*sc);x.rotate(-r.a*Math.PI/180);x.fillText(r.t,0,0);x.restore()})}
+async function base(){if(!S.doc)return;const my=++tk;S.task&&S.task.cancel();
+ const pg=await S.doc.getPage(S.cur+1);if(my!=tk)return;
+ const v0=pg.getViewport({scale:1}),st=$('stage'),k=Math.max(.1,Math.min((st.clientWidth-40)/v0.width,(st.clientHeight-40)/v0.height)),d=devicePixelRatio||1,v=pg.getViewport({scale:k*d});
+ S.k=k;S.vw=v0.width;S.vh=v0.height;
+ const b=$('base'),o=$('ov'),sh=$('sheet');sh.style.width=v0.width*k+'px';sh.style.height=v0.height*k+'px';
+ b.width=o.width=Math.round(v.width);b.height=o.height=Math.round(v.height);
+ S.task=pg.render({canvasContext:b.getContext('2d'),viewport:v});
+ try{await S.task.promise}catch(e){return}
+ if(my==tk)ov()}
+function ov(){if(!S.doc||!S.vw)return;const c=cfg(),P=plan(),o=$('ov'),x=o.getContext('2d'),mk=$('mk'),inr=P.rank.has(S.cur);
+ x.clearRect(0,0,o.width,o.height);$('note').textContent=inr?'':'หน้านี้อยู่นอกช่วงที่เลือก';mk.hidden=true;
+ if(!inr)return;const num=numFor(S.cur,P);paint(x,layout(S.vw,S.vh,num,c),S.k*(devicePixelRatio||1));
+ if(num!=null){const b=pnBox(S.vw,S.vh,num,c),k=S.k;Object.assign(mk.style,{left:(b.cx-b.w/2)*k+'px',top:(b.cy-b.s/2)*k+'px',width:b.w*k+'px',height:b.s*k+'px'});mk.hidden=false}}
+function pager(){$('pg').textContent=S.doc?`หน้า ${S.cur+1} / ${S.n}`:'ยังไม่ได้เลือกไฟล์'}
+$('prev').onclick=()=>{if(S.doc&&S.cur>0){S.cur--;pager();base()}};
+$('next').onclick=()=>{if(S.doc&&S.cur<S.n-1){S.cur++;pager();base()}};
+const mk=$('mk'),gp=e=>{const r=$('sheet').getBoundingClientRect();return[(e.clientX-r.left)/S.k,(e.clientY-r.top)/S.k]};
+const cur=()=>{const P=plan();return pnBox(S.vw,S.vh,numFor(S.cur,P),P.c)};
+mk.onpointerdown=e=>{const b=cur(),[x,y]=gp(e);dg=[x-b.cx,y-b.cy];mk.setPointerCapture(e.pointerId);e.preventDefault()};
+mk.onpointermove=e=>{if(!dg)return;const b=cur(),[x,y]=gp(e),cx=clamp(x-dg[0],b.w/2,S.vw-b.w/2),cy=clamp(y-dg[1],b.s/2,S.vh-b.s/2);
+ pos.x=(cx-(b.f?-b.sh:b.sh))/S.vw*100;pos.y=cy/S.vh*100;ov()};
+mk.onpointerup=()=>{dg=null;save()};
+mk.onkeydown=e=>{const m={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];if(!m)return;pos.x=clamp(pos.x+m[0],0,100);pos.y=clamp(pos.y+m[1],0,100);ov();save();e.preventDefault()};
+[5,50,95].forEach(y=>[8,50,92].forEach(x=>{const b=document.createElement('button');b.type='button';b.title='วางเลขหน้าที่ตำแหน่งนี้';
+ b.onclick=()=>{pos={x,y,al:x==8?'left':x==92?'right':'center'};ov();save()};$('pos').append(b)}));
+function save(){try{const o={pos};document.querySelectorAll('[data-s]').forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');document.querySelectorAll('[data-s]').forEach(e=>{if(e.id in o)e.type=='checkbox'?e.checked=o[e.id]:e.value=o[e.id]});if(o.pos)pos=o.pos}catch(e){}}
+function sync(){$('wmf').disabled=!V('wm');$('pnf').disabled=!V('pn');$('dpiw').hidden=!V('lock');
+ document.querySelectorAll('input.num').forEach(n=>{if(document.activeElement!==n)n.value=$(n.dataset.r).value});paintCols()}
+function paintCols(){document.querySelectorAll('.cols').forEach(d=>{const v=$(d.dataset.for).value;d.querySelectorAll('input').forEach(i=>i.checked=i.value==v)})}
+$('panel').addEventListener('input',e=>{const t=e.target;
+ if(t.id=='text'&&t.value.split('\n').length>5)t.value=t.value.split('\n').slice(0,5).join('\n');
+ sync();save();if(t.id=='font')font(V('font')).then(ov).catch(x=>toast(x.message,1));else ov()});
+async function open(f){
+ if(!f||!(f.type=='application/pdf'||/\.pdf$/i.test(f.name)))return toast('กรุณาเลือกไฟล์ .pdf เท่านั้น',1);
+ try{const bytes=await f.arrayBuffer();
+  try{await PDFLib.PDFDocument.load(bytes)}catch(e){throw new Error(/encrypt/i.test(e.message)?'ไฟล์นี้ตั้งรหัสผ่านไว้ กรุณาปลดล็อกก่อนนำเข้า':'อ่านไฟล์ PDF ไม่ได้ ไฟล์อาจเสียหาย')}
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(bytes.slice(0))}).promise;
+  await font(V('font'));
+  S={...S,bytes,doc,n:doc.numPages,cur:0,name:f.name};
+  $('drop').hidden=true;$('sheet').hidden=false;$('fname').hidden=false;$('fname').textContent=f.name;
+  pager();base();toast('โหลดไฟล์แล้ว '+S.n+' หน้า')}
+ catch(e){toast(e.message,1)}}
+$('pick').onclick=$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+['dragover','dragleave','drop'].forEach(t=>$('stage').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t=='dragover');if(t=='drop')open(e.dataTransfer.files[0])}));
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(base,150)});
+const rgbOf=h=>{const n=parseInt(h.slice(1),16);return PDFLib.rgb((n>>16&255)/255,(n>>8&255)/255,(n&255)/255)};
+const prog=p=>$('prog').firstElementChild.style.width=p*100+'%',tick=()=>new Promise(r=>setTimeout(r));
+async function build(){
+ if(!S.doc)return toast('กรุณาเลือกไฟล์ PDF ก่อน',1);
+ const P=plan(),c=P.c;
+ if(!c.wm&&!c.pn)return toast('เปิดใช้ลายน้ำหรือเลขหน้าอย่างน้อย 1 อย่าง',1);
+ if(!P.idx.length)return toast('ช่วงหน้าไม่ถูกต้อง',1);
+ $('go').disabled=true;$('go').textContent='กำลังประมวลผล...';prog(.02);
+ try{const buf=await font(c.font),{PDFDocument}=PDFLib,src=await PDFDocument.load(S.bytes),lock=c.wm&&c.lock;let out;
+  if(lock){out=await PDFDocument.create();
+   for(let i=0;i<S.n;i++){prog(i/S.n);
+    if(!P.rank.has(i)){const[p]=await out.copyPages(src,[i]);out.addPage(p);continue}
+    const pg=await S.doc.getPage(i+1),v0=pg.getViewport({scale:1}),sc=c.dpi/72,v=pg.getViewport({scale:sc}),cv=document.createElement('canvas');
+    cv.width=Math.round(v.width);cv.height=Math.round(v.height);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:x,viewport:v}).promise;
+    paint(x,layout(v0.width,v0.height,numFor(i,P),c),sc);
+    const img=await out.embedJpg(await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)).then(b=>b.arrayBuffer()));
+    out.addPage([v0.width,v0.height]).drawImage(img,{x:0,y:0,width:v0.width,height:v0.height});
+    cv.width=cv.height=0;await tick()}}
+  else{out=src;out.registerFontkit(fontkit);const f=await out.embedFont(buf,{subset:true});
+   out.getPages().forEach((p,i)=>{if(!P.rank.has(i))return;
+    const rot=(p.getRotation().angle%360+360)%360,b=p.getCropBox(),w=b.width,h=b.height,vw=rot%180?h:w,vh=rot%180?w:h;
+    layout(vw,vh,numFor(i,P),c).forEach(r=>{const M=[[r.x,h-r.y],[r.y,r.x],[w-r.x,r.y],[w-r.y,h-r.x]][rot/90];
+     p.drawText(r.t,{x:b.x+M[0],y:b.y+M[1],size:r.s,font:f,color:rgbOf(r.col),opacity:r.op,rotate:PDFLib.degrees(r.a+rot)})})});prog(.9)}
+  const bytes=await out.save(),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  S.url&&URL.revokeObjectURL(S.url);S.url=url;
+  const a=document.createElement('a');a.href=url;a.download=S.name.replace(/\.pdf$/i,'')+(lock?'_locked':'_stamped')+'.pdf';prog(1);
+  toast('สร้างไฟล์สำเร็จ'+(lock?' (ล็อกลายน้ำแล้ว)':''));document.body.append(a);a.click();a.remove()}
+ catch(e){console.error(e);prog(0);toast('เกิดข้อผิดพลาด: '+e.message,1)}
+ finally{$('go').disabled=false;$('go').textContent='✨ สร้างไฟล์ PDF'}}
+$('go').onclick=build;
+const CN={gray:'เทา',black:'ดำ',red:'แดง',blue:'น้ำเงิน'};
+document.querySelectorAll('.cols').forEach(d=>{const h=$(d.dataset.for);
+ d.innerHTML=Object.keys(CN).map(k=>`<label class="row cc"><input type="checkbox" value="${k}"><i style="background:${COL[k]}"></i>${CN[k]}</label>`).join('');
+ d.onchange=e=>{h.value=e.target.value;h.dispatchEvent(new Event('input',{bubbles:true}))}});
+
+document.querySelectorAll('output[for]').forEach(o=>{const r=$(o.htmlFor),w=document.createElement('span'),n=document.createElement('input');
+ w.className='nw';n.type='number';n.className='num';n.dataset.r=r.id;n.min=r.min;n.max=r.max;n.step=r.step||1;
+ n.oninput=()=>{const v=parseFloat(n.value);if(!isNaN(v))r.value=clamp(v,+r.min,+r.max)};
+ n.onchange=()=>{n.value=r.value};
+ w.append(n,r.dataset.u||'');o.replaceWith(w)});
+load();sync();
+    </script>
+</body>
+</html>
