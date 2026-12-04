@@ -1,32 +1,25 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Color contrast checker</title>
     <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2071/2071669.png">
     <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
+       
         :root {
-            --bg: #f3f2ef;
-            --card: #ffffff;
-            --fg: #1d1d1f;
-            --muted: #86868b;
-            --accent: #c4501c;
-            --accent-light: #fdf0eb;
-            --pass: #248a3d;
-            --pass-bg: #e6f4ea;
-            --fail: #d93025;
-            --fail-bg: #fce8e6;
-            --na: #9aa0a6;
-            --na-bg: #f1f3f4;
-            --border: #e5e5e3;
-            --border-hover: #c8c7c4;
-            --radius: 12px;
+            --main: #F4EFE6;
+           
+            --second: #1E2A47;
+          
+            --loud: #FF5A1F;
+            
         }
+
         *,
         *::before,
         *::after {
@@ -34,790 +27,855 @@
             margin: 0;
             padding: 0
         }
+
+        html,
+        body {
+            height: 100%
+        }
+
         body {
             font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--fg);
-            height: 100vh;
-            overflow: hidden;
+            background: var(--main);
+            color: var(--second);
             line-height: 1.5;
+            overflow: hidden
         }
-        /* ===== Header ===== */
-        .app-header {
-            height: 52px;
-            background: var(--card);
-            border-bottom: 1px solid var(--border);
+
+        .app {
             display: flex;
-            align-items: center;
-            padding: 0 28px;
-            gap: 14px;
-            position: relative;
-            z-index: 20;
+            height: 100%
         }
-        .logo-icon {
-            width: 28px;
-            height: 28px;
-            background: var(--accent);
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 12px;
-            flex-shrink: 0;
-        }
-        .app-header h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-        }
-        .app-header h1 span {
-            color: var(--muted);
-            font-weight: 500;
-        }
-        /* ===== Workspace ===== */
-        .workspace {
-            display: flex;
-            height: calc(100vh - 52px);
-        }
-        /* ===== Left Panel ===== */
+
+        
         .panel {
             width: 380px;
             flex-shrink: 0;
-            background: var(--card);
-            border-right: 1px solid var(--border);
-            padding: 22px 22px 28px;
+            background: var(--second);
+            color: var(--main);
+            padding: 24px 24px 28px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            z-index: 10;
+            gap: 26px
         }
-        .panel::-webkit-scrollbar {
-            width: 4px;
-        }
-        .panel::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 2px;
-        }
-        .section-label {
+
+        .brand {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.68rem;
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            opacity: .7
+        }
+
+        .label {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: .68rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--muted);
-            margin-bottom: 12px;
+            letter-spacing: .1em;
+            opacity: .6;
+            margin-bottom: 10px
         }
-        /* --- Color Inputs --- */
-        .color-row {
+
+        
+        .result {
+            text-align: center;
+            padding: 6px 0 2px
+        }
+
+        .ratio {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 5rem;
+            font-weight: 800;
+            letter-spacing: -.05em;
+            line-height: 1;
+            color: var(--loud)
+        }
+
+        .ratio small {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--main);
+            opacity: .6;
+            letter-spacing: 0
+        }
+
+        .verdict {
+            margin-top: 10px;
+            font-size: .95rem;
+            font-weight: 600;
+            min-height: 1.5em
+        }
+
+        .copy {
+            margin-top: 12px;
+            background: none;
+            border: 1px solid rgba(244, 239, 230, .35);
+            color: var(--main);
+            border-radius: 999px;
+            padding: 5px 16px;
+            font: 600 .75rem inherit;
+            font-family: inherit;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .copy:hover {
+            background: var(--main);
+            color: var(--second)
+        }
+
+     
+        .row {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 9px 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            padding: 10px 12px;
+            border: 1px solid rgba(244, 239, 230, .22);
+            border-radius: 12px;
+            transition: .2s
         }
-        .color-row:hover {
-            border-color: var(--border-hover);
+
+        .row:focus-within {
+            border-color: var(--loud);
+            box-shadow: 0 0 0 3px rgba(255, 90, 31, .25)
         }
-        .color-row:focus-within {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-light);
-        }
-        .swatch-wrap {
-            width: 36px;
-            height: 36px;
+
+        .sw {
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            border: 2px solid var(--border);
-            overflow: hidden;
+            border: 2px solid var(--main);
             position: relative;
-            cursor: pointer;
+            overflow: hidden;
             flex-shrink: 0;
-            transition: border-color 0.2s;
+            cursor: pointer
         }
-        .swatch-wrap:hover {
-            border-color: var(--muted);
-        }
-        .swatch-wrap input[type="color"] {
+
+        .sw input {
             position: absolute;
             inset: -10px;
             width: calc(100% + 20px);
             height: calc(100% + 20px);
-            border: none;
-            cursor: pointer;
             opacity: 0;
+            cursor: pointer;
+            border: none
         }
-        .color-info {
-            flex: 1;
-            min-width: 0;
-        }
-        .color-name {
-            font-size: 0.78rem;
+
+        .row .nm {
+            font-size: .78rem;
             font-weight: 600;
-            margin-bottom: 1px;
+            opacity: .75
         }
-        .hex-input {
-            font-family: 'Plus Jakarta Sans', monospace;
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: var(--fg);
+
+        .hex {
+            display: block;
+            font: 700 .95rem 'Plus Jakarta Sans', monospace;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--main);
             background: none;
             border: none;
             border-bottom: 1.5px solid transparent;
-            padding: 1px 0;
-            width: 82px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            transition: border-color 0.2s;
+            width: 96px;
+            padding: 1px 0
         }
-        .hex-input:focus {
+
+        .hex:focus {
             outline: none;
-            border-bottom-color: var(--accent);
+            border-bottom-color: var(--loud)
         }
-        /* Color Actions (Swap & Random Buttons) */
-        .color-actions {
+
+        .actions {
             display: flex;
-            align-items: center;
             justify-content: center;
             gap: 10px;
-            margin: 10px 0;
+            margin: 10px 0
         }
-        .swap-btn,
-        .random-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 32px;
-            border-radius: 20px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--fg);
-            cursor: pointer;
-            font-size: 0.75rem;
-            font-weight: 600;
-            font-family: inherit;
-            transition: all 0.25s;
-            padding: 0 12px;
-            gap: 6px;
-        }
-        .swap-btn {
-            width: 32px;
-            padding: 0;
-            border-radius: 50%;
-        }
-        .swap-btn:hover {
-            background: var(--fg);
-            color: #fff;
-            border-color: var(--fg);
-            transform: rotate(180deg);
-        }
-        .random-btn:hover {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-            box-shadow: 0 2px 8px rgba(196, 80, 28, 0.25);
-        }
-        .colors-section {
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        /* --- Ratio --- */
-        .ratio-section {
-            text-align: center;
-            padding: 16px 0 14px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        .ratio-number {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 3.2rem;
-            font-weight: 800;
-            letter-spacing: -0.04em;
-            line-height: 1;
-            transition: color 0.3s;
-        }
-        .ratio-suffix {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--muted);
-        }
-        .ratio-context {
-            font-size: 0.74rem;
-            color: var(--muted);
-            margin-top: 7px;
-            min-height: 1.2em;
-            transition: color 0.3s;
-        }
-        .copy-btn {
-            margin-top: 8px;
+
+        .btn {
+            height: 34px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(244, 239, 230, .35);
             background: none;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 4px 14px;
-            border-radius: 6px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            cursor: pointer;
+            color: var(--main);
+            font: 600 .78rem inherit;
             font-family: inherit;
-            transition: all 0.2s;
+            cursor: pointer;
+            transition: .2s
         }
-        .copy-btn:hover {
-            border-color: var(--fg);
-            color: var(--fg);
+
+        .btn:hover {
+            background: var(--main);
+            color: var(--second)
         }
-        /* --- Compliance Table --- */
-        .compliance-section {
-            flex: 1;
+
+        .btn.primary {
+            background: var(--loud);
+            border-color: var(--loud);
+            color: var(--second);
+            font-weight: 700
         }
-        .table-head {
+
+        .btn.primary:hover {
+            background: var(--main);
+            border-color: var(--main)
+        }
+
+        .t-head,
+        .t-row {
             display: flex;
-            align-items: center;
+            align-items: center
+        }
+
+        .t-head {
             padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 2px;
-        }
-        .table-head .col-cat {
-            flex: 1;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.65rem;
-            font-weight: 700;
+            border-bottom: 1px solid rgba(244, 239, 230, .22);
+            font: 700 .65rem 'Plus Jakarta Sans', sans-serif;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--muted);
+            letter-spacing: .1em;
+            opacity: .6
         }
-        .table-head .col-badge {
-            width: 60px;
-            text-align: center;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--muted);
-        }
-        .table-row {
-            display: flex;
-            align-items: center;
+
+        .t-row {
             padding: 11px 0;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid rgba(244, 239, 230, .12)
         }
-        .table-row:last-child {
-            border-bottom: none;
+
+        .t-row:last-child {
+            border-bottom: none
         }
-        .col-cat {
+
+        .cat {
             flex: 1;
-            font-size: 0.84rem;
-            font-weight: 600;
+            font-size: .86rem;
+            font-weight: 600
         }
-        .col-cat small {
+
+        .cat small {
             display: block;
-            font-size: 0.7rem;
+            font-size: .7rem;
             font-weight: 400;
-            color: var(--muted);
-            margin-top: 1px;
+            opacity: .6
         }
-        .col-badge {
-            width: 60px;
-            text-align: center;
+
+        .col {
+            width: 64px;
+            text-align: center
         }
+
         .badge {
             display: inline-block;
-            padding: 3px 10px;
-            border-radius: 5px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 700;
-            transition: all 0.3s;
+            min-width: 54px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font: 700 .72rem 'Plus Jakarta Sans', sans-serif;
+            transition: .3s
         }
+
         .badge.pass {
-            background: var(--pass-bg);
-            color: var(--pass);
+            background: var(--main);
+            color: var(--second)
         }
+
         .badge.fail {
-            background: var(--fail-bg);
-            color: var(--fail);
+            background: none;
+            color: var(--loud);
+            border: 1.5px solid var(--loud)
         }
+
         .badge.na {
-            background: var(--na-bg);
-            color: var(--na);
+            opacity: .4
         }
-        /* ===== Right Panel — Full Bleed Preview ===== */
-        .preview-panel {
+
+
+        .preview {
             flex: 1;
             position: relative;
-            overflow: hidden;
-            cursor: crosshair;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+            background-image: radial-gradient(rgba(30, 42, 71, .12) 1px, transparent 1px);
+            background-size: 22px 22px
         }
-        .preview-img {
+
+        .stage {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            will-change: transform;
-        }
-        .preview-gradient {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg,
-                    rgba(0, 0, 0, 0.52) 0%,
-                    rgba(0, 0, 0, 0.30) 35%,
-                    rgba(0, 0, 0, 0.08) 65%,
-                    rgba(0, 0, 0, 0.02) 100%);
-            pointer-events: none;
-        }
-        /* ปรับขนาดความกว้างและระยะห่างของแถบพรีวิวให้ใหญ่ขึ้น */
-        .preview-content {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 75%;
-            /* ปรับเพิ่มจาก 58% ให้กว้างขึ้น */
-            padding: 60px 56px;
+            max-width: 640px;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            gap: 20px;
+            gap: 20px
         }
-        /* ปรับแต่งแถบกล่อง Background ข้อความขวา ให้ใหญ่ขึ้น */
-        .content-block {
-            border-radius: 14px;
-            padding: 30px 36px;
-            /* เพิ่ม Padding ให้กล่องดูหนาใหญ่ขึ้น */
-            transition: background-color 0.4s, color 0.4s;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
-            width: 100%;
-            max-width: 580px;
-            /* เพิ่ม Max Width */
+
+        .cap {
+            font: 700 .68rem 'Plus Jakarta Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            opacity: .55
         }
-        .content-block.hero {
-            padding: 36px 42px;
-            /* ขยายกล่อง Hero ให้ใหญ่เป็นพิเศษ */
+
+        .block {
+            border-radius: 16px;
+            transition: background-color .35s, color .35s;
+            box-shadow: 0 10px 30px rgba(30, 42, 71, .18);
+            animation: up .5s ease both
         }
-        .content-block.action {
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+
+        .hero {
+            padding: 40px 44px
+        }
+
+        .hero h2 {
+            font: 800 clamp(1.8rem, 3.4vw, 2.8rem)/1.15 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+            letter-spacing: -.02em;
+            margin-bottom: 12px
+        }
+
+        .hero p {
+            font-size: clamp(.9rem, 1.3vw, 1.05rem);
+            line-height: 1.65;
+            max-width: 480px
+        }
+
+        .action {
             width: fit-content;
+            padding: 14px 20px;
+            animation-delay: .12s
         }
-        .hero-title {
-            font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
-            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
-            /* ปรับขนาดตัวอักษรหัวข้อใหญ่ขึ้น */
-            font-weight: 800;
-            line-height: 1.15;
-            margin-bottom: 10px;
-            letter-spacing: -0.02em;
-        }
-        .hero-sub {
-            font-size: clamp(0.9rem, 1.3vw, 1.1rem);
-            /* ปรับคำอธิบายใหญ่ขึ้น */
-            font-weight: 400;
-            line-height: 1.6;
-            opacity: 0.92;
-            max-width: 480px;
-        }
-        .action-label {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
+
+        .action span {
+            display: inline-block;
+            font: 700 .82rem 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: .06em;
             text-transform: uppercase;
             border: 2px solid currentColor;
             border-radius: 8px;
-            padding: 12px 26px;
-            /* ขยายปุ่ม Action ให้ใหญ่ขึ้น */
-            display: inline-block;
-            transition: all 0.4s;
+            padding: 10px 24px
         }
-        /* ขอบซ้าย accent bar */
-        .preview-accent-bar {
+
+        .stage {
+            max-width: 720px
+        }
+
+        .bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px
+        }
+
+        .nbtn {
+            height: 34px;
+            min-width: 34px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--second);
+            background: none;
+            color: var(--second);
+            font: 700 .8rem inherit;
+            font-family: inherit;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .nbtn:hover {
+            background: var(--second);
+            color: var(--main)
+        }
+
+        .nbtn.next {
+            background: var(--loud);
+            border-color: var(--loud)
+        }
+
+        .nbtn.next:hover {
+            background: var(--second);
+            border-color: var(--second)
+        }
+
+        .deck {
+            position: relative;
+            aspect-ratio: 16/10;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(30, 42, 71, .18);
+            background: var(--bg, #F5C700);
+            color: var(--fg, #000);
+            transition: background-color .35s, color .35s
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+            padding: clamp(20px, 4vw, 44px);
+            background: var(--bg);
+            color: var(--fg);
+            overflow: hidden
+        }
+
+        .slide.on {
+            display: flex;
+            animation: up .45s ease both
+        }
+
+        .slide>* {
+            position: relative;
+            z-index: 1
+        }
+
+        .tag {
+            font: 700 .72rem 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            opacity: .75
+        }
+
+        .big {
+            font: 800 clamp(3.2rem, 10vw, 6.5rem)/1 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -.04em
+        }
+
+        .h {
+            font: 800 clamp(1.6rem, 3.6vw, 2.7rem)/1.15 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+            letter-spacing: -.02em
+        }
+
+        .sub {
+            font-size: clamp(.88rem, 1.3vw, 1.05rem);
+            line-height: 1.6;
+            max-width: 440px
+        }
+
+        .cta {
+            display: inline-block;
+            width: fit-content;
+            font: 700 .8rem 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            border: 2px solid currentColor;
+            border-radius: 8px;
+            padding: 10px 22px;
+            margin-top: 4px
+        }
+
+        .ring {
+            position: absolute !important;
+            z-index: 0 !important;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            opacity: .25;
+            pointer-events: none
+        }
+
+        .field {
+            display: flex;
+            align-items: center;
+            width: min(100%, 380px);
+            border: 2px solid currentColor;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-size: .9rem;
+            opacity: .85
+        }
+
+        .center {
+            align-items: center;
+            text-align: center
+        }
+
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1.5px solid var(--second);
+            background: none;
+            padding: 0;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .dot.on {
+            background: var(--second);
+            width: 22px;
+            border-radius: 99px
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 60px);
+            background: var(--second);
+            color: var(--main);
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: .84rem;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: .35s;
+            z-index: 9
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        @keyframes up {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+ 
+        main.preview {
+            display: block;
+            padding: 0;
+            background-image: none;
+            overflow: hidden;
+            min-width: 0
+        }
+
+        .bgimg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity .5s
+        }
+
+        .bgimg.fade {
+            opacity: 0
+        }
+
+        .shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, .28) 35%, rgba(0, 0, 0, .06) 65%, rgba(0, 0, 0, .02) 100%);
+            pointer-events: none
+        }
+
+        .accent-bar {
             position: absolute;
             left: 0;
             top: 0;
             bottom: 0;
             width: 5px;
-            background: var(--accent);
-            opacity: 0.8;
-            z-index: 5;
+            background: var(--loud);
+            z-index: 3
         }
-        /* ===== Toast ===== */
-        .toast {
-            position: fixed;
-            bottom: 28px;
-            left: 50%;
-            transform: translateX(-50%) translateY(60px);
-            background: var(--fg);
-            color: #fff;
-            padding: 10px 24px;
-            border-radius: 10px;
-            font-size: 0.82rem;
-            font-weight: 500;
-            z-index: 999;
-            opacity: 0;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: none;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+        .content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 75%;
+            padding: 60px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 20px;
+            z-index: 2
         }
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
+
+        .blk {
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+            transition: background-color .35s, color .35s
         }
-        /* ===== Animations ===== */
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
+
+        .blk.hero {
+            padding: 34px 40px;
+            max-width: 580px;
+            animation: up .5s ease both
+        }
+
+        .blk.act {
+            padding: 18px 24px;
+            width: fit-content;
+            animation: up .5s ease .1s both
+        }
+
+        .blk .h {
+            margin-bottom: 10px
+        }
+
+        .ctrl {
+            position: absolute;
+            right: 24px;
+            bottom: 24px;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(244, 239, 230, .94);
+            padding: 8px 12px;
+            border-radius: 999px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .25)
+        }
+
+        .count {
+            font: 700 .75rem 'Plus Jakarta Sans', sans-serif;
+            min-width: 30px;
+            text-align: center
+        }
+
+        @media(max-width:900px) {
+            main.preview {
+                min-height: 75vh
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
+
+            .content {
+                width: 100%;
+                padding: 24px 20px
+            }
+
+            .blk.hero {
+                padding: 22px
+            }
+
+            .ctrl {
+                right: 12px;
+                bottom: 12px
             }
         }
-        .anim-in {
-            animation: slideUp 0.45s ease both;
-        }
-        .anim-d1 {
-            animation-delay: 0.04s;
-        }
-        .anim-d2 {
-            animation-delay: 0.08s;
-        }
-        .anim-d3 {
-            animation-delay: 0.12s;
-        }
-        @keyframes fadeScale {
-            from {
-                opacity: 0;
-                transform: scale(1.03);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-        .preview-img {
-            animation: fadeScale 0.7s ease 0.1s both;
-        }
-        @keyframes contentSlide {
-            from {
-                opacity: 0;
-                transform: translateX(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-        .content-block {
-            animation: contentSlide 0.5s ease both;
-        }
-        .content-block.hero {
-            animation-delay: 0.2s;
-        }
-        .content-block.action {
-            animation-delay: 0.3s;
-        }
-        /* ===== Responsive ===== */
-        @media (max-width: 900px) {
+
+        @media(max-width:900px) {
             body {
-                overflow: auto;
-                height: auto;
+                overflow: auto
             }
-            .workspace {
+
+            .app {
                 flex-direction: column;
-                height: auto;
+                height: auto
             }
+
             .panel {
-                width: 100%;
-                border-right: none;
-                border-bottom: 1px solid var(--border);
-                padding: 18px;
+                width: 100%
             }
-            .preview-panel {
-                min-height: 50vh;
+
+            .preview {
+                padding: 28px 20px;
+                min-height: 60vh
             }
-            .preview-content {
-                width: 100%;
-                padding: 28px 24px;
+
+            .hero {
+                padding: 24px
             }
-            .content-block {
-                max-width: 100%;
-                padding: 20px;
-            }
-            .content-block.hero {
-                padding: 22px;
-            }
-            .hero-title {
-                font-size: 1.5rem;
-            }
-            .hero-sub {
-                max-width: 100%;
+
+            .ratio {
+                font-size: 4rem
             }
         }
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
             }
         }
     </style>
 </head>
+
 <body>
-    <!-- Header -->
-    <header class="app-header">
-        <div class="logo-icon"><i class="fas fa-circle-half-stroke"></i></div>
-        <h1>Color contrast checker <span></span></h1>
-    </header>
-    <!-- Workspace -->
-    <main class="workspace">
-        <!-- Left Panel -->
+    <div class="app">
         <aside class="panel">
-            <!-- Colors -->
-            <div class="colors-section anim-in anim-d1">
-                <div class="section-label">Colors</div>
-                <div class="color-row">
-                    <div class="swatch-wrap" id="fgSwatch" style="background:#000000">
-                        <input type="color" id="fgPicker" value="#000000" aria-label="สี foreground">
+            <div class="brand">COLOR CONTRAST CHECKER</div>
+
+            <section class="result">
+                <div class="label">Contrast ratio</div>
+                <div class="ratio"><span id="ratioNum">13.05</span><small>:1</small></div>
+                <div class="verdict" id="verdict">ผ่านเกณฑ์ AAA ทุกระดับ</div>
+                <button class="copy" id="copyBtn">คัดลอกค่า</button>
+            </section>
+
+            <section>
+                <div class="label">Colors</div>
+                <div class="row">
+                    <div class="sw" id="fgSwatch" style="background:#000000"><input type="color" id="fgPicker" value="#000000" aria-label="สี foreground">
                     </div>
-                    <div class="color-info">
-                        <div class="color-name">Foreground</div>
-                        <input type="text" class="hex-input" id="fgHex" value="#000000" maxlength="7" spellcheck="false" aria-label="HEX foreground">
-                    </div>
-                </div>
-                <div class="color-actions">
-                    <button class="swap-btn" id="swapBtn" aria-label="สลับสี" title="สลับสี">
-                    <i class="fas fa-arrow-right-arrow-left fa-rotate-90"></i>
-                </button>
-                    <button class="random-btn" id="randomBtn" aria-label="สุ่มสีใหม่" title="สุ่มสีที่อ่านง่าย">
-                    <i class="fas fa-dice"></i> สุ่มสี
-                </button>
-                </div>
-                <div class="color-row">
-                    <div class="swatch-wrap" id="bgSwatch" style="background:#F5C700">
-                        <input type="color" id="bgPicker" value="#F5C700" aria-label="สี background">
-                    </div>
-                    <div class="color-info">
-                        <div class="color-name">Background</div>
-                        <input type="text" class="hex-input" id="bgHex" value="#F5C700" maxlength="7" spellcheck="false" aria-label="HEX background">
+                    <div>
+                        <div class="nm">Foreground (ตัวอักษร)</div><input class="hex" id="fgHex" value="#000000" maxlength="7" spellcheck="false" aria-label="HEX foreground">
                     </div>
                 </div>
-            </div>
-            <!-- Ratio -->
-            <div class="ratio-section anim-in anim-d2">
-                <div class="section-label">Contrast ratio</div>
-                <div>
-                    <span class="ratio-number" id="ratioNum">13.05</span><span class="ratio-suffix">:1</span>
+                <div class="actions">
+                    <button class="btn" id="swapBtn" title="สลับสี">⇅ สลับสี</button>
+                    <button class="btn primary" id="randomBtn" title="สุ่มคู่สีที่อ่านง่าย">สุ่มสี</button>
                 </div>
-                <div class="ratio-context" id="ratioCtx">ผ่านเกณฑ์ AAA ทุกระดับขนาดตัวอักษร</div>
-                <button class="copy-btn" id="copyBtn"><i class="fas fa-copy"></i> คัดลอก</button>
-            </div>
-            <!-- Compliance -->
-            <div class="compliance-section anim-in anim-d3">
-                <div class="section-label">Compliance</div>
-                <div class="table-head">
-                    <div class="col-cat">Category</div>
-                    <div class="col-badge">AA</div>
-                    <div class="col-badge">AAA</div>
-                </div>
-                <div class="table-row">
-                    <div class="col-cat">
-                        Text
-                        <small>&ge;18pt / &ge;14pt bold</small>
+                <div class="row">
+                    <div class="sw" id="bgSwatch" style="background:#F5C700"><input type="color" id="bgPicker" value="#F5C700" aria-label="สี background">
                     </div>
-                    <div class="col-badge"><span class="badge pass" id="tAA">Pass</span></div>
-                    <div class="col-badge"><span class="badge pass" id="tAAA">Pass</span></div>
-                </div>
-                <div class="table-row">
-                    <div class="col-cat">
-                        Small text
-                        <small>&lt;18pt regular</small>
+                    <div>
+                        <div class="nm">Background (พื้นหลัง)</div><input class="hex" id="bgHex" value="#F5C700" maxlength="7" spellcheck="false" aria-label="HEX background">
                     </div>
-                    <div class="col-badge"><span class="badge pass" id="sAA">Pass</span></div>
-                    <div class="col-badge"><span class="badge pass" id="sAAA">Pass</span></div>
                 </div>
-                <div class="table-row">
-                    <div class="col-cat">
-                        Graphics and UI
-                        <small>Components &amp; icons</small>
-                    </div>
-                    <div class="col-badge"><span class="badge pass" id="gAA">Pass</span></div>
-                    <div class="col-badge"><span class="badge na" id="gAAA">N/A</span></div>
+            </section>
+
+            <section>
+                <div class="label">Compliance</div>
+                <div class="t-head">
+                    <div class="cat">Category</div>
+                    <div class="col">AA</div>
+                    <div class="col">AAA</div>
                 </div>
-            </div>
+                <div class="t-row">
+                    <div class="cat">Text<small>≥18pt / ≥14pt bold</small></div>
+                    <div class="col"><span class="badge" id="tAA"></span></div>
+                    <div class="col"><span class="badge" id="tAAA"></span></div>
+                </div>
+                <div class="t-row">
+                    <div class="cat">Small text<small>&lt;18pt regular</small></div>
+                    <div class="col"><span class="badge" id="sAA"></span></div>
+                    <div class="col"><span class="badge" id="sAAA"></span></div>
+                </div>
+                <div class="t-row">
+                    <div class="cat">Graphics and UI<small>Components &amp; icons</small></div>
+                    <div class="col"><span class="badge" id="gAA"></span></div>
+                    <div class="col"><span class="badge na">N/A</span></div>
+                </div>
+            </section>
         </aside>
-        <!-- Right Panel — Full Bleed Preview -->
-        <section class="preview-panel" id="previewPanel">
-            <img class="preview-img" id="previewImg"
-             src="https://picsum.photos/seed/pottery-studio-22/1200/800"
-             alt="Preview background" loading="eager">
-            <div class="preview-gradient"></div>
-            <div class="preview-accent-bar"></div>
-            <div class="preview-content">
-                <div class="content-block hero" id="blockHero" style="background:#F5C700;color:#000000">
-                    <div class="hero-title">The Golden Gate Bridge</div>
-                    <div class="hero-sub">สะพานแขวนที่ทอดข้ามโกลเดนเกต ซึ่งเป็นช่องแคบที่มีความกว้าง 1 ไมล์ (1.6 กิโลเมตร)
-                    เชื่อมต่อระหว่างอ่าวซานฟรานซิสโกกับมหาสมุทรแปซิฟิก ในรัฐแคลิฟอร์เนีย สหรัฐอเมริกา</div>
+
+        <main class="preview" id="preview">
+            <img class="bgimg fade" id="bgImg" alt="ภาพพื้นหลังตัวอย่างแบนเนอร์">
+            <div class="shade"></div>
+            <div class="accent-bar"></div>
+            <div class="content">
+                <div class="blk hero" id="blockHero" style="background:#F5C700;color:#000">
+                    <div class="h" id="bTitle"></div>
+                    <div class="sub" id="bDesc"></div>
                 </div>
-                <div class="content-block action" id="blockAction" style="background:#F5C700;color:#000000">
-                    <span class="action-label">Explore Collection</span>
-                </div>
+                <div class="blk act" id="blockAction" style="background:#F5C700;color:#000">
+                    <span class="cta" id="bCta" style="margin:0"></span></div>
             </div>
-        </section>
-    </main>
-    <!-- Toast -->
+            <div class="ctrl">
+                <button class="nbtn" id="prevBtn" aria-label="ก่อนหน้า">‹</button>
+                <span class="count" id="capTxt">1/5</span>
+                <button class="nbtn next" id="nextBtn" aria-label="ถัดไป">ถัดไป ›</button>
+            </div>
+        </main>
+    </div>
     <div class="toast" id="toast"></div>
+
     <script>
-        /* ===== Elements ===== */
-const fgPicker   = document.getElementById('fgPicker');
-const fgHex      = document.getElementById('fgHex');
-const fgSwatch   = document.getElementById('fgSwatch');
-const bgPicker   = document.getElementById('bgPicker');
-const bgHex      = document.getElementById('bgHex');
-const bgSwatch   = document.getElementById('bgSwatch');
-const swapBtn    = document.getElementById('swapBtn');
-const randomBtn  = document.getElementById('randomBtn');
-const ratioNum   = document.getElementById('ratioNum');
-const ratioCtx   = document.getElementById('ratioCtx');
-const copyBtn    = document.getElementById('copyBtn');
-const toastEl    = document.getElementById('toast');
-const blockHero  = document.getElementById('blockHero');
-const blockAct   = document.getElementById('blockAction');
-const previewImg = document.getElementById('previewImg');
-const previewPanel = document.getElementById('previewPanel');
-const tAA  = document.getElementById('tAA');
-const tAAA = document.getElementById('tAAA');
-const sAA  = document.getElementById('sAA');
-const sAAA = document.getElementById('sAAA');
-const gAA  = document.getElementById('gAA');
-const gAAA = document.getElementById('gAAA');
-let currentRatio = 13.05;
-/* ===== Color Utilities ===== */
-function hexToRgb(hex) {
-    hex = hex.replace(/^#?([a-f\d])([a-f\d])([a-f\d])$/i, (_, r, g, b) => r+r+g+g+b+b);
-    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return m ? { r: parseInt(m[1],16), g: parseInt(m[2],16), b: parseInt(m[3],16) } : null;
+        const $=id=>document.getElementById(id);
+const fgPicker=$('fgPicker'),fgHex=$('fgHex'),fgSwatch=$('fgSwatch'),bgPicker=$('bgPicker'),bgHex=$('bgHex'),bgSwatch=$('bgSwatch');
+let currentRatio=13.05,toastTimer;
+
+function hexToRgb(h){
+  h=h.replace(/^#?([a-f\d])([a-f\d])([a-f\d])$/i,(_,r,g,b)=>r+r+g+g+b+b);
+  const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);
+  return m?{r:parseInt(m[1],16),g:parseInt(m[2],16),b:parseInt(m[3],16)}:null;
 }
-function getLuminance(r, g, b) {
-    const [rs, gs, bs] = [r, g, b].map(v => {
-        v /= 255;
-        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return rs * 0.2126 + gs * 0.7152 + bs * 0.0722;
+function lum({r,g,b}){
+  const [a,c,d]=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+  return a*.2126+c*.7152+d*.0722;
 }
-function calcRatio(hex1, hex2) {
-    const c1 = hexToRgb(hex1), c2 = hexToRgb(hex2);
-    if (!c1 || !c2) return 1;
-    const l1 = getLuminance(c1.r, c1.g, c1.b);
-    const l2 = getLuminance(c2.r, c2.g, c2.b);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+function calcRatio(x,y){
+  const a=hexToRgb(x),b=hexToRgb(y);if(!a||!b)return 1;
+  const l1=lum(a),l2=lum(b);
+  return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
 }
-function getRandomHex() {
-    return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+function randHex(){return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0').toUpperCase()}
+
+function setBadge(id,ok){
+  const el=$(id);
+  el.className='badge '+(ok?'pass':'fail');
+  el.textContent=ok?'✓ Pass':'✕ Fail';
 }
-/* ===== Badge Helper ===== */
-function setBadge(el, type) {
-    el.className = 'badge ' + type;
-    el.textContent = type === 'pass' ? 'Pass' : type === 'fail' ? 'Fail' : 'N/A';
+function verdict(r){
+  if(r>=7)return 'ผ่านเกณฑ์ AAA ทุกระดับ';
+  if(r>=4.5)return 'ผ่าน AAA (ตัวใหญ่) และ AA (ตัวปกติ)';
+  if(r>=3)return 'ผ่าน AA เฉพาะตัวอักษรขนาดใหญ่';
+  return 'ไม่ผ่านเกณฑ์ WCAG ขั้นต่ำ';
 }
-/* ===== Context Text ===== */
-function updateContext(r) {
-    if (r >= 7)      { ratioCtx.textContent = 'ผ่านเกณฑ์ AAA ทุกระดับขนาดตัวอักษร'; ratioCtx.style.color = 'var(--pass)'; }
-    else if (r >= 4.5){ ratioCtx.textContent = 'ผ่าน AAA สำหรับตัวอักษรขนาดใหญ่, AA สำหรับขนาดปกติ'; ratioCtx.style.color = 'var(--fg)'; }
-    else if (r >= 3)  { ratioCtx.textContent = 'ผ่านเกณฑ์ AA เฉพาะตัวอักษรขนาดใหญ่'; ratioCtx.style.color = 'var(--accent)'; }
-    else              { ratioCtx.textContent = 'ไม่ผ่านเกณฑ์ WCAG ขั้นต่ำ'; ratioCtx.style.color = 'var(--fail)'; }
+function updateAll(){
+  const fg=fgHex.value,bg=bgHex.value,ok=/^#[0-9A-Fa-f]{6}$/;
+  if(!ok.test(fg)||!ok.test(bg))return;
+  fgSwatch.style.background=fg;bgSwatch.style.background=bg;
+  const r=calcRatio(fg,bg);currentRatio=r;
+  $('ratioNum').textContent=r.toFixed(2);
+  $('verdict').textContent=verdict(r);
+  setBadge('tAA',r>=3);setBadge('tAAA',r>=4.5);
+  setBadge('sAA',r>=4.5);setBadge('sAAA',r>=7);
+  setBadge('gAA',r>=3);
+  for(const id of ['blockHero','blockAction']){$(id).style.background=bg;$(id).style.color=fg}
 }
-function updateRatioColor(r) {
-    if (r >= 7)       ratioNum.style.color = 'var(--pass)';
-    else if (r >= 4.5) ratioNum.style.color = 'var(--fg)';
-    else if (r >= 3)   ratioNum.style.color = 'var(--accent)';
-    else               ratioNum.style.color = 'var(--fail)';
+function toast(m){
+  const t=$('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
 }
-/* ===== Main Update ===== */
-function updateAll() {
-    const fg = fgHex.value, bg = bgHex.value;
-    if (!/^#[0-9A-Fa-f]{6}$/.test(fg) || !/^#[0-9A-Fa-f]{6}$/.test(bg)) return;
-    fgSwatch.style.background = fg;
-    bgSwatch.style.background = bg;
-    const ratio = calcRatio(fg, bg);
-    currentRatio = ratio;
-    ratioNum.textContent = ratio.toFixed(2);
-    updateRatioColor(ratio);
-    updateContext(ratio);
-    setBadge(tAA,  ratio >= 3   ? 'pass' : 'fail');
-    setBadge(tAAA, ratio >= 4.5 ? 'pass' : 'fail');
-    setBadge(sAA,  ratio >= 4.5 ? 'pass' : 'fail');
-    setBadge(sAAA, ratio >= 7   ? 'pass' : 'fail');
-    setBadge(gAA,  ratio >= 3   ? 'pass' : 'fail');
-    setBadge(gAAA, 'na');
-    /* Preview blocks */
-    blockHero.style.background = bg;
-    blockHero.style.color = fg;
-    blockAct.style.background = bg;
-    blockAct.style.color = fg;
+function setColors(fg,bg){
+  fgHex.value=fg;fgPicker.value=fg;bgHex.value=bg;bgPicker.value=bg;updateAll();
 }
-/* ===== Random Color Function ===== */
-function setRandomColors() {
-    let fg, bg, ratio;
-    let attempts = 0;
-    // วนลูปสุ่มสีเพื่อให้ได้คู่สีที่มีค่า Contrast อ่านง่ายพอเหมาะ (Ratio >= 4.5)
-    do {
-        fg = getRandomHex();
-        bg = getRandomHex();
-        ratio = calcRatio(fg, bg);
-        attempts++;
-    } while (ratio < 4.5 && attempts < 40);
-    fgHex.value = fg;
-    fgPicker.value = fg;
-    bgHex.value = bg;
-    bgPicker.value = bg;
-    updateAll();
-    showToast('สุ่มสีใหม่เรียบร้อย!');
-}
-/* ===== Event Listeners ===== */
-fgPicker.addEventListener('input', e => { fgHex.value = e.target.value.toUpperCase(); updateAll(); });
-bgPicker.addEventListener('input', e => { bgHex.value = e.target.value.toUpperCase(); updateAll(); });
-fgHex.addEventListener('input', e => {
-    if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) { fgPicker.value = e.target.value; updateAll(); }
+
+fgPicker.addEventListener('input',e=>{fgHex.value=e.target.value.toUpperCase();updateAll()});
+bgPicker.addEventListener('input',e=>{bgHex.value=e.target.value.toUpperCase();updateAll()});
+fgHex.addEventListener('input',e=>{if(/^#[0-9A-Fa-f]{6}$/.test(e.target.value)){fgPicker.value=e.target.value;updateAll()}});
+bgHex.addEventListener('input',e=>{if(/^#[0-9A-Fa-f]{6}$/.test(e.target.value)){bgPicker.value=e.target.value;updateAll()}});
+$('swapBtn').addEventListener('click',()=>setColors(bgHex.value,fgHex.value));
+$('randomBtn').addEventListener('click',()=>{
+  let fg,bg,n=0;
+  do{fg=randHex();bg=randHex();n++}while(calcRatio(fg,bg)<4.5&&n<60);
+  setColors(fg,bg);toast('สุ่มสีใหม่เรียบร้อย');
 });
-bgHex.addEventListener('input', e => {
-    if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) { bgPicker.value = e.target.value; updateAll(); }
+$('copyBtn').addEventListener('click',()=>{
+  const t=currentRatio.toFixed(2)+':1';
+  navigator.clipboard.writeText(t).then(()=>toast('คัดลอก '+t+' แล้ว')).catch(()=>toast('ไม่สามารถคัดลอกได้'));
 });
-swapBtn.addEventListener('click', () => {
-    const th = fgHex.value, tp = fgPicker.value;
-    fgHex.value = bgHex.value; fgPicker.value = bgPicker.value;
-    bgHex.value = th; bgPicker.value = tp;
-    updateAll();
-});
-randomBtn.addEventListener('click', setRandomColors);
-/* ===== Copy ===== */
-let toastTimer = null;
-function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+
+const BANNERS=[
+ {img:'https://picsum.photos/seed/golden-gate-bridge/1600/1000',title:'The Golden Gate Bridge',desc:'สะพานแขวนที่ทอดข้ามโกลเดนเกต ซึ่งเป็นช่องแคบที่มีความกว้าง 1 ไมล์ (1.6 กิโลเมตร) เชื่อมต่อระหว่างอ่าวซานฟรานซิสโกกับมหาสมุทรแปซิฟิก ในรัฐแคลิฟอร์เนีย สหรัฐอเมริกา',cta:'Explore Collection'},
+ {img:'https://picsum.photos/seed/pottery-studio-22/1600/1000',title:'Handmade Pottery Studio',desc:'เวิร์กช็อปปั้นเซรามิกด้วยมือสำหรับมือใหม่ เปิดทุกวันเสาร์-อาทิตย์ พร้อมอุปกรณ์ครบ',cta:'Book a Workshop'},
+ {img:'https://picsum.photos/seed/mountain-trip/1600/1000',title:'Escape to the Mountains',desc:'ทริปเดินป่าชมทะเลหมอก 3 วัน 2 คืน พร้อมไกด์ท้องถิ่นและที่พักกลางธรรมชาติ',cta:'Plan Your Trip'},
+ {img:'https://picsum.photos/seed/coffee-shop/1600/1000',title:'Morning Coffee Collection',desc:'เมล็ดกาแฟคั่วสดจากดอยสูง ส่งตรงถึงบ้านทุกสัปดาห์ หอมเข้มทุกแก้ว',cta:'Shop Now'},
+ {img:'https://picsum.photos/seed/city-night/1600/1000',title:'City Lights Photography',desc:'รวมภาพถ่ายเมืองยามค่ำคืนจากช่างภาพทั่วเอเชีย อัปเดตใหม่ทุกสัปดาห์',cta:'View Gallery'}
+];
+const bgImg=$('bgImg'),dotsEl=document.createElement('div');
+let cur=0;
+function show(i){
+  const n=BANNERS.length;cur=(i+n)%n;const b=BANNERS[cur];
+  bgImg.classList.add('fade');
+  const im=new Image();
+  im.onload=()=>{bgImg.src=b.img;bgImg.classList.remove('fade')};
+  im.onerror=()=>{bgImg.removeAttribute('src')};
+  im.src=b.img;
+  $('bTitle').textContent=b.title;$('bDesc').textContent=b.desc;$('bCta').textContent=b.cta;
+  $('capTxt').textContent=(cur+1)+'/'+n;
+  const nx=new Image();nx.src=BANNERS[(cur+1)%n].img;
 }
-copyBtn.addEventListener('click', () => {
-    const txt = currentRatio.toFixed(2) + ':1';
-    navigator.clipboard.writeText(txt).then(() => showToast('คัดลอก ' + txt + ' แล้ว')).catch(() => showToast('ไม่สามารถคัดลอกได้'));
-});
-/* ===== Parallax เมื่อเลื่อนเมาส์ ===== */
-previewPanel.addEventListener('mousemove', e => {
-    const rect = previewPanel.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    previewImg.style.transform = `scale(1.08) translate(${x * -16}px, ${y * -10}px)`;
-});
-previewPanel.addEventListener('mouseleave', () => {
-    previewImg.style.transform = 'scale(1)';
-});
-/* ===== Init ===== */
+$('nextBtn').addEventListener('click',()=>show(cur+1));
+$('prevBtn').addEventListener('click',()=>show(cur-1));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+show(0);
 updateAll();
     </script>
 </body>
+
 </html>
