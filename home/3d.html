@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Lakeside House Planner (15m × 6m)</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warmWhite: '#FCFCFA',
+                        oat: '#EFECE6',
+                        oatDark: '#D8D3C5',
+                        charcoal: '#18181B',
+                        charcoalLight: '#27272A',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Space Grotesk"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #ECE8DF;
+            color: #18181B;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .blueprint-canvas {
+            background-color: #E2DDD3;
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+                linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+
+        .glass-panel {
+            background: rgba(252, 252, 250, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(216, 211, 197, 0.8);
+        }
+
+        .item-card {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .item-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.08);
+        }
+
+        .floor-btn.active {
+            background-color: #2563EB;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #D8D3C5;
+            border-radius: 4px;
+        }
+
+        @media print {
+            body {
+                overflow: visible !important;
+            }
+
+            header,
+            aside,
+            main,
+            #mobileSidebarBackdrop {
+                display: none !important;
+            }
+
+            #exportModal {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                opacity: 1 !important;
+            }
+
+            #exportModal.hidden {
+                display: none !important;
+            }
+
+            #exportModal>div {
+                max-height: none !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            #exportModal .overflow-y-auto {
+                overflow: visible !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen w-screen flex flex-col antialiased">
+
+    <!-- Header -->
+    <header
+        class="h-16 border-b border-oatDark bg-warmWhite px-3 md:px-5 flex items-center justify-between z-30 shrink-0 gap-2 overflow-x-auto">
+        <div class="flex items-center gap-2 md:gap-4 shrink-0">
+            <button id="btnToggleSidebar" title="เปิด/ปิดแถบเมนู" class="p-2 rounded-xl border border-oatDark hover:bg-oat active:scale-95 transition-all bg-white shadow-sm">
+                <i data-lucide="panel-left-close" id="iconSidebarToggle" class="w-5 h-5 text-charcoal"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-8 h-8 md:w-9 md:h-9 bg-charcoal text-warmWhite rounded-xl flex items-center justify-center font-mono font-bold text-sm md:text-base shadow-sm">
+                    2F<span class="text-blue-500">.</span>
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="font-bold text-xs md:text-sm tracking-tight text-charcoal">Lakeside House 3D</h1>
+                    <p class="text-[10px] text-charcoal/50 font-mono">15.0m × 6.0m • บันไดในบ้าน</p>
+                </div>
+            </div>
+            <div class="h-5 w-px bg-oatDark mx-0.5 md:mx-1"></div>
+
+            <!-- Undo / Redo -->
+            <div class="flex items-center bg-oat/70 p-1 rounded-xl border border-oatDark shrink-0">
+                <button id="btnUndo" title="ย้อนกลับ (Ctrl+Z)" class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold text-charcoal/70 hover:text-charcoal hover:bg-white transition-all disabled:opacity-40">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i><span class="hidden md:inline">Undo</span>
+                </button>
+                <button id="btnRedo" title="ทำซ้ำ (Ctrl+Y)" class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold text-charcoal/70 hover:text-charcoal hover:bg-white transition-all disabled:opacity-40">
+                    <i data-lucide="redo-2" class="w-3.5 h-3.5"></i><span class="hidden md:inline">Redo</span>
+                </button>
+            </div>
+
+            <!-- Floor Filter -->
+            <div class="flex items-center gap-1 bg-oat/70 p-1 rounded-xl border border-oatDark shrink-0">
+                <span class="text-[11px] font-bold text-charcoal/70 px-1.5 hidden lg:flex items-center gap-1">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i> แสดงผล:
+                </span>
+                <button onclick="setFloorView('all')" id="btnFloorAll" class="floor-btn active px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">ทั้งหลัง</button>
+                <button onclick="setFloorView('1')" id="btnFloor1" class="floor-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-charcoal/70 hover:text-charcoal transition-all">เฉพาะชั้น 1</button>
+                <button onclick="setFloorView('2')" id="btnFloor2" class="floor-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-charcoal/70 hover:text-charcoal transition-all">เฉพาะชั้น 2</button>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="btnToggleWalls" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-charcoal border border-oatDark shadow-sm hover:bg-oat transition-all">
+                <span id="wallIconContainer" class="flex items-center"><i data-lucide="eye" class="w-4 h-4 text-blue-600"></i></span>
+                <span id="textWallToggle" class="hidden md:inline">ซ่อนผนัง (Cutaway)</span>
+            </button>
+            <div class="flex items-center bg-oat p-1 rounded-xl border border-oatDark shrink-0">
+                <button id="btnView3D" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-charcoal shadow-sm transition-all">
+                    <i data-lucide="box" class="w-3.5 h-3.5 text-blue-600"></i><span>3D</span>
+                </button>
+                <button id="btnView2D" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-charcoal/60 hover:text-charcoal transition-all">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>2D</span>
+                </button>
+                <button id="btnResetCam" title="Reset View" class="p-1.5 ml-0.5 rounded-lg text-charcoal/50 hover:text-charcoal hover:bg-white">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            <button id="btnExportPDF" class="flex items-center gap-1.5 px-3 py-2 bg-charcoal hover:bg-charcoalLight text-warmWhite rounded-xl text-xs font-bold shadow-md transition-all shrink-0">
+                <i data-lucide="file-down" class="w-4 h-4 text-blue-400"></i>
+                <span class="hidden sm:inline">พิมพ์ใบผัง 2D</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="flex-1 flex overflow-hidden relative">
+        <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-30 hidden md:hidden">
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="mainSidebar"
+            class="w-80 max-w-[85vw] bg-warmWhite border-r border-oatDark flex flex-col z-40 shrink-0 absolute md:static inset-y-0 left-0 transition-transform duration-300 shadow-2xl md:shadow-none">
+            <div class="p-3 border-b border-oatDark bg-oat/30 flex items-center justify-between">
+                <div class="grid grid-cols-3 p-1 bg-oat rounded-lg text-[11px] font-medium flex-1 mr-2">
+                    <button id="tabInfo" class="py-1.5 rounded-md bg-white font-bold text-charcoal shadow-sm">ผังบ้าน</button>
+                    <button id="tabCatalog" class="py-1.5 rounded-md text-charcoal/60 hover:text-charcoal">เพิ่มเฟอร์ฯ</button>
+                    <button id="tabColors" class="py-1.5 rounded-md text-charcoal/60 hover:text-charcoal">สีบ้าน & รถ</button>
+                </div>
+                <button id="btnCloseSidebarMobile" class="p-1.5 rounded-lg border border-oatDark text-charcoal/70 hover:bg-white md:hidden">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Panel Info -->
+                <div id="panelInfo" class="space-y-3">
+                    <div class="p-3.5 bg-blue-50/70 rounded-xl border border-blue-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-blue-900 flex items-center gap-1.5">
+                                <i data-lucide="compass" class="w-4 h-4 text-blue-600"></i> ที่ดินและทิศทาง
+                            </span>
+                            <span class="text-[10px] font-mono px-2 py-0.5 bg-blue-600 text-white rounded-full font-bold">23 × 11 ม.</span>
+                        </div>
+                        <p class="text-[11px] text-charcoal/75 leading-relaxed">
+                            • <strong>ทิศเหนือ (บน):</strong> สระน้ำ + ระเบียงไม้<br>
+                            • <strong>ทิศตะวันออก (ขวา):</strong> ซอยสระบัว / ที่จอดรถ<br>
+                            • <strong>ทิศตะวันตก (ซ้าย):</strong> ผนังทึบกันแดดบ่าย<br>
+                            • <strong>ทิศใต้ (ล่าง):</strong> ลานซักล้าง (เว้นระยะร่น 2 ม.)
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 bg-white rounded-xl border border-oatDark space-y-1.5">
+                        <div class="font-bold text-xs text-charcoal flex items-center justify-between">
+                            <span>ชั้น 1 (90 ตร.ม. + ระเบียง 25 ตร.ม.)</span>
+                            <button onclick="setFloorView('1')" class="text-[10px] text-blue-600 hover:underline">ดูชั้น 1</button>
+                        </div>
+                        <p class="text-[11px] text-charcoal/70 leading-relaxed">
+                            • 1 ห้องนอน (4.0×6.0 ม.) ฝั่งตะวันตก<br>
+                            • 1 ห้องน้ำ (2.0×2.5 ม.) + <strong>บันไดขึ้นชั้น 2 ในตัวบ้าน</strong><br>
+                            • 1 ห้องนั่งเล่น-ทานอาหาร (Open Plan)<br>
+                            • 1 ห้องครัว (3.5×2.8 ม.) ฝั่งทิศใต้
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 bg-white rounded-xl border border-oatDark space-y-1.5">
+                        <div class="font-bold text-xs text-charcoal flex items-center justify-between">
+                            <span>ชั้น 2 (45 ตร.ม. + ดาดฟ้า 45 ตร.ม.)</span>
+                            <button onclick="setFloorView('2')" class="text-[10px] text-blue-600 hover:underline">ดูชั้น 2</button>
+                        </div>
+                        <p class="text-[11px] text-charcoal/70 leading-relaxed">
+                            • 1 ห้องนอนใหญ่ (4.0×6.0 ม.) รับวิวสระ<br>
+                            • 1 ห้องน้ำ (2.0×2.5 ม.) ตรงแนวท่อชั้น 1<br>
+                            • ระเบียงดาดฟ้าเปิดโล่งเหนือห้องนั่งเล่น
+                        </p>
+                    </div>
+
+                    <button onclick="resetDefaultFurniture()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-charcoal/30 hover:border-charcoal hover:bg-oat/50 text-xs font-bold text-charcoal flex items-center justify-center gap-1.5 transition-all">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเซ็ตเฟอร์นิเจอร์และรถกลับค่าเริ่มต้น
+                    </button>
+                </div>
+
+                <!-- Panel Catalog -->
+                <div id="panelCatalog" class="space-y-2 hidden">
+                    <div class="text-[11px] font-mono font-bold uppercase text-charcoal/50 mb-1">
+                        คลิกเพื่อเพิ่มลงในชั้นที่กำลังดู</div>
+                    <div onclick="spawnItem('bed')"
+                        class="item-card cursor-pointer p-3 bg-white rounded-xl border border-oatDark hover:border-charcoal flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                                <i data-lucide="bed-double" class="w-4 h-4"></i></div>
+                            <div>
+                                <h5 class="text-xs font-bold">เตียงนอน Queen/King</h5>
+                                <p class="text-[10px] text-charcoal/50 font-mono">1.8 × 2.0 ม.</p>
+                            </div>
+                        </div>
+                        <span class="w-6 h-6 rounded-md bg-oat flex items-center justify-center text-xs font-bold">+</span>
+                    </div>
+                    <div onclick="spawnItem('sofa')"
+                        class="item-card cursor-pointer p-3 bg-white rounded-xl border border-oatDark hover:border-charcoal flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+                                <i data-lucide="sofa" class="w-4 h-4"></i></div>
+                            <div>
+                                <h5 class="text-xs font-bold">โซฟา L-Shape</h5>
+                                <p class="text-[10px] text-charcoal/50 font-mono">2.6 × 1.7 ม.</p>
+                            </div>
+                        </div>
+                        <span class="w-6 h-6 rounded-md bg-oat flex items-center justify-center text-xs font-bold">+</span>
+                    </div>
+                    <div onclick="spawnItem('dining')"
+                        class="item-card cursor-pointer p-3 bg-white rounded-xl border border-oatDark hover:border-charcoal flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-orange-100 text-orange-800 flex items-center justify-center">
+                                <i data-lucide="utensils" class="w-4 h-4"></i></div>
+                            <div>
+                                <h5 class="text-xs font-bold">ชุดโต๊ะทานอาหาร 6 ที่</h5>
+                                <p class="text-[10px] text-charcoal/50 font-mono">1.8 × 0.9 ม.</p>
+                            </div>
+                        </div>
+                        <span class="w-6 h-6 rounded-md bg-oat flex items-center justify-center text-xs font-bold">+</span>
+                    </div>
+                    <div onclick="spawnItem('wardrobe')"
+                        class="item-card cursor-pointer p-3 bg-white rounded-xl border border-oatDark hover:border-charcoal flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-stone-200 text-stone-700 flex items-center justify-center">
+                                <i data-lucide="door-closed" class="w-4 h-4"></i></div>
+                            <div>
+                                <h5 class="text-xs font-bold">ตู้เสื้อผ้า</h5>
+                                <p class="text-[10px] text-charcoal/50 font-mono">2.0 × 0.6 ม.</p>
+                            </div>
+                        </div>
+                        <span class="w-6 h-6 rounded-md bg-oat flex items-center justify-center text-xs font-bold">+</span>
+                    </div>
+                    <div onclick="spawnItem('lounge')"
+                        class="item-card cursor-pointer p-3 bg-white rounded-xl border border-oatDark hover:border-charcoal flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="armchair" class="w-4 h-4"></i></div>
+                            <div>
+                                <h5 class="text-xs font-bold">เก้าอี้ระเบียง/ชมวิว</h5>
+                                <p class="text-[10px] text-charcoal/50 font-mono">0.8 × 1.5 ม.</p>
+                            </div>
+                        </div>
+                        <span class="w-6 h-6 rounded-md bg-oat flex items-center justify-center text-xs font-bold">+</span>
+                    </div>
+                    <div onclick="spawnItem('car')"
+                        class="item-card cursor-pointer p-3 bg-white rounded-xl border border-oatDark hover:border-charcoal flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center">
+                                <i data-lucide="car" class="w-4 h-4"></i></div>
+                            <div>
+                                <h5 class="text-xs font-bold">รถยนต์เพิ่มอีกคัน</h5>
+                                <p class="text-[10px] text-charcoal/50 font-mono">1.85 × 4.3 ม.</p>
+                            </div>
+                        </div>
+                        <span class="w-6 h-6 rounded-md bg-oat flex items-center justify-center text-xs font-bold">+</span>
+                    </div>
+                </div>
+
+                <!-- Panel Colors (ปรับแต่งสีบ้านและรถ) -->
+                <div id="panelColors" class="space-y-4 hidden">
+                    <!-- Car Controls -->
+                    <div class="p-3.5 bg-white rounded-xl border border-oatDark space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-charcoal flex items-center gap-1.5">
+                                <i data-lucide="car" class="w-4 h-4 text-blue-600"></i> ปรับแต่งรถยนต์
+                            </span>
+                            <input type="color" id="inputCarColor" value="#E2E8F0" oninput="setCarColor(this.value)" class="w-7 h-7 rounded cursor-pointer border border-oatDark bg-transparent">
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="setCarColor('#F8FAFC')" title="ขาวมุก" class="w-6 h-6 rounded-full border border-charcoal/20 bg-slate-50"></button>
+                            <button onclick="setCarColor('#18181B')" title="ดำ" class="w-6 h-6 rounded-full border border-charcoal/20 bg-zinc-900"></button>
+                            <button onclick="setCarColor('#64748B')" title="เทา" class="w-6 h-6 rounded-full border border-charcoal/20 bg-slate-500"></button>
+                            <button onclick="setCarColor('#DC2626')" title="แดง" class="w-6 h-6 rounded-full border border-charcoal/20 bg-red-600"></button>
+                            <button onclick="setCarColor('#2563EB')" title="น้ำเงิน" class="w-6 h-6 rounded-full border border-charcoal/20 bg-blue-600"></button>
+                            <button onclick="setCarColor('#059669')" title="เขียว" class="w-6 h-6 rounded-full border border-charcoal/20 bg-emerald-600"></button>
+                            <button onclick="setCarColor('#D97706')" title="ส้ม/ทอง" class="w-6 h-6 rounded-full border border-charcoal/20 bg-amber-600"></button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <button onclick="rotateCar(Math.PI / 4)" class="py-1.5 px-2 bg-oat hover:bg-oatDark rounded-lg text-[11px] font-bold text-charcoal flex items-center justify-center gap-1">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> หมุนรถ 45°
+                            </button>
+                            <button onclick="rotateCar(Math.PI / 2)" class="py-1.5 px-2 bg-oat hover:bg-oatDark rounded-lg text-[11px] font-bold text-charcoal flex items-center justify-center gap-1">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> หมุนรถ 90°
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Wall Color -->
+                    <div class="p-3.5 bg-white rounded-xl border border-oatDark space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-charcoal">สีผนังบ้าน</span>
+                            <input type="color" id="inputWallColor" value="#F5F3EE" oninput="setHouseColor('wall', this.value)" class="w-7 h-7 rounded cursor-pointer border border-oatDark">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setHouseColor('wall', '#F5F3EE')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-[#F5F3EE]" title="ขาวครีม"></button>
+                            <button onclick="setHouseColor('wall', '#FFFFFF')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-white" title="ขาวล้วน"></button>
+                            <button onclick="setHouseColor('wall', '#E5E0D5')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-[#E5E0D5]" title="เบจอบอุ่น"></button>
+                            <button onclick="setHouseColor('wall', '#CBD5E1')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-slate-300" title="เทาโมเดิร์น"></button>
+                            <button onclick="setHouseColor('wall', '#475569')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-slate-600" title="เทาเข้ม"></button>
+                        </div>
+                    </div>
+
+                    <!-- Wood Deck Color -->
+                    <div class="p-3.5 bg-white rounded-xl border border-oatDark space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-charcoal">สีไม้ระเบียง & ระแนง</span>
+                            <input type="color" id="inputWoodColor" value="#B88655" oninput="setHouseColor('wood', this.value)" class="w-7 h-7 rounded cursor-pointer border border-oatDark">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setHouseColor('wood', '#B88655')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-[#B88655]" title="ไม้สักทอง"></button>
+                            <button onclick="setHouseColor('wood', '#D6B185')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-[#D6B185]" title="ไม้โอ๊คอ่อน"></button>
+                            <button onclick="setHouseColor('wood', '#784B2A')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-[#784B2A]" title="ไม้วอลนัทเข้ม"></button>
+                            <button onclick="setHouseColor('wood', '#64748B')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-slate-500" title="ไม้เทียมสีเทา"></button>
+                        </div>
+                    </div>
+
+                    <!-- Roof Color -->
+                    <div class="p-3.5 bg-white rounded-xl border border-oatDark space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-charcoal">สีหลังคา</span>
+                            <input type="color" id="inputRoofColor" value="#3F3F46" oninput="setHouseColor('roof', this.value)" class="w-7 h-7 rounded cursor-pointer border border-oatDark">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setHouseColor('roof', '#3F3F46')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-zinc-700" title="เทาชาร์โคล"></button>
+                            <button onclick="setHouseColor('roof', '#18181B')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-zinc-900" title="ดำด้าน"></button>
+                            <button onclick="setHouseColor('roof', '#7C2D12')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-orange-900" title="น้ำตาลอิฐ"></button>
+                            <button onclick="setHouseColor('roof', '#1E3A8A')" class="w-6 h-6 rounded-full border border-charcoal/20 bg-blue-900" title="น้ำเงินเข้ม"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics Footer -->
+            <div class="p-3 md:p-4 border-t border-oatDark bg-white/70">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-mono uppercase font-bold text-charcoal/70">สรุปพื้นที่ใช้สอยรวม</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono">205 ตร.ม.</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="p-2 bg-oat/50 rounded-lg text-center border border-oatDark/50">
+                        <div class="text-[9px] text-charcoal/60 font-mono">ชั้น 1 + ระเบียง</div>
+                        <div class="text-xs font-bold font-mono text-blue-600 mt-0.5">90+25 m²</div>
+                    </div>
+                    <div class="p-2 bg-oat/50 rounded-lg text-center border border-oatDark/50">
+                        <div class="text-[9px] text-charcoal/60 font-mono">ชั้น 2 + ดาดฟ้า</div>
+                        <div class="text-xs font-bold font-mono text-charcoal mt-0.5">45+45 m²</div>
+                    </div>
+                    <div class="p-2 bg-oat/50 rounded-lg text-center border border-oatDark/50">
+                        <div class="text-[9px] text-charcoal/60 font-mono">วัตถุในฉาก</div>
+                        <div id="metricFurnCount" class="text-xs font-bold font-mono text-charcoal mt-0.5">0 ชิ้น</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 3D Viewport -->
+        <main class="flex-1 relative blueprint-canvas overflow-hidden w-full h-full">
+            <div id="threeCanvasContainer" class="w-full h-full cursor-grab active:cursor-grabbing touch-none"></div>
+
+            <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5 max-w-[85vw]">
+                <div
+                    class="glass-panel px-3 py-1.5 rounded-xl text-[11px] font-mono text-charcoal shadow-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <span>ทิศเหนือ (สระน้ำ) อยู่ด้านบน • <strong id="statusFloorView" class="text-blue-700">แสดงทั้งหลัง</strong></span>
+                </div>
+                <div
+                    class="glass-panel px-2.5 py-1 rounded-lg text-[10px] font-mono text-charcoal/70 hidden sm:flex items-center gap-1.5">
+                    <i data-lucide="move" class="w-3 h-3 text-blue-600"></i>
+                    <span>คลิกที่รถ/เฟอร์นิเจอร์ค้างแล้วลากเพื่อ<strong>ย้าย</strong> หรือคลิก 1 ครั้งเพื่อ<strong>หมุน & เปลี่ยนสี</strong></span>
+                </div>
+            </div>
+
+            <button id="btnFloatingOpenSidebar" title="เปิดเมนู" class="absolute top-3 right-3 md:hidden glass-panel p-2.5 rounded-xl shadow-md border border-oatDark text-charcoal">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Selection Gizmo Bar (รองรับหมุน + เปลี่ยนสีชิ้นที่เลือก) -->
+            <div id="selectionGizmoBar"
+                class="absolute bottom-4 left-1/2 -translate-x-1/2 glass-panel p-1.5 md:p-2 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-1 md:gap-2 hidden z-20 max-w-[96vw]">
+                <div
+                    class="px-2 md:px-3 py-1 text-xs font-mono font-bold text-charcoal border-r border-oatDark truncate max-w-[140px]">
+                    <span id="selectedItemLabel">ชิ้นงาน</span>
+                </div>
+                <button id="btnRotateSelected" class="px-2 py-1.5 hover:bg-oat text-charcoal rounded-xl text-xs flex items-center gap-1 font-semibold">
+                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i><span>45° (R)</span>
+                </button>
+                <button id="btnRotate90Selected" class="px-2 py-1.5 hover:bg-oat text-charcoal rounded-xl text-xs flex items-center gap-1 font-semibold">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>90°</span>
+                </button>
+                <div class="flex items-center gap-1 px-2 border-l border-r border-oatDark">
+                    <span class="text-[10px] font-bold text-charcoal/60 hidden sm:inline">สี:</span>
+                    <button onclick="setSelectedColor('#F8FAFC')" class="w-4 h-4 rounded-full border border-charcoal/30 bg-slate-50"></button>
+                    <button onclick="setSelectedColor('#18181B')" class="w-4 h-4 rounded-full border border-charcoal/30 bg-zinc-900"></button>
+                    <button onclick="setSelectedColor('#DC2626')" class="w-4 h-4 rounded-full border border-charcoal/30 bg-red-600"></button>
+                    <button onclick="setSelectedColor('#2563EB')" class="w-4 h-4 rounded-full border border-charcoal/30 bg-blue-600"></button>
+                    <button onclick="setSelectedColor('#B88655')" class="w-4 h-4 rounded-full border border-charcoal/30 bg-[#B88655]"></button>
+                    <input type="color" id="inputItemColor" title="เลือกสีอิสระ" oninput="setSelectedColor(this.value)" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0">
+                </div>
+                <button id="btnFloorSwitchItem" class="px-2 py-1.5 hover:bg-blue-50 text-blue-700 rounded-xl text-xs flex items-center gap-1 font-semibold">
+                    <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i><span id="textSwitchItemFloor">ย้ายชั้น</span>
+                </button>
+                <button id="btnDeleteSelected" class="px-2 py-1.5 hover:bg-red-50 text-red-600 rounded-xl text-xs flex items-center gap-1 font-semibold">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>ลบ</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal"
+        class="fixed inset-0 z-50 bg-charcoal/75 backdrop-blur-sm flex items-center justify-center p-3 md:p-4 hidden opacity-0 transition-opacity duration-300">
+        <div
+            class="bg-warmWhite border border-oatDark rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-4 py-3 md:px-6 md:py-4 border-b border-oatDark flex items-center justify-between bg-oat/30">
+                <h3 class="font-bold text-sm md:text-base text-charcoal flex items-center gap-2">
+                    <i data-lucide="file-check" class="w-5 h-5 text-blue-600"></i>
+                    ใบผังแปลนบ้าน 2 ชั้น (2D Architectural Plan)
+                </h3>
+                <button id="btnCloseExportModal" class="p-1.5 hover:bg-oat rounded-lg text-charcoal/60"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-4 md:p-6 overflow-y-auto flex-1 bg-[#FAF8F5]">
+                <div class="bg-white border border-oatDark p-4 md:p-6 rounded-xl shadow-sm space-y-5 font-mono text-xs">
+                    <div class="flex justify-between items-start border-b-2 border-charcoal pb-3">
+                        <div>
+                            <div class="text-base md:text-lg font-bold font-sans text-charcoal">MODERN TROPICAL LAKESIDE
+                                HOUSE (2-STORY)</div>
+                            <div class="text-[11px] text-charcoal/60 mt-0.5">ขนาดตัวบ้าน 15.0m × 6.0m บนที่ดิน 23.0m ×
+                                11.0m (บันไดขึ้นชั้น 2 ในตัวบ้าน)</div>
+                        </div>
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded">N ↑ สระน้ำ</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="border border-oatDark rounded-lg p-2 bg-white">
+                            <div class="font-bold text-xs text-charcoal mb-1.5 text-center">แปลนชั้น 1 (Ground Floor: 90
+                                ตร.ม. + ระเบียง 25 ตร.ม.)</div>
+                            <canvas id="export2DPlanCanvasF1" class="w-full h-auto"></canvas>
+                        </div>
+                        <div class="border border-oatDark rounded-lg p-2 bg-white">
+                            <div class="font-bold text-xs text-charcoal mb-1.5 text-center">แปลนชั้น 2 (Second Floor: 45
+                                ตร.ม. + ดาดฟ้า 45 ตร.ม.)</div>
+                            <canvas id="export2DPlanCanvasF2" class="w-full h-auto"></canvas>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="font-bold text-xs uppercase text-charcoal mb-1.5">สรุปรายการพื้นที่และวัตถุในผัง
+                        </div>
+                        <table class="w-full text-left text-[11px] border border-oatDark">
+                            <thead class="bg-oat/50">
+                                <tr class="border-b border-oatDark">
+                                    <th class="p-2">รายการ</th>
+                                    <th class="p-2 text-center">ขนาดพื้นที่</th>
+                                    <th class="p-2 text-right">จำนวนวัตถุ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exportTableBody" class="divide-y divide-oatDark"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="px-4 py-3 md:px-6 md:py-3 border-t border-oatDark flex justify-end gap-2 bg-white">
+                <button onclick="window.print()" class="px-4 py-2 bg-oat hover:bg-oatDark text-charcoal rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i><span>พิมพ์ PDF</span>
+                </button>
+                <button onclick="downloadPlanPNG()" class="px-5 py-2 bg-charcoal hover:bg-charcoalLight text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4 text-blue-400"></i><span>บันทึกรูป PNG (2 ชั้น)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cfg = {
+            plotW: 23.0, plotD: 11.0,
+            h1: 3.0, slabY: 3.2, h2: 3.0, wallT: 0.22
+        };
+
+        const state = {
+            floorView: 'all',
+            showWalls: true,
+            cameraMode: '3D',
+            objects: [],
+            selectedObject: null,
+            sidebarOpen: window.innerWidth >= 768
+        };
+
+        let scene, camera, renderer, controls, raycaster, mouse;
+        let siteGroup, floor1Group, floor1WallsGroup, floor2Group, floor2WallsGroup, roofGroup;
+        // Shared architectural materials for instant color change
+        let wallMat, woodMat, roofMat;
+
+        const container = document.getElementById('threeCanvasContainer');
+        const mainSidebar = document.getElementById('mainSidebar');
+        const mobileSidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
+
+        const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const planeIntersect = new THREE.Vector3();
+        let isDragging = false, dragTarget = null, dragOffset = new THREE.Vector3(), dragStartPos = null, hasMoved = false;
+
+        const undoStack = [], redoStack = [];
+        let isHistoryAction = false;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xD8D3C5);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.5, 250);
+            camera.position.set(16, 17, 19);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2 - 0.04;
+            controls.target.set(-1.0, 1.0, 0);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const sun = new THREE.DirectionalLight(0xFFFDF5, 0.65);
+            sun.position.set(15, 25, 18);
+            sun.castShadow = true;
+            sun.shadow.mapSize.set(2048, 2048);
+            sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+            sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+            sun.shadow.bias = -0.0004;
+            scene.add(sun);
+
+            const fill = new THREE.DirectionalLight(0xE0F2FE, 0.25);
+            fill.position.set(-15, 12, -15);
+            scene.add(fill);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            wallMat = new THREE.MeshStandardMaterial({ color: 0xF5F3EE, roughness: 0.75 });
+            woodMat = new THREE.MeshStandardMaterial({ color: 0xB88655, roughness: 0.75 });
+            roofMat = new THREE.MeshStandardMaterial({ color: 0x3F3F46, roughness: 0.7 });
+
+            buildArchitecture();
+            loadDefaultFurniture(false);
+            recordState();
+            applySidebarState();
+
+            window.addEventListener('resize', onResize);
+            container.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('keydown', onKeyDown);
+            animate();
+        }
+
+        function boxMesh(w, h, d, colorOrMat, x, y, z, opts = {}) {
+            const mat = (colorOrMat && colorOrMat.isMaterial)
+                ? colorOrMat
+                : new THREE.MeshStandardMaterial({
+                    color: colorOrMat,
+                    roughness: opts.roughness ?? 0.75,
+                    metalness: opts.metalness ?? 0.0,
+                    transparent: opts.transparent ?? false,
+                    opacity: opts.opacity ?? 1.0
+                });
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, y, z);
+            if (opts.castShadow !== false) m.castShadow = true;
+            if (opts.receiveShadow !== false) m.receiveShadow = true;
+            if (opts.paintable) m.userData.paintable = true;
+            return m;
+        }
+
+        function buildArchitecture() {
+            siteGroup = new THREE.Group();
+            floor1Group = new THREE.Group();
+            floor1WallsGroup = new THREE.Group();
+            floor2Group = new THREE.Group();
+            floor2WallsGroup = new THREE.Group();
+            roofGroup = new THREE.Group();
+
+            // Site & Pond
+            siteGroup.add(boxMesh(cfg.plotW, 0.1, cfg.plotD, 0x9CAF88, 0, -0.06, 0, { castShadow: false }));
+            siteGroup.add(boxMesh(27, 0.08, 8.5, 0x3B6E5C, 0, -0.08, -9.75, { roughness: 0.2, metalness: 0.15, castShadow: false }));
+            siteGroup.add(boxMesh(25, 0.14, 0.35, 0x8C857B, 0, -0.03, -5.5));
+            siteGroup.add(boxMesh(5.4, 0.06, 5.8, 0xC8C4BC, 8.8, -0.01, 0.5, { castShadow: false }));
+            siteGroup.add(boxMesh(4.5, 0.05, 20, 0xA8A29E, 13.8, -0.08, -1.5, { castShadow: false }));
+            [[-10.4, -4.2], [-10.4, 4.2], [10.4, -4.2], [4.5, 4.5], [-4.5, 4.5]].forEach(([tx, tz]) => {
+                siteGroup.add(boxMesh(0.25, 1.8, 0.25, 0x6B4F35, tx, 0.9, tz));
+                const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 10), new THREE.MeshStandardMaterial({ color: 0x4D7C4A, roughness: 0.85 }));
+                canopy.position.set(tx, 2.3, tz); canopy.castShadow = true;
+                siteGroup.add(canopy);
+            });
+            scene.add(siteGroup);
+
+            // Floor 1 Base & Deck
+            floor1Group.add(boxMesh(15.0, 0.16, 6.0, 0xE7E2D8, -1.5, 0.08, 0.5, { castShadow: false }));
+            floor1Group.add(boxMesh(10.0, 0.14, 2.5, woodMat, 1.0, 0.07, -3.75));
+            for (let i = -3.8; i <= 5.8; i += 0.45) {
+                floor1Group.add(boxMesh(0.03, 0.01, 2.48, 0x6B4F35, i, 0.145, -3.75, { castShadow: false }));
+            }
+            floor1Group.add(boxMesh(3.5, 0.02, 2.8, 0xD4D4D8, 0.25, 0.165, 2.1, { castShadow: false }));
+            floor1Group.add(boxMesh(2.0, 0.02, 2.5, 0xCBD5E1, -4.0, 0.165, 2.25, { castShadow: false }));
+
+            // Indoor Staircase
+            for (let s = 0; s < 14; s++) {
+                floor1Group.add(boxMesh(1.42, 0.18, 0.24, woodMat, -2.25, 0.22 + s * (3.0 / 14), 0.35 + s * (2.8 / 14)));
+            }
+            floor1Group.add(boxMesh(0.06, 0.8, 3.0, 0x27272A, -2.95, 2.0, 1.8));
+
+            const wT = cfg.wallT, h1 = cfg.h1, y1 = h1 / 2 + 0.16;
+            const glassOpts = { roughness: 0.1, metalness: 0.5, transparent: true, opacity: 0.35, castShadow: false };
+
+            floor1WallsGroup.add(boxMesh(wT, h1, 6.0, wallMat, -9.0, y1, 0.5));
+            for (let lz = -2.2; lz <= 3.2; lz += 0.35) floor1WallsGroup.add(boxMesh(0.08, h1, 0.12, woodMat, -9.18, y1, lz));
+            floor1WallsGroup.add(boxMesh(9.0, h1, wT, wallMat, -4.5, y1, 3.5));
+            floor1WallsGroup.add(boxMesh(4.0, h1, wT, wallMat, 4.0, y1, 3.5));
+            floor1WallsGroup.add(boxMesh(2.0, 0.8, wT, wallMat, 1.0, 2.76, 3.5));
+            floor1WallsGroup.add(boxMesh(1.0, h1, wT, wallMat, -8.5, y1, -2.5));
+            floor1WallsGroup.add(boxMesh(2.2, 0.9, wT, wallMat, -6.9, 0.61, -2.5));
+            floor1WallsGroup.add(boxMesh(2.2, 2.1, 0.06, 0x88C4E2, -6.9, 2.11, -2.5, glassOpts));
+            floor1WallsGroup.add(boxMesh(2.8, h1, wT, wallMat, -4.4, y1, -2.5));
+            floor1WallsGroup.add(boxMesh(8.5, h1 - 0.3, 0.06, 0x88C4E2, 1.25, y1 - 0.1, -2.5, glassOpts));
+            floor1WallsGroup.add(boxMesh(8.5, 0.3, wT, 0x27272A, 1.25, 3.01, -2.5));
+            floor1WallsGroup.add(boxMesh(0.5, h1, wT, wallMat, 5.75, y1, -2.5));
+
+            floor1WallsGroup.add(boxMesh(wT, h1, 2.2, wallMat, 6.0, y1, -1.4));
+            floor1WallsGroup.add(boxMesh(wT, h1, 2.2, wallMat, 6.0, y1, 2.4));
+            floor1WallsGroup.add(boxMesh(wT, 0.8, 1.6, wallMat, 6.0, 2.76, 0.5));
+            floor1WallsGroup.add(boxMesh(0.06, 2.2, 1.6, 0x88C4E2, 6.0, 1.26, 0.5, glassOpts));
+
+            floor1WallsGroup.add(boxMesh(0.14, h1, 1.0, wallMat, -5.0, y1, -2.0));
+            floor1WallsGroup.add(boxMesh(0.14, h1, 3.8, wallMat, -5.0, y1, 1.6));
+            floor1WallsGroup.add(boxMesh(2.0, h1, 0.14, wallMat, -4.0, y1, 1.0));
+            floor1WallsGroup.add(boxMesh(0.14, h1, 2.5, wallMat, -3.0, y1, 2.25));
+            floor1WallsGroup.add(boxMesh(0.14, h1, 3.3, wallMat, -1.5, y1, 1.85));
+
+            floor1Group.add(boxMesh(3.2, 0.9, 0.65, 0xFAFAF9, 0.35, 0.61, 3.1));
+            floor1Group.add(boxMesh(2.4, 0.9, 0.75, 0xE7E5E4, 0.2, 0.61, 1.1));
+
+            floor1Group.add(floor1WallsGroup);
+            scene.add(floor1Group);
+
+            // Floor 2 & Roof Terrace
+            floor2Group.add(boxMesh(15.2, 0.22, 6.2, 0xD6D3CD, -1.5, cfg.slabY - 0.11, 0.5));
+            floor2Group.add(boxMesh(1.42, 0.04, 3.0, 0x3F3F46, -2.25, cfg.slabY + 0.02, 1.8));
+            floor2Group.add(boxMesh(7.3, 0.04, 5.8, woodMat, 2.25, cfg.slabY + 0.02, 0.5));
+            floor2Group.add(boxMesh(7.5, 1.0, 0.05, 0x88C4E2, 2.25, cfg.slabY + 0.5, -2.45, glassOpts));
+            floor2Group.add(boxMesh(0.05, 1.0, 6.0, 0x88C4E2, 5.95, cfg.slabY + 0.5, 0.5, glassOpts));
+            floor2Group.add(boxMesh(7.5, 1.0, 0.05, 0x88C4E2, 2.25, cfg.slabY + 0.5, 3.45, glassOpts));
+
+            const y2 = cfg.slabY + cfg.h2 / 2, h2 = cfg.h2;
+            floor2WallsGroup.add(boxMesh(wT, h2, 6.0, wallMat, -9.0, y2, 0.5));
+            for (let lz = -2.2; lz <= 3.2; lz += 0.35) floor2WallsGroup.add(boxMesh(0.08, h2, 0.12, woodMat, -9.18, y2, lz));
+            floor2WallsGroup.add(boxMesh(7.5, h2, wT, wallMat, -5.25, y2, 3.5));
+            floor2WallsGroup.add(boxMesh(1.0, h2, wT, wallMat, -8.5, y2, -2.5));
+            floor2WallsGroup.add(boxMesh(3.2, 0.8, wT, wallMat, -6.4, cfg.slabY + 0.4, -2.5));
+            floor2WallsGroup.add(boxMesh(3.2, 2.2, 0.06, 0x88C4E2, -6.4, cfg.slabY + 1.9, -2.5, glassOpts));
+            floor2WallsGroup.add(boxMesh(3.3, h2, wT, wallMat, -3.15, y2, -2.5));
+            floor2WallsGroup.add(boxMesh(wT, h2, 2.0, wallMat, -1.5, y2, 2.5));
+            floor2WallsGroup.add(boxMesh(wT, h2, 1.5, wallMat, -1.5, y2, -1.75));
+            floor2WallsGroup.add(boxMesh(0.06, 2.4, 2.5, 0x88C4E2, -1.5, cfg.slabY + 1.2, 0.25, glassOpts));
+            floor2WallsGroup.add(boxMesh(0.14, h2, 1.0, wallMat, -5.0, y2, -2.0));
+            floor2WallsGroup.add(boxMesh(0.14, h2, 3.8, wallMat, -5.0, y2, 1.6));
+            floor2WallsGroup.add(boxMesh(2.0, h2, 0.14, wallMat, -4.0, y2, 1.0));
+            floor2WallsGroup.add(boxMesh(0.14, h2, 2.5, wallMat, -3.0, y2, 2.25));
+            floor2Group.add(floor2WallsGroup);
+
+            const roof = boxMesh(8.4, 0.22, 7.2, roofMat, -5.25, cfg.slabY + cfg.h2 + 0.15, 0.5);
+            roof.rotation.z = -0.05;
+            roofGroup.add(roof);
+            floor2Group.add(roofGroup);
+
+            scene.add(floor2Group);
+        }
+
+        function createFurnMesh(type, title, customColor = null) {
+            const g = new THREE.Group();
+            g.userData = { type, title: title || type, customColor };
+            if (type === 'bed') {
+                g.add(boxMesh(1.8, 0.35, 2.0, 0xE7E5E4, 0, 0.175, 0));
+                g.add(boxMesh(1.8, 0.9, 0.12, 0x9A6B42, 0, 0.45, -0.95));
+                g.add(boxMesh(1.7, 0.18, 1.4, customColor || 0xFFFFFF, 0, 0.38, 0.2, { paintable: true }));
+                g.add(boxMesh(0.65, 0.12, 0.35, 0x93C5FD, -0.42, 0.41, -0.65));
+                g.add(boxMesh(0.65, 0.12, 0.35, 0x93C5FD, 0.42, 0.41, -0.65));
+            } else if (type === 'sofa') {
+                const c = customColor || 0xD6D3D1;
+                g.add(boxMesh(2.6, 0.4, 0.9, c, 0, 0.2, -0.4, { paintable: true }));
+                g.add(boxMesh(0.95, 0.4, 0.85, c, -0.82, 0.2, 0.47, { paintable: true }));
+                g.add(boxMesh(2.6, 0.75, 0.2, c, 0, 0.375, -0.78, { paintable: true }));
+                g.add(boxMesh(1.0, 0.32, 0.6, 0x9A6B42, 0.5, 0.16, 0.6));
+            } else if (type === 'dining') {
+                g.add(boxMesh(1.8, 0.06, 0.9, customColor || 0xC6925E, 0, 0.74, 0, { paintable: true }));
+                [[-0.8, -0.35], [0.8, -0.35], [-0.8, 0.35], [0.8, 0.35]].forEach(([lx, lz]) => {
+                    g.add(boxMesh(0.06, 0.74, 0.06, 0x27272A, lx, 0.37, lz));
+                });
+                [-0.5, 0, 0.5].forEach(cx => {
+                    g.add(boxMesh(0.4, 0.45, 0.4, 0x2563EB, cx, 0.225, -0.65));
+                    g.add(boxMesh(0.4, 0.45, 0.4, 0x2563EB, cx, 0.225, 0.65));
+                });
+            } else if (type === 'wardrobe') {
+                g.add(boxMesh(2.0, 2.2, 0.6, customColor || 0xB88655, 0, 1.1, 0, { paintable: true }));
+            } else if (type === 'lounge') {
+                g.add(boxMesh(0.75, 0.3, 1.5, 0xB88655, 0, 0.15, 0));
+                g.add(boxMesh(0.7, 0.1, 1.4, customColor || 0xF5F5F4, 0, 0.34, 0, { paintable: true }));
+            } else if (type === 'toilet') {
+                g.add(boxMesh(0.42, 0.42, 0.65, customColor || 0xFFFFFF, 0, 0.21, 0, { paintable: true }));
+                g.add(boxMesh(0.42, 0.75, 0.22, customColor || 0xFFFFFF, 0, 0.375, -0.22, { paintable: true }));
+            } else if (type === 'car') {
+                const bodyCol = customColor || 0xE2E8F0;
+                // Car Body & Cabin Roof
+                g.add(boxMesh(1.85, 0.58, 4.3, bodyCol, 0, 0.46, 0, { paintable: true, roughness: 0.3, metalness: 0.35 }));
+                g.add(boxMesh(1.62, 0.46, 2.0, bodyCol, 0, 0.98, 0.15, { paintable: true, roughness: 0.3, metalness: 0.35 }));
+                // Windshields & Side Windows
+                g.add(boxMesh(1.56, 0.40, 2.1, 0x1E293B, 0, 0.96, 0.15, { roughness: 0.1, metalness: 0.6 }));
+                // Headlights (front is -Z)
+                g.add(boxMesh(0.35, 0.14, 0.08, 0xFEF08A, -0.65, 0.5, -2.14));
+                g.add(boxMesh(0.35, 0.14, 0.08, 0xFEF08A, 0.65, 0.5, -2.14));
+                // Taillights (+Z)
+                g.add(boxMesh(0.35, 0.14, 0.08, 0xEF4444, -0.65, 0.5, 2.14));
+                g.add(boxMesh(0.35, 0.14, 0.08, 0xEF4444, 0.65, 0.5, 2.14));
+                // 4 Wheels
+                const wGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 16);
+                wGeo.rotateZ(Math.PI / 2);
+                const wMat = new THREE.MeshStandardMaterial({ color: 0x18181B, roughness: 0.8 });
+                [[-0.88, -1.35], [0.88, -1.35], [-0.88, 1.35], [0.88, 1.35]].forEach(([wx, wz]) => {
+                    const wheel = new THREE.Mesh(wGeo, wMat);
+                    wheel.position.set(wx, 0.32, wz);
+                    wheel.castShadow = true;
+                    g.add(wheel);
+                });
+            }
+            return g;
+        }
+
+        function addFurniture(type, title, floor, x, z, rotY = 0, customColor = null) {
+            const m = createFurnMesh(type, title, customColor);
+            m.userData.floor = floor;
+            const baseY = floor === 2 ? cfg.slabY : (type === 'car' ? 0.02 : 0.16);
+            m.position.set(x, baseY, z);
+            m.rotation.y = rotY;
+            scene.add(m);
+            state.objects.push(m);
+            return m;
+        }
+
+        function loadDefaultFurniture(shouldRecord = true) {
+            state.objects.forEach(o => scene.remove(o));
+            state.objects = [];
+            deselectCurrent();
+
+            // Floor 1
+            addFurniture('bed', 'เตียงนอนชั้น 1', 1, -7.2, 0.5, Math.PI / 2);
+            addFurniture('wardrobe', 'ตู้เสื้อผ้ากันร้อน (ทิศตะวันตก)', 1, -8.55, 2.3, Math.PI / 2);
+            addFurniture('toilet', 'สุขภัณฑ์ห้องน้ำ 1', 1, -4.4, 2.9, 0);
+            addFurniture('sofa', 'ชุดโซฟารับแขก', 1, 0.8, 0.3, Math.PI);
+            addFurniture('dining', 'โต๊ะทานข้าว 6 ที่นั่ง', 1, 3.8, -0.6, Math.PI / 2);
+            addFurniture('lounge', 'เก้าอี้ชมวิวริมสระ', 1, 0.0, -3.7, Math.PI / 2);
+            addFurniture('lounge', 'เก้าอี้ชมวิวริมสระ', 1, 2.5, -3.7, Math.PI / 2);
+            addFurniture('car', 'รถยนต์จอดหน้าบ้าน', 1, 8.8, 0.5, Math.PI / 2, '#E2E8F0');
+
+            // Floor 2
+            addFurniture('bed', 'เตียงนอน Master (ชั้น 2)', 2, -7.1, 0.5, Math.PI / 2);
+            addFurniture('wardrobe', 'ตู้เสื้อผ้า Master (ชั้น 2)', 2, -8.55, 2.3, Math.PI / 2);
+            addFurniture('toilet', 'สุขภัณฑ์ห้องน้ำ 2', 2, -4.4, 2.9, 0);
+            addFurniture('lounge', 'เก้าอี้ดาดฟ้าชมวิว', 2, 1.5, -0.8, Math.PI / 2);
+            addFurniture('lounge', 'เก้าอี้ดาดฟ้าชมวิว', 2, 3.8, -0.8, Math.PI / 2);
+
+            updateVisibility();
+            updateMetrics();
+            if (shouldRecord) recordState();
+        }
+
+        function resetDefaultFurniture() { loadDefaultFurniture(true); }
+
+        function spawnItem(type) {
+            const labels = { bed: 'เตียงนอน', sofa: 'โซฟา L-Shape', dining: 'โต๊ะทานอาหาร', wardrobe: 'ตู้เสื้อผ้า', lounge: 'เก้าอี้ชมวิว', car: 'รถยนต์' };
+            const targetFloor = (type === 'car' || state.floorView !== '2') ? 1 : 2;
+            const spawnX = type === 'car' ? 8.8 : (targetFloor === 2 ? -5.0 : 2.0);
+            const spawnZ = type === 'car' ? -1.5 : 0.2;
+            const m = addFurniture(type, labels[type] || type, targetFloor, spawnX, spawnZ, type === 'car' ? Math.PI / 2 : 0);
+            selectObject(m);
+            updateMetrics();
+            recordState();
+        }
+
+        // Color & Car Quick Functions
+        function applyColorToObject(obj, hex) {
+            if (!obj) return;
+            obj.userData.customColor = hex;
+            obj.traverse(c => {
+                if (c.isMesh && c.userData.paintable && c.material) {
+                    c.material.color.set(hex);
+                }
+            });
+        }
+        function setSelectedColor(hex) {
+            if (!state.selectedObject) return;
+            applyColorToObject(state.selectedObject, hex);
+            document.getElementById('inputItemColor').value = hex;
+            if (state.selectedObject.userData.type === 'car') {
+                document.getElementById('inputCarColor').value = hex;
+            }
+            recordState();
+        }
+        function setCarColor(hex) {
+            document.getElementById('inputCarColor').value = hex;
+            const cars = state.objects.filter(o => o.userData.type === 'car');
+            cars.forEach(c => applyColorToObject(c, hex));
+            if (cars.length) recordState();
+        }
+        function rotateCar(angleRad) {
+            const cars = state.objects.filter(o => o.userData.type === 'car');
+            cars.forEach(c => { c.rotation.y += angleRad; });
+            if (cars.length) recordState();
+        }
+        function setHouseColor(part, hex) {
+            if (part === 'wall' && wallMat) { wallMat.color.set(hex); document.getElementById('inputWallColor').value = hex; }
+            if (part === 'wood' && woodMat) { woodMat.color.set(hex); document.getElementById('inputWoodColor').value = hex; }
+            if (part === 'roof' && roofMat) { roofMat.color.set(hex); document.getElementById('inputRoofColor').value = hex; }
+        }
+
+        function setFloorView(mode) {
+            state.floorView = mode;
+            ['All', '1', '2'].forEach(k => {
+                const btn = document.getElementById('btnFloor' + k);
+                if (btn) btn.classList.toggle('active', k.toLowerCase() === mode);
+            });
+            const labels = { all: 'แสดงทั้งหลัง', '1': 'เฉพาะชั้น 1 (ซ่อนชั้น 2)', '2': 'เฉพาะชั้น 2 + ดาดฟ้า' };
+            document.getElementById('statusFloorView').textContent = labels[mode];
+            updateVisibility();
+        }
+
+        function toggleWallsVisibility() {
+            state.showWalls = !state.showWalls;
+            updateVisibility();
+            document.getElementById('textWallToggle').textContent = state.showWalls ? 'ซ่อนผนัง (Cutaway)' : 'แสดงผนัง (Show Walls)';
+            document.getElementById('wallIconContainer').innerHTML = state.showWalls
+                ? '<i data-lucide="eye" class="w-4 h-4 text-blue-600"></i>'
+                : '<i data-lucide="eye-off" class="w-4 h-4 text-amber-600"></i>';
+            lucide.createIcons();
+        }
+
+        function updateVisibility() {
+            const v = state.floorView;
+            floor1Group.visible = (v === 'all' || v === '1');
+            floor2Group.visible = (v === 'all' || v === '2');
+            roofGroup.visible = (v === 'all') && state.showWalls;
+            floor1WallsGroup.visible = state.showWalls;
+            floor2WallsGroup.visible = state.showWalls;
+            state.objects.forEach(o => {
+                o.visible = (v === 'all') || (String(o.userData.floor) === v);
+            });
+        }
+
+        function updateMetrics() {
+            document.getElementById('metricFurnCount').textContent = state.objects.length + ' ชิ้น';
+        }
+
+        // Undo / Redo
+        function captureSnapshot() {
+            return JSON.stringify(state.objects.map(o => ({
+                type: o.userData.type, title: o.userData.title, floor: o.userData.floor,
+                x: o.position.x, z: o.position.z, rotY: o.rotation.y, customColor: o.userData.customColor || null
+            })));
+        }
+        function recordState() {
+            if (isHistoryAction) return;
+            undoStack.push(captureSnapshot());
+            if (undoStack.length > 35) undoStack.shift();
+            redoStack.length = 0;
+            updateHistoryBtns();
+        }
+        function restoreSnapshot(json) {
+            isHistoryAction = true;
+            state.objects.forEach(o => scene.remove(o));
+            state.objects = [];
+            deselectCurrent();
+            JSON.parse(json).forEach(d => addFurniture(d.type, d.title, d.floor, d.x, d.z, d.rotY, d.customColor));
+            updateVisibility();
+            updateMetrics();
+            isHistoryAction = false;
+            updateHistoryBtns();
+        }
+        function undo() { if (undoStack.length > 1) { redoStack.push(undoStack.pop()); restoreSnapshot(undoStack[undoStack.length - 1]); } }
+        function redo() { if (redoStack.length > 0) { const s = redoStack.pop(); undoStack.push(s); restoreSnapshot(s); } }
+        function updateHistoryBtns() {
+            document.getElementById('btnUndo').disabled = undoStack.length <= 1;
+            document.getElementById('btnRedo').disabled = redoStack.length === 0;
+        }
+
+        // Interaction & Dragging
+        function getMouse(e) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+        function onPointerDown(e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            getMouse(e);
+            raycaster.setFromCamera(mouse, camera);
+            const visibleObjs = state.objects.filter(o => o.visible);
+            const hits = raycaster.intersectObjects(visibleObjs, true);
+            if (hits.length > 0) {
+                let node = hits[0].object;
+                while (node && !state.objects.includes(node)) node = node.parent;
+                if (node) {
+                    dragTarget = node;
+                    selectObject(node);
+                    dragPlane.constant = node.userData.floor === 2 ? -cfg.slabY : -0.16;
+                    if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+                        dragOffset.copy(planeIntersect).sub(dragTarget.position);
+                        dragStartPos = dragTarget.position.clone();
+                    }
+                    isDragging = true;
+                    hasMoved = false;
+                    controls.enabled = false;
+                }
+            } else {
+                deselectCurrent();
+            }
+        }
+        function onPointerMove(e) {
+            if (!isDragging || !dragTarget) return;
+            getMouse(e);
+            raycaster.setFromCamera(mouse, camera);
+            if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+                dragTarget.position.x = Math.max(-11, Math.min(11, planeIntersect.x - dragOffset.x));
+                dragTarget.position.z = Math.max(-5, Math.min(5, planeIntersect.z - dragOffset.z));
+                if (dragStartPos && dragStartPos.distanceTo(dragTarget.position) > 0.08) hasMoved = true;
+            }
+        }
+        function onPointerUp() {
+            if (isDragging) {
+                isDragging = false;
+                controls.enabled = true;
+                if (hasMoved) recordState();
+                dragTarget = null;
+            }
+        }
+
+        function selectObject(obj) {
+            if (state.selectedObject === obj) return;
+            deselectCurrent(false);
+            state.selectedObject = obj;
+            let paintColor = '#FFFFFF';
+            obj.traverse(c => {
+                if (c.isMesh && c.material) {
+                    c.userData._em = c.material.emissive.getHex();
+                    c.material.emissive.setHex(0x2563EB);
+                    c.material.emissiveIntensity = 0.25;
+                    if (c.userData.paintable) paintColor = '#' + c.material.color.getHexString();
+                }
+            });
+            document.getElementById('inputItemColor').value = paintColor;
+            document.getElementById('selectedItemLabel').textContent = `${obj.userData.title} (ชั้น ${obj.userData.floor})`;
+            document.getElementById('textSwitchItemFloor').textContent = obj.userData.floor === 1 ? 'ย้ายไปชั้น 2' : 'ย้ายลงชั้น 1';
+            document.getElementById('selectionGizmoBar').classList.remove('hidden');
+        }
+        function deselectCurrent(hideBar = true) {
+            if (state.selectedObject) {
+                state.selectedObject.traverse(c => {
+                    if (c.isMesh && c.material && c.userData._em !== undefined) {
+                        c.material.emissive.setHex(c.userData._em);
+                        c.material.emissiveIntensity = 0;
+                    }
+                });
+                state.selectedObject = null;
+            }
+            if (hideBar) document.getElementById('selectionGizmoBar').classList.add('hidden');
+        }
+        function rotateSelected(rad = Math.PI / 4) {
+            if (state.selectedObject) { state.selectedObject.rotation.y += rad; recordState(); }
+        }
+        function switchItemFloor() {
+            if (!state.selectedObject) return;
+            const nextF = state.selectedObject.userData.floor === 1 ? 2 : 1;
+            state.selectedObject.userData.floor = nextF;
+            state.selectedObject.position.y = nextF === 2 ? cfg.slabY : (state.selectedObject.userData.type === 'car' ? 0.02 : 0.16);
+            document.getElementById('selectedItemLabel').textContent = `${state.selectedObject.userData.title} (ชั้น ${nextF})`;
+            document.getElementById('textSwitchItemFloor').textContent = nextF === 1 ? 'ย้ายไปชั้น 2' : 'ย้ายลงชั้น 1';
+            updateVisibility();
+            recordState();
+        }
+        function deleteSelected() {
+            if (!state.selectedObject) return;
+            scene.remove(state.selectedObject);
+            state.objects = state.objects.filter(o => o !== state.selectedObject);
+            deselectCurrent();
+            updateMetrics();
+            recordState();
+        }
+
+        function onKeyDown(e) {
+            if (e.key === 'Escape') { closeExportModal(); return; }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+            if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); return; }
+            if (!state.selectedObject) return;
+            if (e.key.toLowerCase() === 'r') rotateSelected(Math.PI / 4);
+            else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
+        }
+
+        function setCameraMode(mode) {
+            state.cameraMode = mode;
+            const base = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all';
+            document.getElementById('btnView3D').className = base + (mode === '3D' ? ' bg-white text-charcoal shadow-sm' : ' text-charcoal/60');
+            document.getElementById('btnView2D').className = base + (mode === '2D' ? ' bg-white text-charcoal shadow-sm' : ' text-charcoal/60');
+            if (mode === '2D') {
+                camera.position.set(-1.0, 32, 0.001);
+                controls.target.set(-1.0, 0, 0);
+                controls.enableRotate = false;
+            } else {
+                controls.enableRotate = true;
+                camera.position.set(16, 17, 19);
+                controls.target.set(-1.0, 1.0, 0);
+            }
+        }
+
+        // Export 2D Blueprints
+        function drawFloor2DCanvas(canvasId, floorNum) {
+            const canvas = document.getElementById(canvasId);
+            const S = 26, W = 17.5, D = 10.5, M = 44;
+            canvas.width = W * S + M * 2;
+            canvas.height = D * S + M * 2;
+            const ctx = canvas.getContext('2d');
+            const px = x => M + (x + 10.0) * S;
+            const pz = z => M + (z + 5.5) * S;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#D1FAE5';
+            ctx.fillRect(px(-10), pz(-5.5), 17.5 * S, 2.2 * S);
+            ctx.fillStyle = '#065F46';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('สระน้ำทิศเหนือ (North Pond View)', px(-1.5), pz(-4.3));
+
+            if (floorNum === 1) {
+                ctx.fillStyle = '#E6C29F';
+                ctx.fillRect(px(-4.0), pz(-5.0), 10.0 * S, 2.5 * S);
+                ctx.strokeStyle = '#9A6B42';
+                ctx.strokeRect(px(-4.0), pz(-5.0), 10.0 * S, 2.5 * S);
+
+                ctx.fillStyle = '#F5F3EE';
+                ctx.fillRect(px(-9.0), pz(-2.5), 15.0 * S, 6.0 * S);
+                ctx.fillStyle = '#E4E4E7'; ctx.fillRect(px(-1.5), pz(0.7), 3.5 * S, 2.8 * S);
+                ctx.fillStyle = '#E2E8F0'; ctx.fillRect(px(-5.0), pz(1.0), 2.0 * S, 2.5 * S);
+                ctx.fillStyle = '#D6A87C'; ctx.fillRect(px(-3.0), pz(0.2), 1.5 * S, 3.3 * S);
+                ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1;
+                for (let sz = 0.4; sz < 3.4; sz += 0.25) {
+                    ctx.beginPath(); ctx.moveTo(px(-3.0), pz(sz)); ctx.lineTo(px(-1.5), pz(sz)); ctx.stroke();
+                }
+
+                ctx.strokeStyle = '#18181B'; ctx.lineWidth = 4;
+                ctx.strokeRect(px(-9.0), pz(-2.5), 15.0 * S, 6.0 * S);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(px(-5.0), pz(0.0)); ctx.lineTo(px(-5.0), pz(3.5));
+                ctx.moveTo(px(-5.0), pz(1.0)); ctx.lineTo(px(-3.0), pz(1.0));
+                ctx.moveTo(px(-3.0), pz(1.0)); ctx.lineTo(px(-3.0), pz(3.5));
+                ctx.moveTo(px(-1.5), pz(0.2)); ctx.lineTo(px(-1.5), pz(3.5));
+                ctx.stroke();
+
+                ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(px(-3.0), pz(-2.5)); ctx.lineTo(px(5.5), pz(-2.5)); ctx.stroke();
+
+                ctx.fillStyle = '#18181B'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('ห้องนอน 1 (4×6ม.)', px(-7.0), pz(0.3));
+                ctx.fillText('ห้องน้ำ 1', px(-4.0), pz(2.2));
+                ctx.fillText('บันได', px(-2.25), pz(1.8));
+                ctx.fillText('ห้องนั่งเล่น + ทานอาหาร', px(2.3), pz(-0.8));
+                ctx.fillText('ห้องครัว', px(0.25), pz(2.3));
+                ctx.fillText('ระเบียงริมสระ (10×2.5ม.)', px(1.0), pz(-3.2));
+            } else {
+                ctx.fillStyle = '#F0D9B5';
+                ctx.fillRect(px(-1.5), pz(-2.5), 7.5 * S, 6.0 * S);
+                ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+                ctx.strokeRect(px(-1.5), pz(-2.5), 7.5 * S, 6.0 * S);
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#F5F3EE';
+                ctx.fillRect(px(-9.0), pz(-2.5), 7.5 * S, 6.0 * S);
+                ctx.fillStyle = '#E2E8F0'; ctx.fillRect(px(-5.0), pz(1.0), 2.0 * S, 2.5 * S);
+                ctx.fillStyle = '#D6A87C'; ctx.fillRect(px(-3.0), pz(0.2), 1.5 * S, 3.3 * S);
+
+                ctx.strokeStyle = '#18181B'; ctx.lineWidth = 4;
+                ctx.strokeRect(px(-9.0), pz(-2.5), 7.5 * S, 6.0 * S);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(px(-5.0), pz(0.0)); ctx.lineTo(px(-5.0), pz(3.5));
+                ctx.moveTo(px(-5.0), pz(1.0)); ctx.lineTo(px(-3.0), pz(1.0));
+                ctx.moveTo(px(-3.0), pz(1.0)); ctx.lineTo(px(-3.0), pz(3.5));
+                ctx.stroke();
+
+                ctx.fillStyle = '#18181B'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('ห้องนอนใหญ่ 2 (4×6ม.)', px(-7.0), pz(0.3));
+                ctx.fillText('ห้องน้ำ 2', px(-4.0), pz(2.2));
+                ctx.fillText('โถงบันได', px(-2.25), pz(1.8));
+                ctx.fillText('ระเบียงดาดฟ้า Roof Terrace (7.5×6ม.)', px(2.25), pz(0.5));
+            }
+
+            state.objects.filter(o => o.userData.floor === floorNum && o.userData.type !== 'car').forEach(o => {
+                ctx.save();
+                ctx.translate(px(o.position.x), pz(o.position.z));
+                ctx.rotate(-o.rotation.y);
+                ctx.fillStyle = 'rgba(37, 99, 235, 0.25)';
+                ctx.strokeStyle = '#1E40AF'; ctx.lineWidth = 1.2;
+                let w = 1.5, d = 1.0;
+                if (o.userData.type === 'bed') { w = 1.8; d = 2.0; }
+                else if (o.userData.type === 'sofa') { w = 2.6; d = 1.6; }
+                else if (o.userData.type === 'dining') { w = 1.8; d = 0.9; }
+                else if (o.userData.type === 'wardrobe') { w = 2.0; d = 0.6; }
+                else if (o.userData.type === 'toilet') { w = 0.5; d = 0.7; }
+                ctx.fillRect(-w / 2 * S, -d / 2 * S, w * S, d * S);
+                ctx.strokeRect(-w / 2 * S, -d / 2 * S, w * S, d * S);
+                ctx.restore();
+            });
+
+            ctx.strokeStyle = '#18181B'; ctx.fillStyle = '#18181B'; ctx.lineWidth = 1;
+            ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+            const yB = pz(4.3);
+            ctx.beginPath(); ctx.moveTo(px(-9.0), yB); ctx.lineTo(px(6.0), yB); ctx.stroke();
+            ctx.fillText('15.00 m.', px(-1.5), yB + 14);
+        }
+
+        function openExportModal() {
+            drawFloor2DCanvas('export2DPlanCanvasF1', 1);
+            drawFloor2DCanvas('export2DPlanCanvasF2', 2);
+            const f1Count = state.objects.filter(o => o.userData.floor === 1).length;
+            const f2Count = state.objects.filter(o => o.userData.floor === 2).length;
+            document.getElementById('exportTableBody').innerHTML = `
+                <tr><td class="p-2">ชั้นล่าง (1 นอน, 1 น้ำ, 1 นั่งเล่น, 1 ครัว, บันไดในบ้าน)</td><td class="p-2 text-center">90 ตร.ม. + ระเบียง 25 ตร.ม.</td><td class="p-2 text-right font-bold">${f1Count} ชิ้น</td></tr>
+                <tr><td class="p-2">ชั้นบน (1 นอนใหญ่, 1 น้ำ, โถงบันได, ดาดฟ้าชมวิว)</td><td class="p-2 text-center">45 ตร.ม. + ดาดฟ้า 45 ตร.ม.</td><td class="p-2 text-right font-bold">${f2Count} ชิ้น</td></tr>
+            `;
+            const m = document.getElementById('exportModal');
+            m.classList.remove('hidden');
+            requestAnimationFrame(() => m.classList.remove('opacity-0'));
+        }
+        function closeExportModal() {
+            const m = document.getElementById('exportModal');
+            m.classList.add('opacity-0');
+            setTimeout(() => m.classList.add('hidden'), 250);
+        }
+        function downloadPlanPNG() {
+            const c1 = document.getElementById('export2DPlanCanvasF1');
+            const c2 = document.getElementById('export2DPlanCanvasF2');
+            const out = document.createElement('canvas');
+            out.width = Math.max(c1.width, c2.width);
+            out.height = c1.height + c2.height + 20;
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(c1, 0, 0);
+            ctx.drawImage(c2, 0, c1.height + 20);
+            const a = document.createElement('a');
+            a.download = 'lakeside-house-2story-plan.png';
+            a.href = out.toDataURL('image/png');
+            a.click();
+        }
+
+        // Sidebar & Tabs
+        function toggleSidebar() { state.sidebarOpen = !state.sidebarOpen; applySidebarState(); }
+        function setSidebarState(open) { state.sidebarOpen = open; applySidebarState(); }
+        function applySidebarState() {
+            const isDesktop = window.innerWidth >= 768;
+            const icon = document.getElementById('iconSidebarToggle');
+            if (isDesktop) {
+                mobileSidebarBackdrop.classList.add('hidden');
+                mainSidebar.style.display = state.sidebarOpen ? 'flex' : 'none';
+                mainSidebar.style.transform = 'translateX(0)';
+                if (icon) icon.setAttribute('data-lucide', state.sidebarOpen ? 'panel-left-close' : 'panel-left-open');
+            } else {
+                mainSidebar.style.display = 'flex';
+                mainSidebar.style.transform = state.sidebarOpen ? 'translateX(0)' : 'translateX(-100%)';
+                mobileSidebarBackdrop.classList.toggle('hidden', !state.sidebarOpen);
+            }
+            lucide.createIcons();
+            setTimeout(onResize, 300);
+        }
+        function switchTab(tab) {
+            ['info', 'catalog', 'colors'].forEach(t => {
+                const cap = t.charAt(0).toUpperCase() + t.slice(1);
+                document.getElementById('panel' + cap).classList.toggle('hidden', t !== tab);
+                document.getElementById('tab' + cap).className = (t === tab)
+                    ? 'py-1.5 rounded-md bg-white font-bold text-charcoal shadow-sm'
+                    : 'py-1.5 rounded-md text-charcoal/60 hover:text-charcoal';
+            });
+        }
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+        function onResize() {
+            if (!container || !renderer || !camera) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        document.getElementById('btnToggleSidebar').addEventListener('click', toggleSidebar);
+        document.getElementById('btnCloseSidebarMobile').addEventListener('click', () => setSidebarState(false));
+        document.getElementById('btnFloatingOpenSidebar').addEventListener('click', () => setSidebarState(true));
+        mobileSidebarBackdrop.addEventListener('click', () => setSidebarState(false));
+        document.getElementById('btnUndo').addEventListener('click', undo);
+        document.getElementById('btnRedo').addEventListener('click', redo);
+        document.getElementById('btnToggleWalls').addEventListener('click', toggleWallsVisibility);
+        document.getElementById('btnView3D').addEventListener('click', () => setCameraMode('3D'));
+        document.getElementById('btnView2D').addEventListener('click', () => setCameraMode('2D'));
+        document.getElementById('btnResetCam').addEventListener('click', () => setCameraMode('3D'));
+        document.getElementById('btnExportPDF').addEventListener('click', openExportModal);
+        document.getElementById('btnCloseExportModal').addEventListener('click', closeExportModal);
+        document.getElementById('btnRotateSelected').addEventListener('click', () => rotateSelected(Math.PI / 4));
+        document.getElementById('btnRotate90Selected').addEventListener('click', () => rotateSelected(Math.PI / 2));
+        document.getElementById('btnFloorSwitchItem').addEventListener('click', switchItemFloor);
+        document.getElementById('btnDeleteSelected').addEventListener('click', deleteSelected);
+        document.getElementById('tabInfo').addEventListener('click', () => switchTab('info'));
+        document.getElementById('tabCatalog').addEventListener('click', () => switchTab('catalog'));
+        document.getElementById('tabColors').addEventListener('click', () => switchTab('colors'));
+        document.getElementById('exportModal').addEventListener('click', e => { if (e.target.id === 'exportModal') closeExportModal(); });
+
+        initThree();
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
