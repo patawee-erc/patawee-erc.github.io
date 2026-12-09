@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คู่มือการสร้างบ้าน Modern Tropical Long-Span (205 ตร.ม.)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE4;
+      --ink: #1C2321;
+      --ink-muted: #55605C;
+      --primary: #265347;
+      --primary-light: #E4EFEA;
+      --teak: #B47B44;
+      --teak-light: #F7EDE2;
+      --pool: #2F7A8C;
+      --pool-light: #E2F2F6;
+      --alert: #C04A2B;
+      --alert-bg: #FDF0EC;
+      --border: #DED9CE;
+      --shadow: 0 10px 30px rgba(28, 35, 33, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 15.5px;
+    }
+
+    /* Navigation */
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.05rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 99px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 40px;
+      background: linear-gradient(180deg, #EAE6DC 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.4vw, 2.65rem);
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      max-width: 820px;
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.84rem; color: var(--ink-muted); font-weight: 500; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .kpi-detail { font-size: 0.82rem; color: var(--ink-muted); }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--teak);
+      margin-bottom: 4px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    /* 3 Sample House Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+    }
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease;
+      cursor: pointer;
+    }
+    .gallery-card:hover { transform: translateY(-4px); }
+    .gallery-thumb {
+      position: relative;
+      background: #dce8ea;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* ให้ภาพเต็มกรอบ 16:10 สวยงาม */
+    display: block;
+    }
+
+    #modal-svg-slot img {
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    display: block;
+    background: #1C2321;
+    }
+
+    .zoom-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(28, 35, 33, 0.78);
+      color: #fff;
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .gallery-body { padding: 18px 20px; }
+    .gallery-body h3 { font-size: 1.08rem; margin-bottom: 6px; color: var(--primary); }
+    .gallery-body p { font-size: 0.9rem; color: var(--ink-muted); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* Interactive Floor Plan & Schematic */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .plan-wrap {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .compass-bar {
+      text-align: center;
+      padding: 10px;
+      background: var(--pool-light);
+      color: var(--pool);
+      font-weight: 600;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .compass-south {
+      text-align: center;
+      padding: 10px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      font-weight: 500;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+    .plan-svg-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .plan-svg-box svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+    .ascii-box {
+      background: #1A201E;
+      color: #DCE7E2;
+      padding: 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-top: 16px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 14px 16px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.92rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAF8F4; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-fl1 { background: var(--primary-light); color: var(--primary); }
+    .badge-fl2 { background: var(--teak-light); color: var(--teak); }
+    .badge-out { background: var(--pool-light); color: var(--pool); }
+
+    /* Callouts & Alerts */
+    .callout {
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-top: 22px;
+      border-left: 5px solid var(--teak);
+      background: var(--teak-light);
+    }
+    .callout.alert {
+      border-left-color: var(--alert);
+      background: var(--alert-bg);
+    }
+    .callout.info {
+      border-left-color: var(--pool);
+      background: var(--pool-light);
+    }
+    .callout h4 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Engineering List */
+    .eng-card h3 {
+      color: var(--primary);
+      font-size: 1.12rem;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+    .clean-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .clean-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 0.93rem;
+    }
+    .clean-list li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      color: var(--teak);
+      font-weight: 700;
+    }
+
+    /* Budget Bar */
+    .boq-total-row td {
+      background: var(--primary-light) !important;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+    }
+
+    /* Modal Lightbox */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 20, 18, 0.85);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: var(--surface);
+      max-width: 960px;
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      animation: pop 0.2s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(28, 35, 33, 0.8);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-caption {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer {
+      background: var(--ink);
+      color: #D0D7D4;
+      padding: 36px 20px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    footer strong { color: #fff; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      section { padding: 38px 0; }
+      .card { padding: 18px; }
+    }
+    @media print {
+      header.navbar, .zoom-badge { display: none; }
+      body { background: #fff; }
+      section { break-inside: avoid; }
+    }
+
+    /* PDF Embed Section */
+    .pdf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    }
+    .btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    }
+    .btn-pdf-primary {
+    background: var(--primary);
+    color: #fff;
+    }
+    .btn-pdf-primary:hover { opacity: 0.9; }
+    .btn-pdf-outline {
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    }
+    .btn-pdf-outline:hover { background: var(--primary-light); }
+    .pdf-frame-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    }
+    .pdf-frame-wrap iframe {
+    width: 100%;
+    height: 650px;
+    border: none;
+    display: block;
+    }
+    @media (max-width: 768px) {
+    .pdf-frame-wrap iframe { height: 450px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">MT</span>
+        <span>Modern Tropical 205 ตร.ม.</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#gallery">ภาพตัวอย่าง 3 มุมมอง</a></li>
+        <li><a href="#concept">1. แนวคิด & ผังอาคาร</a></li>
+        <li><a href="#schedule">2. ตารางพื้นที่ & ช่องเปิด</a></li>
+        <li><a href="#engineering">3. วิศวกรรมโครงสร้าง</a></li>
+        <li><a href="#materials">4. วัสดุก่อสร้าง</a></li>
+        <li><a href="#legal">5. กฎหมายควบคุมอาคาร</a></li>
+        <li><a href="#boq">6. งบประมาณ (BOQ)</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="container">
+      <span class="hero-tag">คู่มือการออกแบบ & ก่อสร้างบ้านพักอาศัย 2 ชั้น ริมสระน้ำ</span>
+      <h1>บ้านสไตล์ Modern Tropical Long-Span</h1>
+      <p class="hero-sub">
+        เน้นชายคายื่นยาวกันแดด-กันฝน ช่องเปิดกว้างรับลมเหนือ-ใต้ และเปิดมุมมองแบบ Panoramic สู่สระน้ำทิศเหนือ
+        ออกแบบบนโครงสร้างเสา-คานช่วงกว้าง (Long-Span) ลดเสากลางห้อง พร้อมดาดฟ้าชมวิวและระเบียงไม้ริมสระ
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">พื้นที่ใช้สอยรวมทั้งหมด</div>
+          <div class="kpi-value">205 ตร.ม.</div>
+          <div class="kpi-detail">ไม่รวมลานจอดรถและลานซักล้าง</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">พื้นที่ภายในอาคาร (Indoor)</div>
+          <div class="kpi-value">135 ตร.ม.</div>
+          <div class="kpi-detail">ชั้นล่าง 90 ตร.ม. + ชั้นบน 45 ตร.ม.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">กึ่งภายนอก & ดาดฟ้า (Outdoor)</div>
+          <div class="kpi-value">70 ตร.ม.</div>
+          <div class="kpi-detail">ระเบียงไม้ 25 ตร.ม. + ดาดฟ้า 45 ตร.ม.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">งบประมาณก่อสร้างเบื้องต้น</div>
+          <div class="kpi-value">2.96 – 3.90 ลบ.</div>
+          <div class="kpi-detail">รวมกำแพงกันดินและงานรอบบ้าน</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 Sample Images Gallery -->
+  <section id="gallery">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Architectural Visualization</span>
+          <h2>ภาพตัวอย่างบ้าน 3 มุมมอง (3 Sample Views)</h2>
+        </div>
+        <span style="font-size:0.88rem;color:var(--ink-muted);">คลิกที่ภาพเพื่อขยายดูรายละเอียดสถาปัตยกรรม</span>
+      </div>
+
+      <div class="gallery-grid">
+        <!-- Image 1: North Poolside Perspective -->
+        <div class="gallery-card" onclick="openModal(0)">
+            <div class="gallery-thumb" id="thumb-0">
+                <img src="https://patawee-erc.github.io/home/p1.png" alt="มุมมองด้านทิศเหนือริมสระน้ำ">
+            <span class="zoom-badge">ขยายภาพ</span>
+          </div>
+          <div class="gallery-body">
+            <h3>1. มุมมองด้านทิศเหนือ (Poolside Panoramic View)</h3>
+            <p>โชว์ชายคายื่นยาวสไตล์ Modern Tropical Long-Span ระเบียงไม้ริมสระ 10.0×2.5 ม. และบานกระจกขนาดใหญ่ของห้องนั่งเล่นกับ Master Bedroom</p>
+          </div>
+        </div>
+
+        <!-- Image 2: Roof Terrace & East Entrance -->
+        <div class="gallery-card" onclick="openModal(1)">
+        <div class="gallery-thumb" id="thumb-1">
+            <img src="https://patawee-erc.github.io/home/p2.png" alt="มุมมองดาดฟ้าชมวิวและทางเข้าหลัก">
+            <span class="zoom-badge">ขยายภาพ</span>
+        </div>
+          <div class="gallery-body">
+            <h3>2. มุมมองด้านบนของชั้น 1</h3>
+            <p> ห้องนอน - ห้องน้ำ - บันไดขึ้นชั้น2 - ห้องนั่งเล่น - ครัว - ระเบียงริมสระ และทางเข้าหลักจากลานจอดรถ</p>
+          </div>
+        </div>
+
+        <!-- Image 3: Engineering Cross Section -->
+        <div class="gallery-card" onclick="openModal(2)">
+        <div class="gallery-thumb" id="thumb-2">
+            <img src="https://patawee-erc.github.io/home/p3.png" alt="ภาพตัดโครงสร้างวิศวกรรม">
+            <span class="zoom-badge">ขยายภาพ</span>
+        </div>
+          <div class="gallery-body">
+            <h3>3. มุมมองด้านบนของชั้น 2</h3>
+            <p>ห้องนอน - ห้องน้ำ - บันไดลงชั้น1 - ระเบียงด้านหน้าบ้าน</p>
+          </div>
+        </div>
+
+        <!-- Image 4: Roof Terrace & East Entrance -->
+        <a href="https://patawee-erc.github.io/home/3d.html" target="_blank" rel="noopener noreferrer" class="gallery-card"
+            style="text-decoration: none; color: inherit; display: block;">
+            <div class="gallery-thumb">
+                <img src="https://patawee-erc.github.io/home/p1.png" alt="ดูตัวอย่างแบบบ้าน 3D">
+                <span class="zoom-badge">เปิดดูแบบ 3D ↗</span>
+            </div>
+            <div class="gallery-body">
+                <h3>4. ดูตัวอย่าง 3D</h3>
+                <p>คลิกเพื่อเปิดดูโมเดลบ้าน 3 มิติแบบโต้ตอบ (Interactive 3D)</p>
+            </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+<!-- PDF Document Section -->
+<section id="pdf-doc">
+    <div class="container">
+        <div class="sec-head">
+            <div>
+                <span class="sec-num">Blueprint & Document</span>
+                <h2>เอกสารแบบแปลนบ้านฉบับเต็ม (PDF)</h2>
+            </div>
+            <div class="pdf-actions">
+                <a href="https://patawee-erc.github.io/home/pdf1.pdf" target="_blank" rel="noopener noreferrer"
+                    class="btn-pdf btn-pdf-primary">
+                    เปิดดู PDF เต็มหน้าจอ ↗
+                </a>
+                
+            </div>
+        </div>
+
+        <div class="pdf-frame-wrap">
+            <iframe src="https://patawee-erc.github.io/home/pdf1.pdf" title="เอกสารแบบแปลนบ้าน PDF"></iframe>
+        </div>
+        <p style="margin-top:10px; font-size:0.85rem; color:var(--ink-muted);">
+            * หากเปิดบนมือถือแล้วหน้าจอแสดงผลไม่ครบ สามารถกดปุ่ม <strong>"เปิดดู PDF เต็มหน้าจอ"</strong>
+            ด้านบนขวาได้ครับ
+        </p>
+    </div>
+</section>
+
+  <!-- Section 1: Design Concept & Zoning -->
+  <section id="concept">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Section 01</span>
+          <h2>ภาพรวมแนวคิดการออกแบบและผังอาคาร (Design Concept & Zoning)</h2>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchPlan('fl1', this)">แผนผังชั้นที่ 1 (90+25 ตร.ม.)</button>
+          <button class="tab-btn" onclick="switchPlan('fl2', this)">แผนผังชั้นที่ 2 (45+45 ตร.ม.)</button>
+          <button class="tab-btn" onclick="switchPlan('ascii', this)">แผนผังสังเขป (Schematic Text)</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="card">
+          <strong style="color:var(--primary);">สไตล์อาคาร</strong>
+          <p style="margin-top:6px;">Modern Tropical Long-Span (เน้นชายคายื่นยาวกันแดด-กันฝน ช่องเปิดกว้างรับลมเหนือ-ใต้ และเปิดมุมมองแบบ Panoramic สู่สระน้ำทิศเหนือ)</p>
+        </div>
+        <div class="card">
+          <strong style="color:var(--primary);">การแบ่งโซนโครงสร้าง (Span 15.0 × 6.0 ม.)</strong>
+          <p style="margin-top:6px;">โซนตะวันตก (4.0×6.0 ม.) • โซนกลาง (3.5×6.0 ม.) • โซนตะวันออก (7.5×6.0 ม.) โดยชั้น 2 ก่อสร้างเฉพาะโซนตะวันตก + กลาง (7.5×6.0 ม.)</p>
+        </div>
+        <div class="card">
+          <strong style="color:var(--primary);">สัดส่วนพื้นที่ใช้สอย 205 ตร.ม.</strong>
+          <p style="margin-top:6px;">ภายใน 135 ตร.ม. (ชั้นล่าง 90 + ชั้นบน 45) • ภายนอก 70 ตร.ม. (ระเบียงไม้ริมสระ 25 + ดาดฟ้าชมวิว 45)</p>
+        </div>
+      </div>
+
+      <!-- Interactive Plan Container -->
+      <div class="plan-wrap">
+        <div class="compass-bar">▲ ทิศเหนือ : สระน้ำขนาดใหญ่ (วิวหลัก + รับลมเย็น) ▲</div>
+
+        <!-- Floor 1 Interactive SVG -->
+        <div id="plan-fl1" class="plan-svg-box">
+          <svg viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg">
+            <!-- Timber Deck (10.0 x 2.5m -> spans West 4.0 + Center 3.5 + partial East 2.5) -->
+            <rect x="80" y="15" width="533" height="82" fill="#D9A875" stroke="#855122" stroke-width="2"/>
+            <text x="346" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#4A2A0B">ระเบียงไม้ริมสระ (10.0 × 2.5 ม. = 25 ตร.ม.)</text>
+            <text x="346" y="72" text-anchor="middle" font-size="13" fill="#5E3814">ลดระดับจากพื้นชั้น 1 ลง 5–10 ซม. กันน้ำฝนย้อน</text>
+
+            <!-- Empty deck zone -->
+            <rect x="613" y="15" width="247" height="82" fill="#EBF4F6" stroke="#A6C8D1" stroke-dasharray="6 4"/>
+            <text x="736" y="60" text-anchor="middle" font-size="13" fill="#457A87">(ส่วนที่ไม่มีระเบียง / วิวเปิดสู่สระ)</text>
+
+            <!-- Main Floor 1 Box (15.0 x 6.0m -> 780x260px) -->
+            <!-- West Zone: 4.0/15 * 780 = 208px -->
+            <rect x="80" y="97" width="208" height="260" fill="#EFECE4" stroke="#242B29" stroke-width="3"/>
+            <!-- West solid wall highlight -->
+            <rect x="80" y="97" width="14" height="260" fill="#C04A2B"/>
+            <text x="186" y="195" text-anchor="middle" font-size="16" font-weight="700" fill="#1C2321">ห้องนอน 1 (ชั้น 1)</text>
+            <text x="186" y="218" text-anchor="middle" font-size="13" fill="#55605C">4.0 × 6.0 ม. (24.0 ตร.ม.)</text>
+            <text x="186" y="242" text-anchor="middle" font-size="12" fill="#C04A2B">ผนังตะวันตกทึบ 2 ชั้น + ตู้บิวท์อิน</text>
+            <rect x="130" y="95" width="108" height="7" fill="#2F7A8C"/>
+            <text x="184" y="118" text-anchor="middle" font-size="11" fill="#2F7A8C">หน้าต่าง 2.40×1.50 ม.</text>
+
+            <!-- Center Zone: 3.5/15 * 780 = 182px -->
+            <rect x="288" y="97" width="182" height="112" fill="#E4EFEA" stroke="#242B29" stroke-width="2.5"/>
+            <text x="379" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#265347">โถงทางเดินชมวิว</text>
+            <text x="379" y="170" text-anchor="middle" font-size="12" fill="#265347">โถง+บันได 16.0 ตร.ม.</text>
+            <rect x="342" y="95" width="74" height="7" fill="#2F7A8C"/>
+
+            <!-- Bathroom 1 (2.0 x 2.5m) -->
+            <rect x="288" y="209" width="104" height="148" fill="#E2F2F6" stroke="#242B29" stroke-width="2.5"/>
+            <text x="340" y="275" text-anchor="middle" font-size="14" font-weight="700" fill="#2F7A8C">ห้องน้ำ 1</text>
+            <text x="340" y="297" text-anchor="middle" font-size="12" fill="#2F7A8C">2.0 × 2.5 ม.</text>
+            <text x="340" y="317" text-anchor="middle" font-size="11" fill="#2F7A8C">(5.0 ตร.ม.)</text>
+
+            <!-- Stairs (1.5 x 3.5m) -->
+            <rect x="392" y="209" width="78" height="148" fill="#F7EDE2" stroke="#242B29" stroke-width="2.5"/>
+            <line x1="392" y1="230" x2="470" y2="230" stroke="#B47B44"/>
+            <line x1="392" y1="250" x2="470" y2="250" stroke="#B47B44"/>
+            <line x1="392" y1="270" x2="470" y2="270" stroke="#B47B44"/>
+            <line x1="392" y1="290" x2="470" y2="290" stroke="#B47B44"/>
+            <line x1="392" y1="310" x2="470" y2="310" stroke="#B47B44"/>
+            <line x1="392" y1="330" x2="470" y2="330" stroke="#B47B44"/>
+            <text x="431" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5623">บันไดขึ้น</text>
+            <text x="431" y="298" text-anchor="middle" font-size="11" fill="#8A5623">1.5×3.5 ม.</text>
+
+            <!-- East Zone: 7.5/15 * 780 = 390px -->
+            <rect x="470" y="97" width="390" height="138" fill="#FAF8F2" stroke="#242B29" stroke-width="2.5"/>
+            <rect x="495" y="95" width="210" height="7" fill="#2F7A8C"/>
+            <text x="600" y="118" text-anchor="middle" font-size="11" fill="#2F7A8C">ประตูบานเลื่อนเปิดสู่ระเบียง 4.00–4.50×2.40 ม.</text>
+            <text x="665" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#1C2321">ห้องนั่งเล่น + ทานอาหาร (Open Plan)</text>
+            <text x="665" y="185" text-anchor="middle" font-size="13" fill="#55605C">~35.2 ตร.ม. • ฝ้าสูง 2.90–3.00 ม.</text>
+
+            <!-- Kitchen (3.5 x 2.8m) -->
+            <rect x="470" y="235" width="182" height="122" fill="#EFECE4" stroke="#242B29" stroke-width="2.5"/>
+            <text x="561" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2321">ห้องครัว</text>
+            <text x="561" y="312" text-anchor="middle" font-size="12" fill="#55605C">3.5 × 2.8 ม. (9.8 ตร.ม.)</text>
+            <text x="561" y="332" text-anchor="middle" font-size="11" fill="#265347">กั้นกระจกบานเลื่อน + ออกลานซักล้าง</text>
+
+            <!-- Main Entrance & Parking side -->
+            <rect x="652" y="235" width="208" height="122" fill="#F5F3EC" stroke="#242B29" stroke-width="2.5"/>
+            <text x="756" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#265347">ทางเข้าหลัก (ฝั่งจอดรถ)</text>
+            <text x="756" y="312" text-anchor="middle" font-size="12" fill="#55605C">ประตูบานคู่ 1.60 × 2.20 ม.</text>
+
+            <!-- Side Labels -->
+            <text x="38" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#55605C" transform="rotate(-90 38 227)">ทิศตะวันตก (WEST)</text>
+            <text x="880" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#55605C" transform="rotate(90 880 227)">ทิศตะวันออก (EAST - ซอยสระบัว)</text>
+          </svg>
+        </div>
+
+        <!-- Floor 2 Interactive SVG -->
+        <div id="plan-fl2" class="plan-svg-box" style="display:none;">
+          <svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg">
+            <!-- Master Bedroom (West 4.0 x 6.0m) -->
+            <rect x="80" y="40" width="208" height="260" fill="#EFECE4" stroke="#242B29" stroke-width="3"/>
+            <rect x="80" y="40" width="14" height="260" fill="#C04A2B"/>
+            <rect x="115" y="38" width="140" height="8" fill="#2F7A8C"/>
+            <text x="186" y="64" text-anchor="middle" font-size="11" fill="#2F7A8C">กระจก L-Corner / กว้าง 3.00×1.80 ม.</text>
+            <text x="186" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#1C2321">Master Bedroom</text>
+            <text x="186" y="178" text-anchor="middle" font-size="13" fill="#55605C">4.0 × 6.0 ม. (24.0 ตร.ม.)</text>
+            <text x="186" y="202" text-anchor="middle" font-size="12" fill="#55605C">ฝ้าสูง 2.80–3.00 ม.</text>
+            <text x="186" y="224" text-anchor="middle" font-size="11.5" fill="#C04A2B">ผนังตะวันตกทึบ 2 ชั้น กันความร้อน</text>
+
+            <!-- Center Zone: Stair Hall + Bathroom 2 -->
+            <rect x="288" y="40" width="182" height="112" fill="#E4EFEA" stroke="#242B29" stroke-width="2.5"/>
+            <rect x="342" y="38" width="74" height="8" fill="#2F7A8C"/>
+            <text x="379" y="95" text-anchor="middle" font-size="15" font-weight="700" fill="#265347">โถงบันไดชั้น 2</text>
+            <text x="379" y="117" text-anchor="middle" font-size="12" fill="#265347">16.0 ตร.ม. (รวมบันได)</text>
+
+            <!-- Door out to Roof Terrace -->
+            <rect x="466" y="65" width="8" height="60" fill="#2F7A8C"/>
+            <text x="418" y="138" text-anchor="middle" font-size="10.5" fill="#2F7A8C">ประตูดาดฟ้า (ธรณี 10 ซม.)</text>
+
+            <!-- Bathroom 2 (aligned with Bathroom 1) -->
+            <rect x="288" y="152" width="104" height="148" fill="#E2F2F6" stroke="#242B29" stroke-width="2.5"/>
+            <text x="340" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#2F7A8C">ห้องน้ำ 2</text>
+            <text x="340" y="240" text-anchor="middle" font-size="12" fill="#2F7A8C">2.0 × 2.5 ม.</text>
+            <text x="340" y="260" text-anchor="middle" font-size="11" fill="#2F7A8C">ซ้อนตรงห้องน้ำ 1 (Shaft)</text>
+
+            <!-- Stairs -->
+            <rect x="392" y="152" width="78" height="148" fill="#F7EDE2" stroke="#242B29" stroke-width="2.5"/>
+            <line x1="392" y1="175" x2="470" y2="175" stroke="#B47B44"/>
+            <line x1="392" y1="195" x2="470" y2="195" stroke="#B47B44"/>
+            <line x1="392" y1="215" x2="470" y2="215" stroke="#B47B44"/>
+            <line x1="392" y1="235" x2="470" y2="235" stroke="#B47B44"/>
+            <line x1="392" y1="255" x2="470" y2="255" stroke="#B47B44"/>
+            <text x="431" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5623">โถงบันได</text>
+
+            <!-- Roof Terrace (East 7.5 x 6.0m = 45 sqm) -->
+            <rect x="470" y="40" width="390" height="260" fill="#E9EFE7" stroke="#2F7A8C" stroke-width="4" stroke-dasharray="10 4"/>
+            <text x="665" y="150" text-anchor="middle" font-size="18" font-weight="700" fill="#265347">ดาดฟ้าชมวิว (Roof Terrace)</text>
+            <text x="665" y="176" text-anchor="middle" font-size="14" fill="#2F7A8C">7.5 × 6.0 ม. = 45.0 ตร.ม.</text>
+            <text x="665" y="202" text-anchor="middle" font-size="12.5" fill="#55605C">• ราวกันตกกระจกนิรภัยสูง 1.00–1.10 ม.</text>
+            <text x="665" y="224" text-anchor="middle" font-size="12.5" fill="#55605C">• พื้นกันซึม PU + ความลาดเอียง 1:80–1:100</text>
+            <text x="665" y="246" text-anchor="middle" font-size="12.5" fill="#C04A2B">• ฝั่งทิศใต้ทำผนังบังสายตาสูง 1.80 ม. หากชิดเขต &lt; 2 ม.</text>
+
+            <text x="38" y="170" text-anchor="middle" font-size="14" font-weight="700" fill="#55605C" transform="rotate(-90 38 170)">ทิศตะวันตก (WEST)</text>
+            <text x="880" y="170" text-anchor="middle" font-size="14" font-weight="700" fill="#55605C" transform="rotate(90 880 170)">ทิศตะวันออก (EAST)</text>
+          </svg>
+        </div>
+
+        <!-- Original ASCII Schematic -->
+        <div id="plan-ascii" style="display:none;">
+          <pre class="ascii-box">[ ทิศเหนือ : สระน้ำขนาดใหญ่ (วิวหลัก + รับลมเย็น) ]
+                     ┌──────────────────────────┬─────────────────────────┐
+                     │     ระเบียงไม้ริมสระ       │                         │
+                     │       (10.0 x 2.5 ม.)    │  (ส่วนที่ไม่มีระเบียง)   │
+  ┌──────────────────┴──────────────────────────┴─────────────────────────┐
+  │    โซนตะวันตก (4.0x6.0)    │  โซนกลาง (3.5x6.0)   │    โซนตะวันออก (7.5x6.0)    │
+  │                          │  [โถงทางเดินชมวิว]    │  [ห้องนั่งเล่น + ทานอาหาร]   │
+T │  [ชั้น 1] ห้องนอน 1        ├──────────┬─────────┤   Open Plan (ประตูบานเลื่อน   │ E
+W │  (ผนังตะวันตกทึบ+ตู้บิวท์อิน)  │ ห้องน้ำ 1 │  บันได  │   เปิดสู่ระเบียงไม้ทิศเหนือ)  │ A
+E │                          │(2.0x2.5) │(1.5x3.5)├──────────────┬─────────────┤ S
+S │  [ชั้น 2] Master Bedroom  │(ชั้น2ตรงกัน) (ขึ้นชั้น2)│  ห้องครัว     │ ทางเข้าหลัก  │ T
+T │  (เปิดหน้าต่างกว้างทิศเหนือ) │          │         │  (3.5x2.8)   │  (จอดรถ)   │
+  └──────────────────────────┴──────────┴─────────┴──────┬───────┴─────────────┘
+                       [ ทิศใต้ : ลานซักล้าง + งานระบบ + ระยะร่น ]
+(หมายเหตุ: ชั้น 2 ก่อสร้างเฉพาะโซนตะวันตก + โซนกลาง รวม 7.5 × 6.0 ม. ส่วนโซนตะวันออก 7.5 × 6.0 ม. เป็นดาดฟ้าชมวิว)</pre>
+        </div>
+
+        <div class="compass-south">▼ ทิศใต้ : ลานซักล้าง + งานระบบ + ระยะร่น (ไม่น้อยกว่า 2.00 ม. กรณีมีช่องเปิด) ▼</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Room & Opening Schedule -->
+  <section id="schedule">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Section 02</span>
+          <h2>ตารางพื้นที่ใช้สอย ความสูงฝ้า และช่องเปิดแนะนำ (Room & Opening Schedule)</h2>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="filterRooms('all', this)">ทั้งหมด (10 รายการ)</button>
+          <button class="tab-btn" onclick="filterRooms('fl1', this)">เฉพาะชั้น 1</button>
+          <button class="tab-btn" onclick="filterRooms('fl2', this)">เฉพาะชั้น 2</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="room-table">
+          <thead>
+            <tr>
+              <th>ชั้น</th>
+              <th>โซน / ห้อง</th>
+              <th>ขนาด (ม.)</th>
+              <th>พื้นที่ (ตร.ม.)</th>
+              <th>ความสูงฝ้า (ม.)</th>
+              <th>ช่องเปิด (ประตู-หน้าต่าง) และแนวทางการออกแบบ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-floor="fl1">
+              <td><span class="badge badge-fl1">ชั้น 1</span></td>
+              <td><strong>ห้องนอน 1 (ตะวันตก)</strong></td>
+              <td>4.0 × 6.0</td>
+              <td>24.0</td>
+              <td>2.75 – 2.80</td>
+              <td>
+                • <strong>ทิศเหนือ:</strong> หน้าต่างบานเลื่อน/บานเปิดกว้าง 2.40×1.50 ม. (รับวิวสระ)<br>
+                • <strong>ทิศตะวันตก:</strong> ผนังทึบ (วางตู้เสื้อผ้าบิวท์อินเต็มแนวกันแดดบ่าย)<br>
+                • <strong>ทิศใต้:</strong> หน้าต่างระบายอากาศแนวสูง (Clerestory) 1.20×0.60 ม.
+              </td>
+            </tr>
+            <tr data-floor="fl1">
+              <td><span class="badge badge-fl1">ชั้น 1</span></td>
+              <td><strong>ห้องน้ำ 1 (กลาง-ใต้)</strong></td>
+              <td>2.0 × 2.5</td>
+              <td>5.0</td>
+              <td>2.40 – 2.50</td>
+              <td>
+                • ประตูเข้าได้ 2 ทาง (หรือเข้าจากโถงกลางเพื่อแยกโซนส่วนตัว) ขนาด 0.80×2.00 ม.<br>
+                • <strong>ทิศใต้:</strong> หน้าต่างบานกระทุ้ง 0.60×0.80 ม. + พัดลมดูดอากาศ
+              </td>
+            </tr>
+            <tr data-floor="fl1">
+              <td><span class="badge badge-fl1">ชั้น 1</span></td>
+              <td><strong>บันไดในบ้าน + โถง (กลาง)</strong></td>
+              <td>3.5 × 6.0 (หักห้องน้ำ)</td>
+              <td>16.0</td>
+              <td>2.80 (โถง)</td>
+              <td>
+                • <strong>บันได:</strong> กว้าง 1.00 ม. (ในช่อง 1.5×3.5 ม.) มีช่องเก็บของใต้บันได<br>
+                • <strong>โถงฝั่งเหนือ:</strong> หน้าต่างกระจกเต็มบาน/บานกระทุ้ง 1.50×2.00 ม. ดึงวิวสระ
+              </td>
+            </tr>
+            <tr data-floor="fl1">
+              <td><span class="badge badge-fl1">ชั้น 1</span></td>
+              <td><strong>นั่งเล่น + ทานอาหาร (ตะวันออก)</strong></td>
+              <td>~35.2 (หักครัว)</td>
+              <td>35.2</td>
+              <td>2.90 – 3.00</td>
+              <td>
+                • <strong>ทิศเหนือ:</strong> ประตูบานเลื่อนกระจกขนาดใหญ่ 4.00–4.50×2.40 ม. เปิดสู่ระเบียงไม้<br>
+                • <strong>ทิศตะวันออก:</strong> ประตูทางเข้าหลักบานคู่/บานสวิง 1.60×2.20 ม. + หน้าต่างรับลม
+              </td>
+            </tr>
+            <tr data-floor="fl1">
+              <td><span class="badge badge-fl1">ชั้น 1</span></td>
+              <td><strong>ห้องครัว (ตะวันออก-ใต้)</strong></td>
+              <td>3.5 × 2.8</td>
+              <td>9.8</td>
+              <td>2.60</td>
+              <td>
+                • ผนังกั้นกระจกบานเลื่อนแยกกลิ่นจากห้องนั่งเล่น<br>
+                • <strong>ทิศใต้:</strong> ประตู UPVC/อลูมิเนียมออกลานซักล้าง 0.90×2.00 ม. + หน้าต่างบานเกล็ด/กระทุ้ง
+              </td>
+            </tr>
+            <tr data-floor="fl1">
+              <td><span class="badge badge-out">ชั้น 1 (นอก)</span></td>
+              <td><strong>ระเบียงไม้ริมสระ (เหนือ)</strong></td>
+              <td>10.0 × 2.5</td>
+              <td>25.0</td>
+              <td>ภายนอก</td>
+              <td>• ระดับพื้นลดจากพื้นบ้านชั้น 1 ลง 5–10 ซม. เพื่อกันน้ำฝนย้อนเข้าตัวบ้าน</td>
+            </tr>
+            <tr data-floor="fl2">
+              <td><span class="badge badge-fl2">ชั้น 2</span></td>
+              <td><strong>Master Bedroom (ตะวันตก)</strong></td>
+              <td>4.0 × 6.0</td>
+              <td>24.0</td>
+              <td>2.80 – 3.00</td>
+              <td>
+                • <strong>ทิศเหนือ:</strong> หน้าต่างกระจก L-Corner หรือบานเลื่อนกว้าง 3.00×1.80 ม.<br>
+                • <strong>ทิศตะวันตก:</strong> ผนังทึบ 2 ชั้น (กันความร้อน) พร้อมช่องแสงแนวตั้งแคบ (ถ้าต้องการ)
+              </td>
+            </tr>
+            <tr data-floor="fl2">
+              <td><span class="badge badge-fl2">ชั้น 2</span></td>
+              <td><strong>ห้องน้ำ 2 (กลาง-ใต้)</strong></td>
+              <td>2.0 × 2.5</td>
+              <td>5.0</td>
+              <td>2.50</td>
+              <td>
+                • วางตำแหน่งซ้อนตรงกับห้องน้ำ 1 เพื่อรวมท่อแนวดิ่ง (Shaft)<br>
+                • <strong>ทิศใต้:</strong> บานกระทุ้ง 0.60×0.80 ม.
+              </td>
+            </tr>
+            <tr data-floor="fl2">
+              <td><span class="badge badge-fl2">ชั้น 2</span></td>
+              <td><strong>โถงบันได (กลาง)</strong></td>
+              <td>3.5 × 6.0 (หักห้องน้ำ)</td>
+              <td>16.0</td>
+              <td>2.80</td>
+              <td>
+                • <strong>ทิศตะวันออก:</strong> ประตูกระจกบานเปิด/เลื่อน 1.20×2.10 ม. ออกสู่ดาดฟ้า (มีธรณีสูงกันน้ำ 10 ซม.)<br>
+                • <strong>ทิศเหนือ:</strong> หน้าต่างบานใหญ่รับแสงธรรมชาติเข้าโถงบันได
+              </td>
+            </tr>
+            <tr data-floor="fl2">
+              <td><span class="badge badge-out">ชั้น 2 (นอก)</span></td>
+              <td><strong>ดาดฟ้าชมวิว (Roof Terrace)</strong></td>
+              <td>7.5 × 6.0</td>
+              <td>45.0</td>
+              <td>ภายนอก</td>
+              <td>• ล้อมรอบด้วยราวกันตกกระจกนิรภัยสูง 1.00–1.10 ม.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <h4>ข้อสังเกตเชิงวิศวกรรมสำหรับช่องบันได (1.5 × 3.5 ม.)</h4>
+        <p>
+          ตาม <strong>พ.ร.บ. ควบคุมอาคาร</strong> บันไดบ้านพักอาศัยต้องกว้างสุทธิไม่น้อยกว่า <strong>0.80 ม.</strong> ลูกตั้งสูงไม่เกิน <strong>20 ซม.</strong> และลูกนอนกว้างไม่น้อยกว่า <strong>22 ซม.</strong>
+          หากความสูงพื้นถึงพื้น (Floor-to-Floor) เท่ากับ 3.00 ม. บันไดทางตรง 16 ขั้น (ลูกตั้ง 17.6 ซม. / ลูกนอน 24 ซม.) จะใช้ความยาว ~3.84 ม.<br>
+          <strong>วิธีแก้ไขให้ลงตัวใน 3.50 ม.:</strong> แนะนำให้ใช้บันไดแบบ <strong>รูปตัว L (หักฉาก 90 องศาตรงชานพักบนหรือล่าง)</strong> ในความกว้างช่อง 1.50 ม.
+          หรือปรับความสูง Floor-to-Floor ที่โซนกลางเป็น 2.90–2.95 ม. (ฝ้าชั้น 1 ที่ 2.65–2.70 ม. ในโถง, ส่วนห้องนั่งเล่นทำฝ้าหลุมสูง 2.95 ม. ได้)
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Structural & Waterproofing -->
+  <section id="engineering">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Section 03</span>
+          <h2>คำแนะนำด้านวิศวกรรมโครงสร้าง (Structural & Waterproofing)</h2>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- 3.1 -->
+        <div class="card eng-card">
+          <h3>3.1 เสาเข็มและฐานรากริมสระน้ำ</h3>
+          <ul class="clean-list">
+            <li><strong>การเจาะสำรวจดิน (Soil Boring Test):</strong> บังคับให้ทำอย่างน้อย 1–2 จุด เนื่องจากพื้นที่ติดสระน้ำมักมีชั้นดินอ่อนลึกและระดับน้ำใต้ดินสูงกว่าปกติ</li>
+            <li><strong>ชนิดเสาเข็มที่แนะนำ:</strong> ควรใช้ <strong>เสาเข็มเจาะขนาดเล็ก (Small Bored Pile Ø35–40 ซม.)</strong> หรือ <strong>เสาเข็มไมโครไพล์ (Micropile)</strong> โดยเฉพาะแนวฐานรากฝั่งทิศเหนือที่ใกล้สระน้ำ เพื่อหลีกเลี่ยงแรงสั่นสะเทือนจากการตอก ซึ่งอาจทำให้ตลิ่งริมสระน้ำสไลด์หรือพังทลายขณะก่อสร้าง</li>
+            <li><strong>การจัด Grid Line เสา:</strong> วางเสาแนวตะวันออก-ตะวันตกเป็น 4 ช่วง คือ <strong>4.00 ม. | 3.50 ม. | 3.75 ม. | 3.75 ม.</strong> (รวม 15.00 ม.) และแนวเหนือ-ใต้ Span เดียว <strong>6.00 ม.</strong> (หรือมีเสาซอยกลาง 3.00+3.00 ม. เฉพาะโซนกลางที่มีห้องน้ำ/บันได) เพื่อให้ห้องนั่งเล่นและห้องนอนปลอดเสากลางห้อง</li>
+          </ul>
+        </div>
+
+        <!-- 3.2 -->
+        <div class="card eng-card">
+          <h3>3.2 แนวกำแพงกันดินสไลด์ (Retaining Wall)</h3>
+          <ul class="clean-list">
+            <li><strong>โครงสร้างกำแพงกันดิน:</strong> ตลอดแนวทิศเหนือริมสระน้ำ (ยาว ~15–20 ม.) ควรทำ <strong>กำแพงกันดิน ค.ส.ล. ชนิดมีเสาเข็มรองรับ (Piled Retaining Wall)</strong> หรือใช้ <strong>เข็ม Sheet Pile คอนกรีตอัดแรง</strong> ปักเป็นแนวกั้นดินก่อนเริ่มขุดฐานรากตัวบ้าน</li>
+            <li><strong>ระบบลดแรงดันน้ำหลังกำแพง (สำคัญมาก):</strong> หากน้ำในสระลดระดับลงอย่างรวดเร็ว ดินหลังกำแพงที่อุ้มน้ำจะเกิดแรงดันมหาศาล (Hydrostatic Pressure) จึงต้องเจาะ <strong>รูระบายน้ำ (Weep Holes) ขนาด 2 นิ้ว</strong> ทุกระยะ 1.50–2.00 ม. พร้อมกรุ <strong>แผ่นใยสังเคราะห์ (Geotextile)</strong> และใส่หินกรวดหยาบหลังกำแพงเพื่อกรองน้ำออกไม่ให้พัดพาดินสไลด์ตามไปด้วย</li>
+            <li><strong>โครงสร้างระเบียงไม้ (10.0 × 2.5 ม.):</strong> ห้ามวางตงไม้บนดินถมเด็ดขาด ต้องถ่ายน้ำหนักลงบน <strong>เสาเข็มสั้น/เข็มไมโครไพล์</strong> หรือทำคานยื่น (Cantilever) ออกจากแนวเสาหลักของบ้านฝั่งทิศเหนือ</li>
+          </ul>
+        </div>
+
+        <!-- 3.3 -->
+        <div class="card eng-card">
+          <h3>3.3 เทคนิคเทพื้น & กันซึมดาดฟ้า (Roof Terrace)</h3>
+          <ul class="clean-list">
+            <li><strong>โครงสร้างพื้นดาดฟ้า:</strong> เทพื้นหล่อในที่ (Slab-on-Beam) หนาไม่น้อยกว่า 12–15 ซม. ผสมน้ำยากันซึม ใช้คอนกรีตกำลังอัดสูง (280–300 ksc Cylinder) จี้เขย่าแน่นหนา ใส่ Waterstop รอบรอยต่อคานและขอบกันตก (Upstand Curb สูง 15–20 ซม. หล่อเนื้อเดียวกับพื้น)</li>
+            <li><strong>การปรับความลาดเอียง (Slope):</strong> เทปูนปรับระดับ (Topping Screed) เอียง <strong>1:80 ถึง 1:100</strong> (1–1.25 ซม./ม.) ไปยังท่อระบายน้ำ (Roof/Scupper Drain) อย่างน้อย 4 จุด</li>
+            <li><strong>กันซึมหลายชั้น + Ponding Test:</strong> ทารองพื้น + กันซึมยืดหยุ่นสูง (PU หรือ Acrylic-Modified Cementitious 2 ส่วนผสม) 2–3 เที่ยว เสริมตาข่ายไฟเบอร์ตามมุมและรอบท่อ แล้ว<strong>ขังน้ำทดสอบลึก 5 ซม. นาน 24–48 ชม.</strong> ก่อนปูกระเบื้องพอร์ซเลนผิวหยาบ (R11) ด้วยกาวซีเมนต์ยืดหยุ่น + ยาแนวอีพ็อกซี่ หรือปู WPC บนขาปรับระดับ (Pedestal System)</li>
+            <li><strong>กันความร้อนลงห้องนั่งเล่น:</strong> ใต้ท้องพื้นดาดฟ้า (เหนือฝ้าห้องนั่งเล่น) ต้องติดตั้ง <strong>ฉนวนกันความร้อนใยแก้ว/PU Foam หนา 3–6 นิ้ว</strong> เต็มพื้นที่</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Materials -->
+  <section id="materials">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Section 04</span>
+          <h2>แนวทางการเลือกใช้วัสดุคุ้มค่า ทนความชื้น และกันความร้อน</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">ส่วนประกอบ</th>
+              <th style="width:36%;">วัสดุแนะนำ</th>
+              <th style="width:42%;">เหตุผลและความคุ้มค่า</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ผนังทิศตะวันตก และทิศใต้</strong></td>
+              <td>ผนังก่ออิฐมวลเบา 2 ชั้น (Double Wall) ก่อหนา 7.5 ซม. + ช่องอากาศ 5 ซม. (หรือแทรกฉนวน EPS/PU)</td>
+              <td>ลดการถ่ายเทความร้อนช่วงบ่ายได้ดีที่สุดในงบประมาณที่คุ้มค่า (ค่าไฟฟ้าแอร์ลดลงมากในระยะยาว)</td>
+            </tr>
+            <tr>
+              <td><strong>ผนังส่วนอื่น</strong></td>
+              <td>อิฐมวลเบา หนา 7.5–10 ซม.</td>
+              <td>น้ำหนักเบา ลดภาระเสาเข็มริมน้ำ กันเสียงและกันร้อนดีกว่าอิฐมอญ</td>
+            </tr>
+            <tr>
+              <td><strong>โครงสร้างระเบียงไม้</strong></td>
+              <td>โครงเหล็กกัลวาไนซ์ (Galvanized Steel) ทาสีรองพื้น Epoxy + ไม้เทียม WPC ชนิดตัน หรือไม้เนื้อแข็ง (เช่น ไม้แดง/ไม้เต็งอบน้ำยา)</td>
+              <td>ป้องกันสนิมจากไอความชื้นริมสระน้ำ ไม่ผุกร่อน ไม้เทียม WPC ไม่ต้องทาสีซ้ำทุกปีและไม่บิดงอ</td>
+            </tr>
+            <tr>
+              <td><strong>ประตู-หน้าต่าง</strong></td>
+              <td>อะลูมิเนียมอบขาว/ดำ Powder Coat (หนา 1.5–2.0 มม. ระบบกันน้ำรั่วซึม) + กระจกเขียวตัดแสง / Low-E (กระจกนิรภัยสำหรับบานใหญ่)</td>
+              <td>ทนแดด-ฝนและความชื้นสูงได้ดี ไม่บวมเหมือนไม้จริง ลดความร้อนเข้าตัวบ้านได้ 30–50%</td>
+            </tr>
+            <tr>
+              <td><strong>ราวกันตกดาดฟ้า</strong></td>
+              <td>กระจกนิรภัยลามิเนตเทมเปอร์ (Tempered Laminated Glass) หนา 10–12 มม. + เสา/มือจับสแตนเลสเกรด 304 หรืออลูมิเนียม</td>
+              <td>ไม่บังวิวสระน้ำจากชั้น 2 เกรด 304 ทนไอความชื้นได้ดี (หากแตกกระจกจะไม่ร่วงหล่นลงชั้นล่าง)</td>
+            </tr>
+            <tr>
+              <td><strong>ฝ้าเพดานภายนอก</strong></td>
+              <td>แผ่นไฟเบอร์ซีเมนต์ลายไม้ / สมาร์ทบอร์ดระบายอากาศ (เซาะร่อง)</td>
+              <td>ทนความชื้นสูง ปลวกไม่กิน และช่วยระบายความร้อนสะสมใต้หลังคาสไตล์ Modern Tropical</td>
+            </tr>
+            <tr>
+              <td><strong>สีทาอาคาร</strong></td>
+              <td>สีน้ำอะคริลิก 100% เกรดสะท้อนความร้อนและทนชื้น (Anti-fungus / Algae)</td>
+              <td>ป้องกันตะไคร่น้ำและเชื้อราจากความชื้นริมสระน้ำ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Legal Compliance -->
+  <section id="legal">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Section 05</span>
+          <h2>ข้อควรระวังทางกฎหมายควบคุมอาคาร (Legal & Setback Compliance)</h2>
+        </div>
+      </div>
+
+      <div class="callout alert" style="margin-top:0;margin-bottom:22px;">
+        <h4>⚠️ จุดวิกฤตที่ต้องตรวจสอบทันที (Critical Check)</h4>
+        <p>
+          เนื่องจากที่ดินมีความลึกแนวเหนือ-ใต้เพียง <strong>9.0–11.0 เมตร</strong> ขณะที่ตัวบ้านลึก <strong>6.0 เมตร</strong> และมีระเบียงไม้ทิศเหนือ <strong>2.5 เมตร</strong> (รวมความลึกโครงสร้าง <strong>8.5 เมตร</strong>) จึงต้องระวังข้อกฎหมายตาม <strong>กฎกระทรวง ฉบับที่ 55 (พ.ศ. 2543)</strong> อย่างเคร่งครัด
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:var(--alert);margin-bottom:10px;">1. ระยะร่นจากเขตที่ดิน (ข้อ 50)</h3>
+          <ul class="clean-list">
+            <li>อาคารสูงไม่เกิน 9.0 ม. ด้านที่มี <strong>ช่องเปิด</strong> (หน้าต่าง/ประตู/ระเบียง) ต้องห่างจากเขตที่ดินข้างเคียง <strong>ไม่น้อยกว่า 2.00 เมตร</strong></li>
+            <li>ด้านที่เป็น <strong>ผนังทึบ</strong> (ไม่มีช่องเปิดเลย) ต้องห่างไม่น้อยกว่า 0.50 ม. (หรือชิดเขตได้หากได้รับความยินยอมเป็นหนังสือจากเพื่อนบ้าน)</li>
+            <li><strong>การวิเคราะห์พื้นที่จริง:</strong> หากที่ดินลึก 9.0–10.0 ม. แล้วเว้นทิศใต้ 2.0 ม. (เปิดประตูครัว/หน้าต่างห้องน้ำ) + ตัวบ้าน 6.0 ม. = 8.0 ม. จะเหลือพื้นที่ทิศเหนือถึงแนวเขตเพียง 1.0–2.0 ม. ซึ่งอาจไม่พอสำหรับระเบียงลึก 2.5 ม. ในเขตโฉนด!</li>
+            <li><strong>แนวทางแก้ไข:</strong> ตรวจสอบหมุดโฉนดจริงฝั่งทิศเหนือ (หากสระน้ำอยู่ในโฉนดเจ้าของเอง ทำระเบียงยื่นได้) / หากเป็นลำรางหรือสระสาธารณะ ต้องตรวจสอบระยะร่นจากขอบทางน้ำ 3.0–6.0 ม. ตามเทศบัญญัติ / หากที่ดินลึก 9 ม. และติดขอบสระพอดี อาจต้องปรับความลึกระเบียงเหลือ 1.50–2.00 ม. หรือลดความลึกตัวบ้านเป็น 5.50 ม.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--primary);margin-bottom:10px;">2. ระยะร่นถนน ความปลอดภัยดาดฟ้า และน้ำเสีย</h3>
+          <ul class="clean-list">
+            <li><strong>ระยะร่นด้านติดซอยสระบัว (ทิศตะวันออก):</strong> หากซอยกว้างน้อยกว่า 6 เมตร ต้องร่นแนวอาคารห่างจาก <strong>กึ่งกลางถนน ไม่น้อยกว่า 3.00 เมตร</strong> (และห้ามบานประตูหน้าต่างหรือชายคายื่นล้ำเขตที่ดินออกไปนอกถนน)</li>
+            <li><strong>ความปลอดภัยของดาดฟ้า (Roof Terrace):</strong> ราวกันตกต้องสูงจากพื้นดาดฟ้าไม่น้อยกว่า 0.90 ม. (แนะนำ <strong>1.00–1.10 ม.</strong>) ช่องว่างระหว่างซี่/แผ่นไม่เกิน 10–12 ซม. และ<strong>ขอบดาดฟ้าฝั่งทิศใต้</strong> (ถ้าห่างเขตที่ดินน้อยกว่า 2.0 ม.) ต้องทำผนังทึบสูงอย่างน้อย <strong>1.80 ม.</strong> บังสายตา</li>
+            <li><strong>การจัดการน้ำเสียริมสระน้ำ:</strong> ห้ามระบายน้ำเสียจากห้องน้ำและห้องครัวลงสู่สระน้ำโดยตรง ต้องติดตั้ง <strong>ถังบำบัดน้ำเสียสำเร็จรูป + บ่อดักไขมัน</strong> และต่อท่อระบายน้ำออกสู่ท่อระบายน้ำสาธารณะฝั่งซอยสระบัว (ทิศตะวันออก)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Preliminary BOQ -->
+  <section id="boq">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="sec-num">Section 06</span>
+          <h2>การประมาณการงบประมาณก่อสร้างเบื้องต้น (Preliminary BOQ)</h2>
+        </div>
+        <span style="font-size:0.88rem;color:var(--ink-muted);">ราคากลางวัสดุ+ค่าแรงเกรดมาตรฐาน-คุณภาพดี (ไม่รวมเฟอร์นิเจอร์ลอยตัว เครื่องใช้ไฟฟ้า จัดสวน และบิวท์อิน)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ลำดับ</th>
+              <th>หมวดงานก่อสร้าง</th>
+              <th>ขอบเขตงานโดยสังเขป</th>
+              <th>งบประมาณโดยประมาณ (บาท)</th>
+              <th style="width:140px;">สัดส่วน (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>งานเตรียมการและฐานราก/เสาเข็ม</strong></td>
+              <td>ปรับพื้นที่ วางผัง เสาเข็มเจาะ/ไมโครไพล์ (~20-24 ต้น) ฐานราก คานคอดิน</td>
+              <td><strong>320,000 – 450,000</strong></td>
+              <td>~11%<div class="progress-track"><div class="progress-fill" style="width:11%;"></div></div></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>งานโครงสร้างอาคารหลัก</strong></td>
+              <td>เสา คาน พื้น ค.ส.ล. บันได โครงหลังคาเหล็ก (โซนชั้น 2) และพื้นดาดฟ้า</td>
+              <td><strong>750,000 – 920,000</strong></td>
+              <td>~25%<div class="progress-track"><div class="progress-fill" style="width:25%;"></div></div></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>งานสถาปัตยกรรม (ตัวบ้าน 135 ตร.ม.)</strong></td>
+              <td>ก่อผนัง 2 ชั้นกันร้อน ฉาบ ปูกระเบื้อง ฝ้าเพดาน สีทาอาคาร ประตู-หน้าต่างอลูมิเนียม สุขภัณฑ์</td>
+              <td><strong>980,000 – 1,250,000</strong></td>
+              <td>~33%<div class="progress-track"><div class="progress-fill" style="width:33%;"></div></div></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>งานดาดฟ้าชมวิว (45 ตร.ม.)</strong></td>
+              <td>ปรับระดับ Slope ระบบกันซึม PU/Cementitious หลายชั้น กระเบื้องภายนอก ราวกันตกกระจกนิรภัย</td>
+              <td><strong>200,000 – 260,000</strong></td>
+              <td>~7%<div class="progress-track"><div class="progress-fill" style="width:7%;"></div></div></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>งานระเบียงไม้ริมสระ (25 ตร.ม.)</strong></td>
+              <td>เสาเข็ม/ตอม่อ โครงเหล็กกัลวาไนซ์กันสนิม ปูพื้นไม้เทียม WPC หรือไม้เนื้อแข็ง</td>
+              <td><strong>170,000 – 230,000</strong></td>
+              <td>~6%<div class="progress-track"><div class="progress-fill" style="width:6%;"></div></div></td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><strong>งานระบบไฟฟ้า-ประปา-สุขาภิบาล</strong></td>
+              <td>เดินท่อร้อยสายไฟ ตู้ MDB ท่อน้ำดี-น้ำเสีย ถังบำบัดน้ำเสีย บ่อดักไขมัน ปั๊มน้ำ-แทงก์น้ำ</td>
+              <td><strong>260,000 – 340,000</strong></td>
+              <td>~9%<div class="progress-track"><div class="progress-fill" style="width:9%;"></div></div></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><strong>งานกำแพงกันดินริมสระและพื้นที่รอบบ้าน</strong></td>
+              <td>กำแพงกันดิน ค.ส.ล. พร้อมระบบระบายน้ำ (~15-18 ม.) ลานจอดรถ ค.ส.ล. และลานซักล้าง</td>
+              <td><strong>280,000 – 450,000*</strong></td>
+              <td>~9%<div class="progress-track"><div class="progress-fill" style="width:9%;"></div></div></td>
+            </tr>
+            <tr class="boq-total-row">
+              <td colspan="2">รวมงบประมาณก่อสร้างทั้งหมด</td>
+              <td>สำหรับบ้าน 2 ชั้น (135 ตร.ม.) + ดาดฟ้า (45 ตร.ม.) + ระเบียง (25 ตร.ม.) + งานรอบบ้าน</td>
+              <td>2,960,000 – 3,900,000</td>
+              <td>100%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout info">
+        <h4>หมายเหตุสำคัญเกี่ยวกับงบประมาณ & ขั้นตอนถัดไป</h4>
+        <ul class="clean-list" style="margin-top:8px;">
+          <li>ราคาหมวดที่ 7 (กำแพงกันดิน) มีความแปรผันสูงตามความลึกของสระน้ำและสภาพดินจริง หากสระน้ำลึกมากหรือดินอ่อนมาก อาจต้องใช้เข็ม Sheet Pile ยาวขึ้นซึ่งจะเพิ่มงบในส่วนนี้ได้</li>
+          <li><strong>งบประมาณเฉพาะตัวอาคาร + ดาดฟ้า + ระเบียงริมสระ</strong> (ไม่รวมกำแพงกันดินและลานจอดรถ) จะอยู่ที่ประมาณ <strong>2.68 – 3.45 ล้านบาท</strong> (เฉลี่ยพื้นที่ภายใน ~17,500–20,000 บาท/ตร.ม. + ส่วนต่อเติมภายนอกตามจริง)</li>
+          <li><strong>คำแนะนำถัดไป:</strong> ควรดำเนินการ <strong>1) รังวัดสอบเขตที่ดินและระดับตลิ่งจริง</strong> และ <strong>2) เจาะสำรวจดิน (Soil Test)</strong> เป็นอันดับแรก ก่อนส่งให้สถาปนิกและวิศวกรโครงสร้างเขียนแบบก่อสร้าง (Construction Drawing) เพื่อคำนวณจำนวนเสาเข็มและขนาดคานที่ประหยัดและปลอดภัยที่สุด</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>คู่มือแนวทางการสร้างบ้าน Modern Tropical Long-Span (205 ตร.ม.)</strong><br>
+    ข้อมูลประกอบการวางแผนออกแบบ ก่อสร้าง และประมาณการงบประมาณเบื้องต้น
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="modal" id="imgModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modal-svg-slot"></div>
+      <div class="modal-caption">
+        <h3 id="modal-title" style="color:var(--primary);margin-bottom:4px;"></h3>
+        <p id="modal-desc" style="color:var(--ink-muted);font-size:0.93rem;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const galleryMeta = [
+      {
+        title: "1. มุมมองด้านทิศเหนือ (Poolside Panoramic View)",
+        desc: "โชว์ชายคายื่นยาวกันแดด-กันฝน ช่องเปิดบานเลื่อนขนาดใหญ่ 4.00–4.50 ม. จากห้องนั่งเล่นเปิดสู่ระเบียงไม้ริมสระ 10.0×2.5 ม. และกระจก Master Bedroom ชั้น 2"
+      },
+      {
+        title: "2. มุมมองดาดฟ้าชมวิวและทางเข้าหลัก (ทิศตะวันออก)",
+        desc: "ดาดฟ้าชมวิว 45 ตร.ม. เหนือห้องนั่งเล่น ล้อมด้วยราวกันตกกระจกนิรภัยสูง 1.00–1.10 ม. พร้อมประตูทางเข้าหลักฝั่งซอยสระบัว"
+      },
+      {
+        title: "3. ภาพตัดโครงสร้างวิศวกรรม & ระบบระบายอากาศ",
+        desc: "แสดงเสาเข็มเจาะ/ไมโครไพล์ กำแพงกันดินพร้อมรูระบายน้ำ (Weep Holes) ระบบกันซึมดาดฟ้า + ฉนวนกันความร้อนใต้ฝ้า ผนัง 2 ชั้น และทิศทางลมเย็นเหนือ-ใต้"
+      }
+    ];
+
+    function openModal(index) {
+    // เปลี่ยนจาก querySelector("svg") เป็น querySelector("img")
+    const imgHTML = document.getElementById("thumb-" + index).querySelector("img").outerHTML;
+    document.getElementById("modal-svg-slot").innerHTML = imgHTML;
+    document.getElementById("modal-title").textContent = galleryMeta[index].title;
+    document.getElementById("modal-desc").textContent = galleryMeta[index].desc;
+    document.getElementById("imgModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("imgModal").classList.remove("open");
+    }
+
+    function switchPlan(target, btn) {
+      ["fl1", "fl2", "ascii"].forEach(id => {
+        document.getElementById("plan-" + id).style.display = (id === target) ? "block" : "none";
+      });
+      btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function filterRooms(floor, btn) {
+      document.querySelectorAll("#room-table tbody tr").forEach(row => {
+        row.style.display = (floor === "all" || row.dataset.floor === floor) ? "" : "none";
+      });
+      btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>
