@@ -719,11 +719,13 @@
         }
 
         msg = censorText(msg);
-        database.ref('chats').push({
-          message: msg, 
-          senderName: myName, 
-          senderId: myId, 
-          time: firebase.database.ServerValue.TIMESTAMP 
+        const key = database.ref('chats').push().key;
+        const ts = firebase.database.ServerValue.TIMESTAMP;
+        database.ref().update({
+        ['chats/' + key]: { message: msg, senderName: myName, senderId: myId, time: ts },
+        ['lastPost/' + myId]: ts
+        }).catch(() => {
+        createSystemMessage('⏳ ส่งเร็วเกินไป รอสักครู่แล้วลองใหม่', '#f8d7da', '#721c24');
         });
 
         database.ref('typing/' + myId).remove();
