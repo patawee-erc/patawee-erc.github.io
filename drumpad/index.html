@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Drum Kit Studio</title>
-<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/8156/8156325.png">
 <meta name="claude:search" content="กลองชุดออนไลน์และดรัมแมชชีนภาษาไทย เคาะกลองบนภาพกลองชุด วางจังหวะลงห้องดนตรี 4/4 แล้วเล่นวนได้ ปรับความเร็ว สวิง และชนิดเสียง">
 <style>
 *{box-sizing:border-box}
@@ -44,14 +43,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass)}
 <label>ความเร็ว <b id="bv">95</b> BPM<br><input id="bpm" type="range" min="50" max="200" value="95"></label>
 <label>สวิง<br><input id="swing" type="range" min="0" max="60" value="0"></label>
 <label>ความดัง<br><input id="vol" type="range" min="0" max="100" value="80"></label>
-<label>ชุดเสียง <select id="tone"><option value="0">อะคูสติก</option><option value="1">อิเล็กทรอนิก 808</option><option value="2">Lo-fi นุ่ม</option></select></label>
+<label>ชุดเสียง <select id="tone"><option value="0">สตูดิโอ</option><option value="1">ร็อกห้องใหญ่</option><option value="2">แจ๊ส</option><option value="3">เมทัล</option><option value="4">ฟังก์ กระชับ</option><option value="5">อิเล็กทรอนิก 808</option><option value="6">แดนซ์ 909</option><option value="7">Lo-fi นุ่ม</option></select></label>
 <label><input type="checkbox" id="loop" checked> ลูป</label>
 <label><input type="checkbox" id="met"> เมโทรนอม</label>
 <label><input type="checkbox" id="cin"> นับเข้า</label>
 </div>
 <div class="card">
 <svg id="kit" viewBox="0 0 620 360" aria-label="กลองชุด"></svg>
-<div class="row" style="justify-content:center">คลิกกลองเพื่อฟังและเลือก หรือกดปุ่มตัวอักษรบนกลอง <button id="erase">ยางลบ</button></div>
+<div class="row" style="justify-content:center">คลิกกลองเพื่อฟังและเลือก หรือกดปุ่มตัวอักษรบนกลอง <button id="erase">ยางลบ</button> <label>ใช้ไฟล์เสียงจริงกับกลองที่เลือก <input type="file" id="sample" accept="audio/*"></label></div>
 </div>
 <div class="card">
 <div class="row">
@@ -82,15 +81,43 @@ function audio(){
 }
 function env(t,v,len){const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);g.connect(out);return g}
 function osc(t,f,end,v,len,type='sine'){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+len*.7);o.connect(env(t,v,len));o.start(t);o.stop(t+len)}
-function hiss(t,type,f,v,len){const s=ac.createBufferSource(),q=ac.createBiquadFilter();s.buffer=noise;q.type=type;q.frequency.value=f;const g=env(t,v,len);s.connect(q);q.connect(g);s.start(t,Math.random());s.stop(t+len);return g}
+/* [จูน, ความยาว, ความสว่าง, เสียงห้อง, เสียงหัวไม้, แบบไฟฟ้า] */
+const SET=[[1,1,1,.18,.5,0],[.9,1.3,1,.45,.7,0],[1.25,1.1,.7,.25,.25,0],[.95,.75,1.35,.15,1.3,0],[1.15,.6,1.15,.08,.7,0],[.8,1.8,.9,.06,0,1],[1.05,1,1.2,.12,.6,1],[.9,.8,.4,.2,.3,0]];
+const cache={},custom={};let room,wet;
+function render1(id,p){
+ const [tune,dec,br,,click,el]=SET[p],sr=ac.sampleRate;
+ const cym={hh:[.07,7000],oh:[.45,6500],cr:[1.5,3000],rd:[1.3,2500]}[id];
+ const len=Math.floor(sr*(cym?cym[0]*2:.9*dec)),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);
+ const add=(f,a,tau,bend=0)=>{let ph=0;for(let i=0;i<len;i++){const t=i/sr;ph+=6.2832*f*(1+bend*Math.exp(-t/.028))/sr;d[i]+=a*Math.sin(ph)*Math.exp(-t/tau)}};
+ const air=(a,tau,hp,lp=1)=>{let x=0,y=0,z=0;const k=Math.exp(-6.2832*hp/sr);for(let i=0;i<len;i++){const n=Math.random()*2-1;y=k*(y+n-x);x=n;z+=lp*(y-z);d[i]+=a*z*Math.exp(-i/sr/tau)}};
+ if(cym){
+  const low=id==='rd'?350:id==='cr'?600:2500;
+  for(let j=0;j<(el?8:36);j++)add(Math.min(low*Math.pow(14000/low,Math.random())*(.6+br*.4),sr*.45),.09,cym[0]*(.25+Math.random()*.5));
+  air(id==='rd'?.2:.9,cym[0]*.4,cym[1]*br);
+  if(id==='rd'){add(520*tune,.3,.6);add(1310*tune,.2,.4)}
+ }else if(id==='kk'){
+  const f=(el?46:56)*tune;add(f,1,(p===5?.5:.16)*dec,el?3:2);if(!el)add(f*1.6,.3,.07*dec,1);air(click,.004,1500,.6*br);
+ }else{
+  const f={sn:185,t1:175,t2:135,ft:92}[id]*tune;
+  [[1,1,.2],[1.59,.55,.11],[2.14,.35,.08],[2.3,.25,.07],[2.65,.18,.05]].slice(0,el?1:5).forEach(([r,a,tau])=>add(f*r,a*(id==='sn'?.6:1),tau*dec*(id==='sn'?.6:1.4),.25));
+  if(id==='sn')air(.9,.11*dec,1200,Math.min(1,.7*br));
+  air(click*.6,.008,800,.5*br);
+ }
+ let pk=.001;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));
+ const vol={kk:1,sn:.85,hh:.4,oh:.45,cr:.55,rd:.4}[id]||.75;
+ for(let i=0;i<len;i++)d[i]*=vol/pk*Math.min(1,i/40,(len-i)/400);
+ return b;
+}
+function buf(id){const p=+$('tone').value;return custom[id]||(cache[p+id]=cache[p+id]||render1(id,p))}
 function sound(id,t){
- const m=+$('tone').value,br=[1,1.15,.55][m],L=[1,1.6,.8][m];
- if(id==='kk'){osc(t,m==1?120:160,m==1?38:48,1.2,.35*L*(m==1?1.6:1));if(m!=1)hiss(t,'lowpass',2000*br,.4,.02)}
- else if(id==='sn'){osc(t,m==1?240:200,150,.6,.13,'triangle');hiss(t,'highpass',1500*br,.7,.18*L)}
- else if(id==='hh'||id==='oh'){if(openHat){openHat.gain.cancelScheduledValues(t);openHat.gain.setTargetAtTime(0,t,.01);openHat=null}const g=hiss(t,'highpass',7500*br,.4,id==='oh'?.45:.06);if(id==='oh')openHat=g}
- else if(id==='cr'){hiss(t,'highpass',4500*br,.6,1.6*L)}
- else if(id==='rd'){hiss(t,'bandpass',8000*br,.35,.7);[520,787,1178].forEach(f=>osc(t,f*br,f*br,.06,.8,'square'))}
- else{const f={t1:230,t2:170,ft:110}[id];osc(t,f*1.3,f*.8,.9,.35*L);if(m!=1)hiss(t,'lowpass',1500*br,.25,.05)}
+ if(!room){room=ac.createConvolver();wet=ac.createGain();const n=Math.floor(ac.sampleRate*1.2),ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4)}room.buffer=ir;room.connect(wet);wet.connect(out)}
+ wet.gain.value=SET[$('tone').value][3];
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf(id);
+ s.playbackRate.value=1+(Math.random()-.5)*.012;g.gain.value=.85+Math.random()*.15;
+ s.connect(g);g.connect(out);g.connect(room);
+ if((id==='hh'||id==='oh')&&openHat){openHat.gain.setTargetAtTime(0,t,.015);openHat=null}
+ if(id==='oh')openHat=g;
+ s.start(t);
 }
 function flash(id){const g=$('k-'+id);g.classList.add('hit');setTimeout(()=>g.classList.remove('hit'),90)}
 function hit(id){audio();sound(id,ac.currentTime);flash(id)}
@@ -132,12 +159,14 @@ function draw(){
 function toggle(){
  audio();playing=!playing;clearInterval(timer);queue=[];unmark();
  $('play').textContent=playing?'⏹ หยุด':'▶ เล่น';$('play').classList.toggle('on',playing);
- if(playing){step=$('cin').checked?-16:0;next=ac.currentTime+.08;timer=setInterval(schedule,25);schedule();draw()}
+ if(playing){KIT.forEach(k=>buf(k[0]));step=$('cin').checked?-16:0;next=ac.currentTime+.08;timer=setInterval(schedule,25);schedule();draw()}
 }
 $('play').onclick=toggle;
 $('bpm').oninput=e=>$('bv').textContent=e.target.value;
 $('vol').oninput=e=>{if(out)out.gain.value=e.target.value/100};
 $('erase').onclick=()=>pick(null);
+$('tone').onchange=()=>{audio();if(playing)KIT.forEach(k=>buf(k[0]));else if(brush)hit(brush)};
+$('sample').onchange=async e=>{const f=e.target.files[0],id=brush;e.target.value='';if(!f||!id)return;audio();try{custom[id]=await ac.decodeAudioData(await f.arrayBuffer());hit(id)}catch(x){$('sample').insertAdjacentText('afterend',' เปิดไฟล์นี้ไม่ได้ ลองใช้ WAV หรือ MP3')}};
 $('minus').onclick=()=>{if(bars.length>1){bars.pop();render()}};
 $('plus').onclick=()=>{if(bars.length<16){bars.push(make());render()}};
 $('all').onclick=()=>{bars=bars.map(()=>make($('pattern').value));render()};
