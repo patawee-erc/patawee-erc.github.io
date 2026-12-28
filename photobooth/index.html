@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Photo Booth - Touch Kiosk</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2537/2537926.png">
+
+    <!-- Google Fonts: Newspaper & Thai Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Chonburi&family=Kanit:wght@600;800&family=Noto+Serif+Thai:wght@600;800&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Prompt:wght@600;800&family=Sarabun:wght@600;800&family=UnifrakturMaguntia&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #111111;
+            --panel: #1c1c1c;
+            --card: #242424;
+            --border: #363636;
+            --text: #f5f5f5;
+            --muted: #a6a6a6;
+            --accent: #ffffff;
+            --accent-text: #111111;
+            --green: #22c55e;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Prompt", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= HEADER ================= */
+        header {
+            height: 68px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #fff;
+            color: #000;
+            font-weight: 800;
+        }
+
+        .btn-settings-top {
+            min-height: 48px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: 1px solid #484848;
+            background: #2b2b2b;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-settings-top:active {
+            transform: scale(0.96);
+            background: #3a3a3a;
+        }
+
+        /* ================= MAIN KIOSK LAYOUT ================= */
+        .main-kiosk {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 18px;
+            padding: 18px;
+        }
+
+        /* Left: Newspaper Stage */
+        .stage-wrap {
+            background: #080808;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            min-height: 0;
+            position: relative;
+        }
+
+        .paper-stage {
+            position: relative;
+            height: 100%;
+            max-height: 100%;
+            max-width: 100%;
+            aspect-ratio: 1200 / 1540;
+            background: #ffffff;
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .template-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Live Webcam Box */
+        .photo-slot {
+            position: absolute;
+            z-index: 2;
+            overflow: hidden;
+            background: #1c1c1c;
+        }
+
+        .photo-slot video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-slot.mirrored video {
+            transform: scaleX(-1);
+        }
+
+        .photo-slot.show-guide {
+            outline: 3px dashed #00e5ff;
+            outline-offset: -3px;
+        }
+
+        /* Dynamic Text Overlays */
+        .text-overlay-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Final Rendered Preview Image */
+        .captured-paper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 5;
+            background: #fff;
+            display: none;
+        }
+
+        .stage-wrap.is-preview .captured-paper {
+            display: block;
+        }
+
+        /* Countdown & Flash */
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            font-size: 9rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 6px 30px rgba(0, 0, 0, 0.9);
+        }
+
+        .countdown-overlay.active {
+            display: flex;
+        }
+
+        .flash-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 12;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease-out;
+        }
+
+        .flash-overlay.flash {
+            opacity: 1;
+            transition: none;
+        }
+
+        /* Right: Touch Control Dock */
+        .touch-dock {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            overflow-y: auto;
+        }
+
+        .dock-group {
+            background: var(--card);
+            border: 1px solid #323232;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .dock-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin: 0 0 10px 0;
+        }
+
+        .pill-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        button:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .touch-pill {
+            min-height: 54px;
+            border-radius: 12px;
+            background: #333333;
+            color: #e5e5e5;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 8px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .touch-pill.active {
+            background: #ffffff;
+            color: #111111;
+            box-shadow: 0 0 0 2px #fff;
+        }
+
+        .action-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .btn-snap {
+            min-height: 76px;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #111111;
+            font-size: 1.35rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-snap.is-retake {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-print {
+            min-height: 76px;
+            border-radius: 16px;
+            background: var(--green);
+            color: #052e16;
+            font-size: 1.35rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .status-banner {
+            font-size: 0.85rem;
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 10px;
+            padding: 10px 12px;
+            line-height: 1.4;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 960px) {
+            .main-kiosk {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto;
+                padding: 12px;
+                gap: 12px;
+            }
+
+            .touch-dock {
+                padding: 14px;
+                gap: 10px;
+            }
+
+            .action-stack {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .btn-snap,
+            .btn-print {
+                min-height: 66px;
+                font-size: 1.15rem;
+            }
+        }
+
+        /* ================= SETTINGS MODAL ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 680px;
+            max-height: 92vh;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+        }
+
+        .modal-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid var(--border);
+            background: #171717;
+        }
+
+        .field-group {
+            background: var(--card);
+            border: 1px solid #323232;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field-group h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .sub-card {
+            background: #1b1b1b;
+            border: 1px solid #2f2f2f;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sub-card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #e2e2e2;
+        }
+
+        .input-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-wrap label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background: #141414;
+            color: #fff;
+            font-size: 0.98rem;
+            font-family: inherit;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 32px;
+            accent-color: #fff;
+        }
+
+        .toggle-touch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 42px;
+            font-size: 0.94rem;
+        }
+
+        .toggle-touch input[type="checkbox"] {
+            width: 26px;
+            height: 26px;
+            accent-color: #22c55e;
+            cursor: pointer;
+        }
+
+        .btn-modal-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-secondary-lg {
+            min-height: 46px;
+            border-radius: 10px;
+            background: #333;
+            color: #fff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btn-done {
+            width: 100%;
+            min-height: 54px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #111111;
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+
+        /* ================= PRINT STYLES (A3) ================= */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A3 portrait;
+                margin: 0;
+            }
+
+            html,
+            body {
+                width: 297mm;
+                height: 420mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+            }
+
+            header,
+            .main-kiosk,
+            .modal-backdrop {
+                display: none !important;
+            }
+
+            #print-area {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                width: 297mm;
+                height: 420mm;
+                background: #ffffff;
+            }
+
+            #print-area img {
+                width: 297mm;
+                height: 420mm;
+                object-fit: contain;
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- TOP HEADER -->
+    <header>
+        <div class="brand">
+            <span>THE NEWS PHOTOBOOTH</span>
+            <span class="badge">A3 B&amp;W</span>
+        </div>
+        <button id="btnOpenSettings" class="btn-settings-top" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>ตั้งค่า</span>
+    </button>
+    </header>
+
+    <!-- MAIN SCREEN -->
+    <main class="main-kiosk">
+        <!-- Newspaper Stage -->
+        <section class="stage-wrap" id="stageWrap">
+            <div class="paper-stage" id="paperStage">
+                <img id="templateImg" class="template-img" alt="Newspaper Template" />
+
+                <div class="photo-slot mirrored" id="photoSlot">
+                    <video id="webcamVideo" autoplay playsinline muted></video>
+                </div>
+
+                <!-- Dynamic SVG Text Layer (Supports ALL fonts & sizes) -->
+                <svg id="textOverlaySvg" class="text-overlay-layer" viewBox="0 0 1200 1540" preserveAspectRatio="none">
+                    <!-- Header (Masthead + Subheader + Headline) -->
+                    <g id="svgHeaderGroup">
+                        <rect id="headerMaskRect" x="60" y="60" width="1080" height="470" fill="transparent" />
+                        <text id="svgMastheadText" x="600" y="195" text-anchor="middle" fill="#2f2f2f">The News
+                            Thailand</text>
+                        <text id="svgSubLeftText" x="88" y="288" text-anchor="start" fill="#2f2f2f">VOL. 11, NO.5</text>
+                        <text id="svgSubMidText" x="600" y="288" text-anchor="middle" fill="#2f2f2f">SPECIAL
+                            EDITION</text>
+                        <text id="svgHeadlineText" x="600" y="512" text-anchor="middle" fill="#333333">BREAKING
+                            NEW</text>
+                    </g>
+
+                    <!-- Date (Top-Right) -->
+                    <g id="svgDateGroup">
+                        <rect id="dateMaskRect" x="876" y="250" width="246" height="58" fill="#ffffff" />
+                        <text id="svgDateText" x="1112" y="288" text-anchor="end" fill="#2f2f2f">10 APRIL 2045</text>
+                    </g>
+
+                    <!-- Bottom 2 Lines -->
+                    <g id="svgBottomGroup">
+                        <rect id="bottomMaskRect" x="78" y="1175" width="1044" height="262" fill="#ffffff" />
+                        <g id="svgBottomScaleGroup" transform="translate(600, 0) scale(0.84, 1)">
+                            <text id="svgLine1Text" x="0" y="1300" text-anchor="middle" fill="#333333">BENJAMIN &amp;
+                                ELEANOR</text>
+                            <text id="svgLine2Text" x="0" y="1426" text-anchor="middle" fill="#333333">ARE GETTING
+                                MARRIED</text>
+                        </g>
+                    </g>
+                </svg>
+
+                <!-- Final Composite Preview -->
+                <img id="capturedPaper" class="captured-paper" alt="Preview" />
+
+                <div class="countdown-overlay" id="countdownOverlay">3</div>
+                <div class="flash-overlay" id="flashOverlay"></div>
+            </div>
+        </section>
+
+        <!-- Touch Control Dock -->
+        <aside class="touch-dock">
+            <div id="cameraError" class="status-banner hidden"></div>
+
+            <!-- 1. ตั้งดีเลย์ -->
+            <div class="dock-group">
+                <p class="dock-label">ตั้งดีเลย์ถ่ายรูป</p>
+                <div class="pill-grid-3">
+                    <button type="button" class="touch-pill timer-pill" data-sec="0">ทันที</button>
+                    <button type="button" class="touch-pill timer-pill active" data-sec="3">3 วินาที</button>
+                    <button type="button" class="touch-pill timer-pill" data-sec="5">5 วินาที</button>
+                </div>
+            </div>
+
+            <!-- 2. โทนสีหนังสือพิมพ์ (ขาว-ดำ) -->
+            <div class="dock-group">
+                <p class="dock-label">โทนสีหนังสือพิมพ์ (ขาว-ดำ)</p>
+                <div class="pill-grid-3">
+                    <button type="button" class="touch-pill tone-pill active" data-contrast="118" data-brightness="105">คลาสสิก</button>
+                    <button type="button" class="touch-pill tone-pill" data-contrast="148" data-brightness="108">คมชัดสูง</button>
+                    <button type="button" class="touch-pill tone-pill" data-contrast="100" data-brightness="112">นุ่มนวล</button>
+                </div>
+            </div>
+
+            <!-- 3. ปุ่มถ่าย / ถ่ายใหม่ & ปริ้น -->
+            <div class="action-stack">
+                <button id="btnSnap" class="btn-snap" type="button">ถ่ายรูป</button>
+                <button id="btnPrint" class="btn-print" type="button" disabled>ปริ้น A3</button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal-backdrop" id="settingsModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>ตั้งค่าหนังสือพิมพ์ &amp; ฟอนต์ทั้งหมด</h2>
+                <button id="btnCloseSettingsTop" class="btn-secondary-lg" style="min-height:40px;" type="button">ปิด</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- 1. ข้อความบนหน้าหนังสือพิมพ์ -->
+                <div class="field-group">
+                    <h3>1. แก้ไขข้อความบนหน้าหนังสือพิมพ์</h3>
+
+                    <div class="toggle-touch">
+                        <span>แก้คำ "วัน เดือน ปี" และ "2 บรรทัดล่าง" ทับ Template</span>
+                        <input type="checkbox" id="overrideTextToggle" checked />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputDate">วัน เดือน ปี (มุมขวาบน)</label>
+                        <input type="text" id="inputDate" placeholder="เช่น 10 APRIL 2045" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputLine1">ข้อความบรรทัดล่างที่ 1</label>
+                        <input type="text" id="inputLine1" placeholder="เช่น BENJAMIN &amp; ELEANOR" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputLine2">ข้อความบรรทัดล่างที่ 2</label>
+                        <input type="text" id="inputLine2" placeholder="เช่น ARE GETTING MARRIED" />
+                    </div>
+
+                    <div class="toggle-touch">
+                        <span>เขียนทับหัวหนังสือพิมพ์ &amp; พาดหัวบนรูป Template ด้วย</span>
+                        <input type="checkbox" id="overrideHeaderToggle" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputMasthead">หัวหนังสือพิมพ์ (ด้านบนสุด)</label>
+                        <input type="text" id="inputMasthead" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputHeadline">พาดหัวใหญ่</label>
+                        <input type="text" id="inputHeadline" />
+                    </div>
+                </div>
+
+                <!-- 2. ปรับฟอนต์ทั้งหมด -->
+                <div class="field-group">
+                    <h3>2. ปรับฟอนต์ทั้งหมด (Fonts)</h3>
+
+                    <!-- Global Apply All -->
+                    <div class="sub-card">
+                        <div class="sub-card-title">เปลี่ยนฟอนต์ทุกส่วนพร้อมกัน</div>
+                        <div class="btn-modal-row" style="grid-template-columns: 1fr auto;">
+                            <select id="globalFontSelect" class="font-select"></select>
+                            <button type="button" id="btnApplyAllFonts" class="btn-secondary-lg">ใช้กับทั้งหมด</button>
+                        </div>
+                        <button type="button" id="btnResetFonts" class="btn-secondary-lg" style="min-height:40px; font-size:0.85rem;">รีเซ็ตฟอนต์เริ่มต้น</button>
+                    </div>
+
+                    <!-- Per-section Fonts -->
+                    <div class="sub-card">
+                        <div class="sub-card-title">ฟอนต์หัวหนังสือพิมพ์ (บนสุด)</div>
+                        <div class="input-wrap">
+                            <label>แบบอักษร</label>
+                            <select id="fontMasthead" class="font-select"></select>
+                        </div>
+                        <div class="input-wrap">
+                            <label><span>ขนาดตัวอักษร</span><span id="sizeMastheadVal">112</span></label>
+                            <input type="range" id="sizeMasthead" min="50" max="170" value="112" />
+                        </div>
+                    </div>
+
+                    <div class="sub-card">
+                        <div class="sub-card-title">ฟอนต์แถบ "วัน เดือน ปี" และฉบับที่</div>
+                        <div class="input-wrap">
+                            <label>แบบอักษร</label>
+                            <select id="fontDate" class="font-select"></select>
+                        </div>
+                        <div class="input-wrap">
+                            <label><span>ขนาดตัวอักษร</span><span id="sizeDateVal">22</span></label>
+                            <input type="range" id="sizeDate" min="14" max="42" value="22" />
+                        </div>
+                    </div>
+
+                    <div class="sub-card">
+                        <div class="sub-card-title">ฟอนต์พาดหัวใหญ่ (BREAKING NEW)</div>
+                        <div class="input-wrap">
+                            <label>แบบอักษร</label>
+                            <select id="fontHeadline" class="font-select"></select>
+                        </div>
+                        <div class="input-wrap">
+                            <label><span>ขนาดตัวอักษร</span><span id="sizeHeadlineVal">168</span></label>
+                            <input type="range" id="sizeHeadline" min="70" max="220" value="168" />
+                        </div>
+                    </div>
+
+                    <div class="sub-card">
+                        <div class="sub-card-title">ฟอนต์ข้อความ 2 บรรทัดล่างสุด</div>
+                        <div class="input-wrap">
+                            <label>แบบอักษร</label>
+                            <select id="fontBottom" class="font-select"></select>
+                        </div>
+                        <div class="input-wrap">
+                            <label><span>ขนาดตัวอักษร</span><span id="sizeBottomVal">112</span></label>
+                            <input type="range" id="sizeBottom" min="50" max="160" value="112" />
+                        </div>
+                        <div class="input-wrap">
+                            <label><span>ความกว้างตัวอักษร</span><span id="scaleBottomVal">84%</span></label>
+                            <input type="range" id="scaleBottom" min="60" max="115" value="84" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Template Image -->
+                <div class="field-group">
+                    <h3>3. รูปพื้นหลัง Template</h3>
+                    <div class="btn-modal-row">
+                        <label class="btn-secondary-lg">
+              อัปโหลดรูป Template
+              <input type="file" id="templateUpload" accept="image/*" hidden />
+            </label>
+                        <button type="button" id="btnResetTemplate" class="btn-secondary-lg">ใช้แบบจำลองเริ่มต้น</button>
+                    </div>
+                    <button type="button" id="btnAutoDetect" class="btn-secondary-lg">ตรวจจับกรอบสีดำอัตโนมัติ</button>
+                </div>
+
+                <!-- 4. Camera & Mirror -->
+                <div class="field-group">
+                    <h3>4. กล้อง Webcam</h3>
+                    <div class="input-wrap">
+                        <label for="cameraSelect">เลือกกล้อง</label>
+                        <select id="cameraSelect"></select>
+                    </div>
+                    <div class="toggle-touch">
+                        <span>กลับด้านภาพซ้าย-ขวา (Mirror)</span>
+                        <input type="checkbox" id="mirrorToggle" checked />
+                    </div>
+                </div>
+
+                <!-- 5. Fine Box Alignment -->
+                <div class="field-group">
+                    <h3>5. ปรับตำแหน่งช่องรูปให้ตรง Template</h3>
+                    <div class="toggle-touch">
+                        <span>แสดงเส้นขอบช่วยจัดตำแหน่ง</span>
+                        <input type="checkbox" id="guideToggle" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label><span>ด้านบน (Top)</span><span id="topVal">38.0%</span></label>
+                        <input type="range" id="boxTop" min="0" max="80" step="0.2" value="38.0" />
+                    </div>
+                    <div class="input-wrap">
+                        <label><span>ด้านซ้าย (Left)</span><span id="leftVal">7.4%</span></label>
+                        <input type="range" id="boxLeft" min="0" max="50" step="0.2" value="7.4" />
+                    </div>
+                    <div class="input-wrap">
+                        <label><span>ความกว้าง (Width)</span><span id="widthVal">85.2%</span></label>
+                        <input type="range" id="boxWidth" min="10" max="100" step="0.2" value="85.2" />
+                    </div>
+                    <div class="input-wrap">
+                        <label><span>ความสูง (Height)</span><span id="heightVal">37.5%</span></label>
+                        <input type="range" id="boxHeight" min="10" max="80" step="0.2" value="37.5" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btnSaveCloseSettings" class="btn-done" type="button">บันทึกและกลับหน้าหลัก</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="renderCanvas" class="hidden"></canvas>
+    <div id="print-area">
+        <img id="printImg" alt="A3 Print" />
+    </div>
+
+    <script>
+        // ================= FONT OPTIONS & DEFAULTS =================
+    const FONT_OPTIONS = [
+      { label: "Old English (หนังสือพิมพ์คลาสสิก)", value: "'UnifrakturMaguntia', Georgia, serif" },
+      { label: "Anton / Impact (พาดหัวตัวหนาสูง)", value: "'Anton', Impact, 'Arial Black', sans-serif" },
+      { label: "Oswald (ตัวหนาสมัยใหม่)", value: "'Oswald', 'Arial Narrow', sans-serif" },
+      { label: "Playfair Display (Serif หรูหรา)", value: "'Playfair Display', Georgia, serif" },
+      { label: "Georgia (Serif มาตรฐาน)", value: "Georgia, 'Times New Roman', serif" },
+      { label: "Chonburi (ไทย-อังกฤษ คลาสสิก)", value: "'Chonburi', Georgia, serif" },
+      { label: "Noto Serif Thai (ไทยมีหัว ทางการ)", value: "'Noto Serif Thai', Georgia, serif" },
+      { label: "Prompt (ไทย-อังกฤษ ทันสมัย)", value: "'Prompt', sans-serif" },
+      { label: "Kanit (ไทย-อังกฤษ ตัวหนา)", value: "'Kanit', sans-serif" },
+      { label: "Sarabun (ไทยอ่านง่าย)", value: "'Sarabun', sans-serif" }
+    ];
+
+    const STORAGE_KEY_TEMPLATE = "np_kiosk_template_v3";
+    const STORAGE_KEY_BOX = "np_kiosk_box_v3";
+    const STORAGE_KEY_TEXT = "np_kiosk_text_v3";
+    const STORAGE_KEY_FONTS = "np_kiosk_fonts_v3";
+
+    const DEFAULT_BOX = { top: 38.0, left: 7.4, width: 85.2, height: 37.5 };
+    const DEFAULT_TEXT = {
+      override: true,
+      overrideHeader: false,
+      masthead: "The News Thailand",
+      subLeft: "VOL. 11, NO.5",
+      subMid: "SPECIAL EDITION",
+      date: "10 APRIL 2045",
+      headline: "BREAKING NEW",
+      line1: "BENJAMIN & ELEANOR",
+      line2: "ARE GETTING MARRIED"
+    };
+
+    const DEFAULT_FONTS = {
+      mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
+      mastheadSize: 112,
+      dateFamily: "Georgia, 'Times New Roman', serif",
+      dateSize: 22,
+      headlineFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+      headlineSize: 168,
+      bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+      bottomSize: 112,
+      bottomScale: 84
+    };
+
+    let box = { ...DEFAULT_BOX };
+    let textConfig = { ...DEFAULT_TEXT };
+    let fontConfig = { ...DEFAULT_FONTS };
+    let countdownSec = 3;
+    let tone = { contrast: 118, brightness: 105 };
+    let isCapturing = false;
+    let isPreviewMode = false;
+    let isCustomTemplate = false;
+    let currentStream = null;
+    let templateImage = new Image();
+    let lastCapturedFrameCanvas = null;
+    let capturedDataUrl = null;
+
+    // ================= DOM ELEMENTS =================
+    const stageWrap = document.getElementById("stageWrap");
+    const paperStage = document.getElementById("paperStage");
+    const templateImgEl = document.getElementById("templateImg");
+    const photoSlot = document.getElementById("photoSlot");
+    const webcamVideo = document.getElementById("webcamVideo");
+    const capturedPaper = document.getElementById("capturedPaper");
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const flashOverlay = document.getElementById("flashOverlay");
+    const renderCanvas = document.getElementById("renderCanvas");
+    const printImg = document.getElementById("printImg");
+    const cameraError = document.getElementById("cameraError");
+
+    const btnSnap = document.getElementById("btnSnap");
+    const btnPrint = document.getElementById("btnPrint");
+
+    // SVG Text Elements
+    const svgHeaderGroup = document.getElementById("svgHeaderGroup");
+    const svgDateGroup = document.getElementById("svgDateGroup");
+    const svgBottomGroup = document.getElementById("svgBottomGroup");
+    const headerMaskRect = document.getElementById("headerMaskRect");
+    const dateMaskRect = document.getElementById("dateMaskRect");
+    const bottomMaskRect = document.getElementById("bottomMaskRect");
+    const svgBottomScaleGroup = document.getElementById("svgBottomScaleGroup");
+
+    const svgMastheadText = document.getElementById("svgMastheadText");
+    const svgSubLeftText = document.getElementById("svgSubLeftText");
+    const svgSubMidText = document.getElementById("svgSubMidText");
+    const svgDateText = document.getElementById("svgDateText");
+    const svgHeadlineText = document.getElementById("svgHeadlineText");
+    const svgLine1Text = document.getElementById("svgLine1Text");
+    const svgLine2Text = document.getElementById("svgLine2Text");
+
+    // Settings Controls
+    const settingsModal = document.getElementById("settingsModal");
+    const overrideTextToggle = document.getElementById("overrideTextToggle");
+    const overrideHeaderToggle = document.getElementById("overrideHeaderToggle");
+    const inputMasthead = document.getElementById("inputMasthead");
+    const inputDate = document.getElementById("inputDate");
+    const inputHeadline = document.getElementById("inputHeadline");
+    const inputLine1 = document.getElementById("inputLine1");
+    const inputLine2 = document.getElementById("inputLine2");
+
+    const globalFontSelect = document.getElementById("globalFontSelect");
+    const fontMasthead = document.getElementById("fontMasthead");
+    const sizeMasthead = document.getElementById("sizeMasthead");
+    const fontDate = document.getElementById("fontDate");
+    const sizeDate = document.getElementById("sizeDate");
+    const fontHeadline = document.getElementById("fontHeadline");
+    const sizeHeadline = document.getElementById("sizeHeadline");
+    const fontBottom = document.getElementById("fontBottom");
+    const sizeBottom = document.getElementById("sizeBottom");
+    const scaleBottom = document.getElementById("scaleBottom");
+
+    const cameraSelect = document.getElementById("cameraSelect");
+    const mirrorToggle = document.getElementById("mirrorToggle");
+    const guideToggle = document.getElementById("guideToggle");
+    const boxTop = document.getElementById("boxTop");
+    const boxLeft = document.getElementById("boxLeft");
+    const boxWidth = document.getElementById("boxWidth");
+    const boxHeight = document.getElementById("boxHeight");
+
+    // ================= HELPERS =================
+    function getFontWeight(family) {
+      if (family.includes("UnifrakturMaguntia") || family.includes("Anton") || family.includes("Chonburi")) {
+        return "400";
+      }
+      return "700";
+    }
+
+    function populateFontSelects() {
+      document.querySelectorAll(".font-select").forEach(sel => {
+        sel.innerHTML = "";
+        FONT_OPTIONS.forEach(opt => {
+          const o = document.createElement("option");
+          o.value = opt.value;
+          o.textContent = opt.label;
+          sel.appendChild(o);
+        });
+      });
+    }
+
+    // Fallback paper lines only (all text rendered dynamically so ALL fonts are editable!)
+    function createFallbackTemplateDataUrl() {
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1540" width="1200" height="1540">
+        <rect width="1200" height="1540" fill="#ffffff"/>
+        <line x1="88" y1="242" x2="1112" y2="242" stroke="#2f2f2f" stroke-width="3"/>
+        <line x1="88" y1="316" x2="1112" y2="316" stroke="#2f2f2f" stroke-width="4"/>
+        <line x1="88" y1="546" x2="1112" y2="546" stroke="#2f2f2f" stroke-width="9"/>
+        <line x1="88" y1="561" x2="1112" y2="561" stroke="#2f2f2f" stroke-width="2.5"/>
+        <rect x="89" y="585" width="1022" height="577" fill="#2b2b2b"/>
+        <line x1="88" y1="1454" x2="1112" y2="1454" stroke="#2f2f2f" stroke-width="5"/>
+        <line x1="88" y1="1466" x2="1112" y2="1466" stroke="#2f2f2f" stroke-width="2"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // ================= TEXT & FONT OVERLAY SYNC =================
+    function fitSvgTextWidth(textEl, maxWidth, baseSize) {
+      textEl.setAttribute("font-size", baseSize);
+      try {
+        const len = textEl.getComputedTextLength();
+        if (len > maxWidth && len > 0) {
+          const scaled = Math.floor(baseSize * (maxWidth / len));
+          textEl.setAttribute("font-size", Math.max(12, scaled));
+        }
+      } catch (_) {}
+    }
+
+    function applyTextAndFonts() {
+      const showHeader = !isCustomTemplate || textConfig.overrideHeader;
+      const showDateAndBottom = !isCustomTemplate || textConfig.override;
+
+      svgHeaderGroup.style.display = showHeader ? "block" : "none";
+      svgDateGroup.style.display = showDateAndBottom ? "block" : "none";
+      svgBottomGroup.style.display = showDateAndBottom ? "block" : "none";
+
+      // Mask rectangles only when overlaying on a custom uploaded template
+      const headerMask = isCustomTemplate && textConfig.overrideHeader ? "#ffffff" : "transparent";
+      const bodyMask = isCustomTemplate && textConfig.override ? "#ffffff" : "transparent";
+      headerMaskRect.setAttribute("fill", headerMask);
+      dateMaskRect.setAttribute("fill", bodyMask);
+      bottomMaskRect.setAttribute("fill", bodyMask);
+
+      // Masthead
+      svgMastheadText.textContent = textConfig.masthead || "";
+      svgMastheadText.setAttribute("font-family", fontConfig.mastheadFamily);
+      svgMastheadText.setAttribute("font-weight", getFontWeight(fontConfig.mastheadFamily));
+      fitSvgTextWidth(svgMastheadText, 1020, fontConfig.mastheadSize);
+
+      // Subheader & Date
+      const dateWeight = getFontWeight(fontConfig.dateFamily);
+      [svgSubLeftText, svgSubMidText, svgDateText].forEach(el => {
+        el.setAttribute("font-family", fontConfig.dateFamily);
+        el.setAttribute("font-weight", dateWeight);
+        el.setAttribute("letter-spacing", "1.5");
+      });
+      svgSubLeftText.textContent = textConfig.subLeft;
+      svgSubMidText.textContent = textConfig.subMid;
+      svgDateText.textContent = (textConfig.date || "").toUpperCase();
+      fitSvgTextWidth(svgSubLeftText, 240, fontConfig.dateSize);
+      fitSvgTextWidth(svgSubMidText, 300, fontConfig.dateSize);
+      fitSvgTextWidth(svgDateText, 250, fontConfig.dateSize);
+
+      // Headline
+      svgHeadlineText.textContent = (textConfig.headline || "").toUpperCase();
+      svgHeadlineText.setAttribute("font-family", fontConfig.headlineFamily);
+      svgHeadlineText.setAttribute("font-weight", getFontWeight(fontConfig.headlineFamily));
+      fitSvgTextWidth(svgHeadlineText, 1024, fontConfig.headlineSize);
+
+      // Bottom 2 Lines
+      const bScale = fontConfig.bottomScale / 100;
+      svgBottomScaleGroup.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
+      const bottomWeight = getFontWeight(fontConfig.bottomFamily);
+      const maxBottomUnscaled = 1024 / bScale;
+
+      [svgLine1Text, svgLine2Text].forEach((el, idx) => {
+        el.textContent = ((idx === 0 ? textConfig.line1 : textConfig.line2) || "").toUpperCase();
+        el.setAttribute("font-family", fontConfig.bottomFamily);
+        el.setAttribute("font-weight", bottomWeight);
+        fitSvgTextWidth(el, maxBottomUnscaled, fontConfig.bottomSize);
+      });
+
+      if (isPreviewMode && lastCapturedFrameCanvas) {
+        composeFinalNewspaper(lastCapturedFrameCanvas);
+      }
+    }
+
+    function syncFontInputs() {
+      fontMasthead.value = fontConfig.mastheadFamily;
+      sizeMasthead.value = fontConfig.mastheadSize;
+      document.getElementById("sizeMastheadVal").textContent = fontConfig.mastheadSize;
+
+      fontDate.value = fontConfig.dateFamily;
+      sizeDate.value = fontConfig.dateSize;
+      document.getElementById("sizeDateVal").textContent = fontConfig.dateSize;
+
+      fontHeadline.value = fontConfig.headlineFamily;
+      sizeHeadline.value = fontConfig.headlineSize;
+      document.getElementById("sizeHeadlineVal").textContent = fontConfig.headlineSize;
+
+      fontBottom.value = fontConfig.bottomFamily;
+      sizeBottom.value = fontConfig.bottomSize;
+      document.getElementById("sizeBottomVal").textContent = fontConfig.bottomSize;
+      scaleBottom.value = fontConfig.bottomScale;
+      document.getElementById("scaleBottomVal").textContent = fontConfig.bottomScale + "%";
+    }
+
+    function saveTextConfig() {
+      localStorage.setItem(STORAGE_KEY_TEXT, JSON.stringify(textConfig));
+    }
+
+    function saveFontConfig() {
+      localStorage.setItem(STORAGE_KEY_FONTS, JSON.stringify(fontConfig));
+    }
+
+    // ================= TEMPLATE LOADING & AUTO-DETECT =================
+    function loadTemplate(src, customFlag, autoDetect = false) {
+      isCustomTemplate = customFlag;
+      templateImage = new Image();
+      templateImage.onload = () => {
+        templateImgEl.src = src;
+        const w = templateImage.naturalWidth || 1200;
+        const h = templateImage.naturalHeight || 1540;
+        paperStage.style.aspectRatio = `${w} / ${h}`;
+
+        if (autoDetect) {
+          detectDarkRectangle(templateImage);
+        }
+        applyBoxStyles();
+        applyTextAndFonts();
+      };
+      templateImage.src = src;
+    }
+
+    function detectDarkRectangle(img) {
+      const sampleW = 400;
+      const scale = sampleW / (img.naturalWidth || 1200);
+      const sampleH = Math.round((img.naturalHeight || 1540) * scale);
+
+      const c = document.createElement("canvas");
+      c.width = sampleW;
+      c.height = sampleH;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, sampleW, sampleH);
+      ctx.drawImage(img, 0, 0, sampleW, sampleH);
+
+      const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+      const rowRuns = [];
+
+      for (let y = 0; y < sampleH; y++) {
+        let bestLen = 0, bestStart = 0, curLen = 0, curStart = 0;
+        for (let x = 0; x < sampleW; x++) {
+          const i = (y * sampleW + x) * 4;
+          const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+          if (lum < 85) {
+            if (curLen === 0) curStart = x;
+            curLen++;
+            if (curLen > bestLen) {
+              bestLen = curLen;
+              bestStart = curStart;
+            }
+          } else {
+            curLen = 0;
+          }
+        }
+        rowRuns.push({
+          isBoxRow: bestLen > sampleW * 0.45,
+          start: bestStart,
+          len: bestLen
+        });
+      }
+
+      let bestStart = -1, bestEnd = -1, curStart = -1;
+      for (let y = 0; y <= sampleH; y++) {
+        const active = y < sampleH && rowRuns[y].isBoxRow;
+        if (active && curStart === -1) curStart = y;
+        else if (!active && curStart !== -1) {
+          if (y - curStart > bestEnd - bestStart) {
+            bestStart = curStart;
+            bestEnd = y;
+          }
+          curStart = -1;
+        }
+      }
+
+      if (bestEnd - bestStart > sampleH * 0.1) {
+        const midRun = rowRuns[Math.floor((bestStart + bestEnd) / 2)];
+        box = {
+          top: Number(((bestStart / sampleH) * 100).toFixed(1)),
+          left: Number(((midRun.start / sampleW) * 100).toFixed(1)),
+          width: Number(((midRun.len / sampleW) * 100).toFixed(1)),
+          height: Number((((bestEnd - bestStart) / sampleH) * 100).toFixed(1))
+        };
+        saveBox();
+        syncBoxInputs();
+        applyBoxStyles();
+      }
+    }
+
+    function applyBoxStyles() {
+      photoSlot.style.top = box.top + "%";
+      photoSlot.style.left = box.left + "%";
+      photoSlot.style.width = box.width + "%";
+      photoSlot.style.height = box.height + "%";
+    }
+
+    function syncBoxInputs() {
+      boxTop.value = box.top;
+      boxLeft.value = box.left;
+      boxWidth.value = box.width;
+      boxHeight.value = box.height;
+      document.getElementById("topVal").textContent = box.top + "%";
+      document.getElementById("leftVal").textContent = box.left + "%";
+      document.getElementById("widthVal").textContent = box.width + "%";
+      document.getElementById("heightVal").textContent = box.height + "%";
+    }
+
+    function saveBox() {
+      localStorage.setItem(STORAGE_KEY_BOX, JSON.stringify(box));
+    }
+
+    // ================= WEBCAM =================
+    async function initWebcam(deviceId = null) {
+      cameraError.classList.add("hidden");
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+
+      const constraints = {
+        audio: false,
+        video: deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          : { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }
+      };
+
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        webcamVideo.srcObject = currentStream;
+        await listCameras();
+      } catch (err) {
+        cameraError.textContent = "ไม่สามารถเปิดกล้อง Webcam ได้: " + err.message;
+        cameraError.classList.remove("hidden");
+      }
+    }
+
+    async function listCameras() {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(d => d.kind === "videoinput");
+      const activeId = currentStream?.getVideoTracks()[0]?.getSettings()?.deviceId;
+
+      cameraSelect.innerHTML = "";
+      videoDevices.forEach((d, idx) => {
+        const opt = document.createElement("option");
+        opt.value = d.deviceId;
+        opt.textContent = d.label || `Camera ${idx + 1}`;
+        if (d.deviceId === activeId) opt.selected = true;
+        cameraSelect.appendChild(opt);
+      });
+    }
+
+    function applyToneFilter() {
+      webcamVideo.style.filter = `grayscale(100%) contrast(${tone.contrast}%) brightness(${tone.brightness}%)`;
+      if (isPreviewMode && lastCapturedFrameCanvas) {
+        composeFinalNewspaper(lastCapturedFrameCanvas);
+      }
+    }
+
+    // ================= CAPTURE & COMPOSITE =================
+    function handleSnapOrRetake() {
+      if (isPreviewMode) {
+        exitPreviewMode();
+        return;
+      }
+      if (isCapturing) return;
+      if (!currentStream) {
+        alert("ไม่พบสัญญาณกล้อง Webcam กรุณาตรวจสอบในเมนูตั้งค่า");
+        return;
+      }
+
+      if (countdownSec === 0) {
+        snapPhoto();
+        return;
+      }
+
+      isCapturing = true;
+      btnSnap.disabled = true;
+      let remaining = countdownSec;
+      countdownOverlay.textContent = remaining;
+      countdownOverlay.classList.add("active");
+
+      const timer = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          countdownOverlay.textContent = remaining;
+        } else {
+          clearInterval(timer);
+          countdownOverlay.classList.remove("active");
+          snapPhoto();
+          isCapturing = false;
+          btnSnap.disabled = false;
+        }
+      }, 1000);
+    }
+
+    function snapPhoto() {
+      flashOverlay.classList.add("flash");
+      setTimeout(() => flashOverlay.classList.remove("flash"), 80);
+
+      const vw = webcamVideo.videoWidth || 1280;
+      const vh = webcamVideo.videoHeight || 720;
+      const frameCanvas = document.createElement("canvas");
+      frameCanvas.width = vw;
+      frameCanvas.height = vh;
+      const fctx = frameCanvas.getContext("2d");
+
+      if (mirrorToggle.checked) {
+        fctx.translate(vw, 0);
+        fctx.scale(-1, 1);
+      }
+      fctx.drawImage(webcamVideo, 0, 0, vw, vh);
+      lastCapturedFrameCanvas = frameCanvas;
+
+      composeFinalNewspaper(frameCanvas);
+      enterPreviewMode();
+    }
+
+    function drawAutoFitCanvasText(ctx, text, x, y, maxWidth, fontFamily, baseSize, scaleX = 1) {
+      const weight = getFontWeight(fontFamily);
+      let fontSize = baseSize;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scaleX, 1);
+      ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+      const measured = ctx.measureText(text).width * scaleX;
+      if (measured > maxWidth && measured > 0) {
+        fontSize = Math.max(12, Math.floor(fontSize * (maxWidth / measured)));
+        ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+      }
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+
+    function composeFinalNewspaper(sourceFrameCanvas) {
+      const natW = templateImage.naturalWidth || 1200;
+      const natH = templateImage.naturalHeight || 1540;
+      const targetW = Math.max(natW, 2480);
+      const targetH = Math.round(targetW * (natH / natW));
+      const scaleFactor = targetH / 1540;
+
+      renderCanvas.width = targetW;
+      renderCanvas.height = targetH;
+      const ctx = renderCanvas.getContext("2d");
+
+      // 1. Template
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(templateImage, 0, 0, targetW, targetH);
+
+      // 2. B&W Photo inside dark rectangle
+      const bx = (box.left / 100) * targetW;
+      const by = (box.top / 100) * targetH;
+      const bw = (box.width / 100) * targetW;
+      const bh = (box.height / 100) * targetH;
+
+      const sw = sourceFrameCanvas.width;
+      const sh = sourceFrameCanvas.height;
+      const boxRatio = bw / bh;
+      const srcRatio = sw / sh;
+
+      let sx, sy, sWidth, sHeight;
+      if (srcRatio > boxRatio) {
+        sHeight = sh;
+        sWidth = sh * boxRatio;
+        sx = (sw - sWidth) / 2;
+        sy = 0;
+      } else {
+        sWidth = sw;
+        sHeight = sw / boxRatio;
+        sx = 0;
+        sy = (sh - sHeight) / 2;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx, by, bw, bh);
+      ctx.clip();
+      ctx.filter = `grayscale(100%) contrast(${tone.contrast}%) brightness(${tone.brightness}%)`;
+      ctx.drawImage(sourceFrameCanvas, sx, sy, sWidth, sHeight, bx, by, bw, bh);
+      ctx.restore();
+
+      // 3. Header & Headline (Built-in or Override Header enabled)
+      ctx.textBaseline = "alphabetic";
+      if (!isCustomTemplate || textConfig.overrideHeader) {
+        if (isCustomTemplate) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(targetW * 0.05, targetH * 0.038, targetW * 0.90, targetH * 0.115);
+          ctx.fillRect(targetW * 0.05, targetH * 0.162, targetW * 0.68, targetH * 0.038);
+          ctx.fillRect(targetW * 0.05, targetH * 0.215, targetW * 0.90, targetH * 0.132);
+        }
+
+        ctx.fillStyle = "#2f2f2f";
+        ctx.textAlign = "center";
+        drawAutoFitCanvasText(
+          ctx,
+          textConfig.masthead || "",
+          targetW * 0.5,
+          targetH * (195 / 1540),
+          targetW * 0.85,
+          fontConfig.mastheadFamily,
+          Math.round(fontConfig.mastheadSize * scaleFactor),
+          1
+        );
+
+        ctx.textAlign = "left";
+        drawAutoFitCanvasText(
+          ctx,
+          textConfig.subLeft || "",
+          targetW * (88 / 1200),
+          targetH * (288 / 1540),
+          targetW * 0.20,
+          fontConfig.dateFamily,
+          Math.round(fontConfig.dateSize * scaleFactor),
+          1
+        );
+
+        ctx.textAlign = "center";
+        drawAutoFitCanvasText(
+          ctx,
+          textConfig.subMid || "",
+          targetW * 0.5,
+          targetH * (288 / 1540),
+          targetW * 0.25,
+          fontConfig.dateFamily,
+          Math.round(fontConfig.dateSize * scaleFactor),
+          1
+        );
+
+        ctx.fillStyle = "#333333";
+        drawAutoFitCanvasText(
+          ctx,
+          (textConfig.headline || "").toUpperCase(),
+          targetW * 0.5,
+          targetH * (512 / 1540),
+          targetW * 0.85,
+          fontConfig.headlineFamily,
+          Math.round(fontConfig.headlineSize * scaleFactor),
+          1
+        );
+      }
+
+      // 4. Date & Bottom 2 Lines
+      if (!isCustomTemplate || textConfig.override) {
+        if (isCustomTemplate) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(targetW * 0.73, targetH * 0.162, targetW * 0.205, targetH * 0.038);
+          ctx.fillRect(targetW * 0.065, targetH * 0.763, targetW * 0.87, targetH * 0.17);
+        }
+
+        ctx.fillStyle = "#2f2f2f";
+        ctx.textAlign = "right";
+        drawAutoFitCanvasText(
+          ctx,
+          (textConfig.date || "").toUpperCase(),
+          targetW * (1112 / 1200),
+          targetH * (288 / 1540),
+          targetW * 0.21,
+          fontConfig.dateFamily,
+          Math.round(fontConfig.dateSize * scaleFactor),
+          1
+        );
+
+        ctx.fillStyle = "#333333";
+        ctx.textAlign = "center";
+        const bScale = fontConfig.bottomScale / 100;
+        const bSize = Math.round(fontConfig.bottomSize * scaleFactor);
+
+        drawAutoFitCanvasText(
+          ctx,
+          (textConfig.line1 || "").toUpperCase(),
+          targetW * 0.5,
+          targetH * (1300 / 1540),
+          targetW * 0.85,
+          fontConfig.bottomFamily,
+          bSize,
+          bScale
+        );
+
+        drawAutoFitCanvasText(
+          ctx,
+          (textConfig.line2 || "").toUpperCase(),
+          targetW * 0.5,
+          targetH * (1426 / 1540),
+          targetW * 0.85,
+          fontConfig.bottomFamily,
+          bSize,
+          bScale
+        );
+      }
+
+      capturedDataUrl = renderCanvas.toDataURL("image/png", 1.0);
+      capturedPaper.src = capturedDataUrl;
+      printImg.src = capturedDataUrl;
+    }
+
+    function enterPreviewMode() {
+      isPreviewMode = true;
+      stageWrap.classList.add("is-preview");
+      btnSnap.textContent = "ถ่ายใหม่";
+      btnSnap.classList.add("is-retake");
+      btnPrint.disabled = false;
+    }
+
+    function exitPreviewMode() {
+      isPreviewMode = false;
+      capturedDataUrl = null;
+      stageWrap.classList.remove("is-preview");
+      btnSnap.textContent = "ถ่ายรูป";
+      btnSnap.classList.remove("is-retake");
+      btnPrint.disabled = true;
+    }
+
+    // ================= EVENTS =================
+    btnSnap.addEventListener("click", handleSnapOrRetake);
+
+    btnPrint.addEventListener("click", () => {
+      if (!capturedDataUrl) return;
+      window.print();
+    });
+
+    // Delay pills
+    document.querySelectorAll(".timer-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".timer-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        countdownSec = Number(btn.dataset.sec);
+      });
+    });
+
+    // B&W Tone pills
+    document.querySelectorAll(".tone-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tone-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        tone = {
+          contrast: Number(btn.dataset.contrast),
+          brightness: Number(btn.dataset.brightness)
+        };
+        applyToneFilter();
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (settingsModal.classList.contains("open")) return;
+      if (e.code === "Space" && !["INPUT", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        if (!isPreviewMode) handleSnapOrRetake();
+      }
+    });
+
+    // Settings Modal Controls
+    const openSettings = () => settingsModal.classList.add("open");
+    const closeSettings = () => settingsModal.classList.remove("open");
+
+    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+    document.getElementById("btnCloseSettingsTop").addEventListener("click", closeSettings);
+    document.getElementById("btnSaveCloseSettings").addEventListener("click", closeSettings);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
+    // Text inputs
+    function onTextChange() {
+      textConfig = {
+        ...textConfig,
+        override: overrideTextToggle.checked,
+        overrideHeader: overrideHeaderToggle.checked,
+        masthead: inputMasthead.value,
+        date: inputDate.value,
+        headline: inputHeadline.value,
+        line1: inputLine1.value,
+        line2: inputLine2.value
+      };
+      saveTextConfig();
+      applyTextAndFonts();
+    }
+
+    [overrideTextToggle, overrideHeaderToggle].forEach(el => el.addEventListener("change", onTextChange));
+    [inputMasthead, inputDate, inputHeadline, inputLine1, inputLine2].forEach(el => el.addEventListener("input", onTextChange));
+
+    // Font inputs
+    function onFontChange() {
+      fontConfig = {
+        mastheadFamily: fontMasthead.value,
+        mastheadSize: Number(sizeMasthead.value),
+        dateFamily: fontDate.value,
+        dateSize: Number(sizeDate.value),
+        headlineFamily: fontHeadline.value,
+        headlineSize: Number(sizeHeadline.value),
+        bottomFamily: fontBottom.value,
+        bottomSize: Number(sizeBottom.value),
+        bottomScale: Number(scaleBottom.value)
+      };
+      saveFontConfig();
+      syncFontInputs();
+      applyTextAndFonts();
+    }
+
+    [fontMasthead, sizeMasthead, fontDate, sizeDate, fontHeadline, sizeHeadline, fontBottom, sizeBottom, scaleBottom]
+      .forEach(el => el.addEventListener("input", onFontChange));
+
+    document.getElementById("btnApplyAllFonts").addEventListener("click", () => {
+      const f = globalFontSelect.value;
+      fontConfig.mastheadFamily = f;
+      fontConfig.dateFamily = f;
+      fontConfig.headlineFamily = f;
+      fontConfig.bottomFamily = f;
+      saveFontConfig();
+      syncFontInputs();
+      applyTextAndFonts();
+    });
+
+    document.getElementById("btnResetFonts").addEventListener("click", () => {
+      fontConfig = { ...DEFAULT_FONTS };
+      saveFontConfig();
+      syncFontInputs();
+      applyTextAndFonts();
+    });
+
+    // Template Upload & Reset
+    document.getElementById("templateUpload").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        try { localStorage.setItem(STORAGE_KEY_TEMPLATE, dataUrl); } catch (_) {}
+        loadTemplate(dataUrl, true, true);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnResetTemplate").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY_TEMPLATE);
+      box = { ...DEFAULT_BOX };
+      saveBox();
+      syncBoxInputs();
+      loadTemplate(createFallbackTemplateDataUrl(), false, false);
+    });
+
+    document.getElementById("btnAutoDetect").addEventListener("click", () => {
+      detectDarkRectangle(templateImage);
+    });
+
+    mirrorToggle.addEventListener("change", () => {
+      photoSlot.classList.toggle("mirrored", mirrorToggle.checked);
+    });
+
+    cameraSelect.addEventListener("change", () => {
+      initWebcam(cameraSelect.value);
+    });
+
+    guideToggle.addEventListener("change", () => {
+      photoSlot.classList.toggle("show-guide", guideToggle.checked);
+    });
+
+    [boxTop, boxLeft, boxWidth, boxHeight].forEach(input => {
+      input.addEventListener("input", () => {
+        box = {
+          top: Number(boxTop.value),
+          left: Number(boxLeft.value),
+          width: Number(boxWidth.value),
+          height: Number(boxHeight.value)
+        };
+        saveBox();
+        syncBoxInputs();
+        applyBoxStyles();
+      });
+    });
+
+    // ================= INIT =================
+    (function init() {
+      populateFontSelects();
+
+      const savedBox = localStorage.getItem(STORAGE_KEY_BOX);
+      if (savedBox) {
+        try { box = JSON.parse(savedBox); } catch (_) {}
+      }
+      syncBoxInputs();
+
+      const savedText = localStorage.getItem(STORAGE_KEY_TEXT);
+      if (savedText) {
+        try { textConfig = { ...DEFAULT_TEXT, ...JSON.parse(savedText) }; } catch (_) {}
+      }
+      overrideTextToggle.checked = textConfig.override;
+      overrideHeaderToggle.checked = textConfig.overrideHeader;
+      inputMasthead.value = textConfig.masthead;
+      inputDate.value = textConfig.date;
+      inputHeadline.value = textConfig.headline;
+      inputLine1.value = textConfig.line1;
+      inputLine2.value = textConfig.line2;
+
+      const savedFonts = localStorage.getItem(STORAGE_KEY_FONTS);
+      if (savedFonts) {
+        try { fontConfig = { ...DEFAULT_FONTS, ...JSON.parse(savedFonts) }; } catch (_) {}
+      }
+      syncFontInputs();
+
+      const savedTpl = localStorage.getItem(STORAGE_KEY_TEMPLATE);
+      if (savedTpl) {
+        loadTemplate(savedTpl, true, false);
+      } else {
+        loadTemplate(createFallbackTemplateDataUrl(), false, false);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => applyTextAndFonts());
+      }
+
+      applyToneFilter();
+      initWebcam();
+    })();
+    </script>
+</body>
+
+</html>
