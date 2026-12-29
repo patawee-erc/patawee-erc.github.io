@@ -387,7 +387,7 @@
 
         .modal-box {
             width: 100%;
-            max-width: 700px;
+            max-width: 760px;
             max-height: 92vh;
             background: var(--panel);
             border: 1px solid var(--border);
@@ -404,6 +404,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-shrink: 0;
         }
 
         .modal-header h2 {
@@ -411,18 +412,71 @@
             font-size: 1.2rem;
         }
 
+        /* Settings Category Tabs */
+        .settings-tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 12px 22px;
+            background: #161616;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .settings-tab-btn {
+            min-height: 48px;
+            border-radius: 12px;
+            background: #252525;
+            border: 1px solid #383838;
+            color: #bdbdbd;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            text-align: center;
+        }
+
+        .settings-tab-btn small {
+            font-size: 0.72rem;
+            font-weight: 600;
+            opacity: 0.75;
+        }
+
+        .settings-tab-btn.active {
+            background: #ffffff;
+            color: #111111;
+            border-color: #ffffff;
+        }
+
         .modal-body {
-            padding: 20px 22px;
+            padding: 18px 22px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .tab-panel.active {
+            display: flex;
         }
 
         .modal-footer {
             padding: 14px 22px;
             border-top: 1px solid var(--border);
             background: #171717;
+            flex-shrink: 0;
         }
 
         .field-group {
@@ -441,6 +495,35 @@
             color: #fff;
         }
 
+        .field-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .field-desc {
+            margin: 4px 0 0 0;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .btn-reset-sm {
+            min-height: 40px;
+            padding: 0 14px;
+            border-radius: 10px;
+            background: #333333;
+            border: 1px solid #4a4a4a;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
         .sub-card {
             background: #1b1b1b;
             border: 1px solid #2f2f2f;
@@ -448,13 +531,19 @@
             padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
 
         .sub-card-title {
             font-size: 0.9rem;
             font-weight: 700;
             color: #e2e2e2;
+        }
+
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
         }
 
         .tpl-grid {
@@ -464,7 +553,7 @@
         }
 
         .tpl-card-btn {
-            min-height: 68px;
+            min-height: 72px;
             border-radius: 12px;
             background: #1b1b1b;
             border: 2px solid #3a3a3a;
@@ -550,6 +639,17 @@
             height: 26px;
             accent-color: #22c55e;
             cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .custom-toggles-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: #1b1b1b;
+            border: 1px solid #2f2f2f;
+            border-radius: 12px;
+            padding: 10px 12px;
         }
 
         .btn-modal-row {
@@ -570,6 +670,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            text-align: center;
         }
 
         .btn-done {
@@ -580,6 +681,20 @@
             color: #111111;
             font-size: 1.08rem;
             font-weight: 800;
+        }
+
+        @media (max-width: 640px) {
+            .settings-tabs {
+                grid-template-columns: repeat(5, minmax(96px, 1fr));
+                overflow-x: auto;
+                padding: 10px 16px;
+            }
+
+            .two-col-grid,
+            .tpl-grid,
+            .btn-modal-row {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* ================= PRINT STYLES (A3) ================= */
@@ -636,12 +751,12 @@
             <div hidden><span class="badge" id="headerBadge">TEMPLATE 1 • A3 B&amp;W</span></div>
         </div>
         <button id="btnOpenSettings" class="btn-settings-top" type="button">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-      <span>ตั้งค่า</span>
-    </button>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>ตั้งค่า</span>
+        </button>
     </header>
 
     <!-- MAIN SCREEN -->
@@ -754,198 +869,273 @@
     <div class="modal-backdrop" id="settingsModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h2>ตั้งค่า Template, ข้อความ &amp; ฟอนต์ทั้งหมด</h2>
+                <h2>ตั้งค่า Photo Booth</h2>
                 <button id="btnCloseSettingsTop" class="btn-secondary-lg" style="min-height:40px;" type="button">ปิด</button>
             </div>
 
-            <div class="modal-body">
-                <!-- 1. เลือกรูปแบบ Template -->
-                <div class="field-group">
-                    <h3>1. เลือกรูปแบบ Template</h3>
-                    <div class="tpl-grid">
-                        <button type="button" class="tpl-card-btn active" id="btnSelectTpl1">
-              <strong>แบบที่ 1 (รูปใหญ่กลาง)</strong>
-              <span>The News Thailand • ข้อความ 2 บรรทัดล่าง</span>
-            </button>
-                        <button type="button" class="tpl-card-btn" id="btnSelectTpl2">
-              <strong>แบบที่ 2 (Topic 2 บรรทัดบน)</strong>
-              <span>หัวตาราง 3 ช่อง • THE TOPIC 2 LINE • คำบรรยายล่าง</span>
-            </button>
-                    </div>
-                    <div class="btn-modal-row">
-                        <label class="btn-secondary-lg">
-              อัปโหลดรูป Template เอง
-              <input type="file" id="templateUpload" accept="image/*" hidden />
-            </label>
-                        <button type="button" id="btnAutoDetect" class="btn-secondary-lg">ตรวจจับกรอบสีดำอัตโนมัติ</button>
-                    </div>
-                </div>
+            <!-- Category Tabs -->
+            <nav class="settings-tabs" aria-label="หมวดหมู่ตั้งค่า">
+                <button type="button" class="settings-tab-btn active" data-tab="template">
+                    <span>1. รูปแบบ</span>
+                    <small>Template</small>
+                </button>
+                <button type="button" class="settings-tab-btn" data-tab="text">
+                    <span>2. ข้อความ</span>
+                    <small>พาดหัว &amp; วันที่</small>
+                </button>
+                <button type="button" class="settings-tab-btn" data-tab="fonts">
+                    <span>3. ฟอนต์</span>
+                    <small>แบบ &amp; ขนาด</small>
+                </button>
+                <button type="button" class="settings-tab-btn" data-tab="camera">
+                    <span>4. กล้อง</span>
+                    <small>Webcam</small>
+                </button>
+                <button type="button" class="settings-tab-btn" data-tab="box">
+                    <span>5. ช่องรูป</span>
+                    <small>ตำแหน่งกรอบ</small>
+                </button>
+            </nav>
 
-                <!-- 2. แก้ไขข้อความ -->
-                <div class="field-group">
-                    <h3>2. แก้ไขข้อความบนหน้าหนังสือพิมพ์</h3>
-
-                    <div id="customOverlayToggles" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
-                        <div class="toggle-touch">
-                            <span>แก้คำ "วัน เดือน ปี" และ "2 บรรทัดล่าง" ทับรูปอัปโหลด</span>
-                            <input type="checkbox" id="overrideTextToggle" checked />
+            <div class="modal-body" id="modalBody">
+                <!-- TAB 1: Template -->
+                <div class="tab-panel active" data-tab-panel="template">
+                    <div class="field-group">
+                        <div>
+                            <h3>รูปแบบมาตรฐาน</h3>
+                            <p class="field-desc">เลือกรูปแบบหน้าหนังสือพิมพ์ที่ต้องการใช้งาน</p>
                         </div>
-                        <div class="toggle-touch">
-                            <span>เขียนทับหัวหนังสือพิมพ์ &amp; พาดหัวบนรูปอัปโหลดด้วย</span>
-                            <input type="checkbox" id="overrideHeaderToggle" />
-                        </div>
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputMasthead">หัวหนังสือพิมพ์ (เช่น The News Thailand / The News)</label>
-                        <input type="text" id="inputMasthead" />
-                    </div>
-
-                    <div class="input-wrap" id="wrapSubLeft">
-                        <label for="inputSubLeft">ข้อความมุมซ้ายบน (เช่น SPECIAL EDITION)</label>
-                        <input type="text" id="inputSubLeft" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputDate">วัน เดือน ปี (มุมขวาบน — ใส่ , เพื่อขึ้นบรรทัดใหม่ในแบบที่ 2)</label>
-                        <input type="text" id="inputDate" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputHeadline">พาดหัวรอง (เช่น BREAKING NEW / BREAKING NEWS)</label>
-                        <input type="text" id="inputHeadline" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputLine1" id="labelLine1">ข้อความ 2 บรรทัดใหญ่ (บรรทัดที่ 1)</label>
-                        <input type="text" id="inputLine1" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputLine2" id="labelLine2">ข้อความ 2 บรรทัดใหญ่ (บรรทัดที่ 2)</label>
-                        <input type="text" id="inputLine2" />
-                    </div>
-
-                    <div class="input-wrap hidden" id="wrapCaption">
-                        <label for="inputCaption">คำบรรยายด้านล่าง (สำหรับแบบที่ 2)</label>
-                        <textarea id="inputCaption"></textarea>
-                    </div>
-                </div>
-
-                <!-- 3. ปรับฟอนต์ทั้งหมด -->
-                <div class="field-group">
-                    <h3>3. ปรับฟอนต์ทั้งหมด (Fonts)</h3>
-
-                    <div class="sub-card">
-                        <div class="sub-card-title">เปลี่ยนฟอนต์ทุกส่วนพร้อมกัน</div>
-                        <div class="btn-modal-row" style="grid-template-columns: 1fr auto;">
-                            <select id="globalFontSelect" class="font-select"></select>
-                            <button type="button" id="btnApplyAllFonts" class="btn-secondary-lg">ใช้กับทั้งหมด</button>
-                        </div>
-                        <button type="button" id="btnResetFonts" class="btn-secondary-lg" style="min-height:40px; font-size:0.85rem;">รีเซ็ตฟอนต์เริ่มต้นของแบบที่เลือก</button>
-                    </div>
-
-                    <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์หัวหนังสือพิมพ์ (The News)</div>
-                        <div class="input-wrap">
-                            <label>แบบอักษร</label>
-                            <select id="fontMasthead" class="font-select"></select>
-                        </div>
-                        <div class="input-wrap">
-                            <label><span>ขนาดตัวอักษร</span><span id="sizeMastheadVal">112</span></label>
-                            <input type="range" id="sizeMasthead" min="45" max="170" value="112" />
+                        <div class="tpl-grid">
+                            <button type="button" class="tpl-card-btn active" id="btnSelectTpl1">
+                                <strong>แบบที่ 1 (รูปใหญ่กลาง)</strong>
+                                <span>The News Thailand • ข้อความ 2 บรรทัดล่าง</span>
+                            </button>
+                            <button type="button" class="tpl-card-btn" id="btnSelectTpl2">
+                                <strong>แบบที่ 2 (Topic 2 บรรทัดบน)</strong>
+                                <span>หัวตาราง 3 ช่อง • THE TOPIC 2 LINE • คำบรรยายล่าง</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์แถบ "วัน เดือน ปี" และกล่องหัวข้อ</div>
-                        <div class="input-wrap">
-                            <label>แบบอักษร</label>
-                            <select id="fontDate" class="font-select"></select>
+                    <div class="field-group">
+                        <div>
+                            <h3>ใช้รูป Template ของตัวเอง</h3>
+                            <p class="field-desc">อัปโหลดไฟล์ภาพ Template และให้ระบบค้นหากรอบสีดำอัตโนมัติ</p>
                         </div>
-                        <div class="input-wrap">
-                            <label><span>ขนาดตัวอักษร</span><span id="sizeDateVal">22</span></label>
-                            <input type="range" id="sizeDate" min="14" max="44" value="22" />
-                        </div>
-                    </div>
-
-                    <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์พาดหัวรอง (BREAKING NEWS)</div>
-                        <div class="input-wrap">
-                            <label>แบบอักษร</label>
-                            <select id="fontHeadline" class="font-select"></select>
-                        </div>
-                        <div class="input-wrap">
-                            <label><span>ขนาดตัวอักษร</span><span id="sizeHeadlineVal">168</span></label>
-                            <input type="range" id="sizeHeadline" min="28" max="220" value="168" />
-                        </div>
-                    </div>
-
-                    <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์ข้อความ 2 บรรทัดใหญ่ (Topic / ชื่อคู่บ่าวสาว)</div>
-                        <div class="input-wrap">
-                            <label>แบบอักษร</label>
-                            <select id="fontBottom" class="font-select"></select>
-                        </div>
-                        <div class="input-wrap">
-                            <label><span>ขนาดตัวอักษร</span><span id="sizeBottomVal">112</span></label>
-                            <input type="range" id="sizeBottom" min="50" max="250" value="112" />
-                        </div>
-                        <div class="input-wrap">
-                            <label><span>ความกว้างตัวอักษร</span><span id="scaleBottomVal">84%</span></label>
-                            <input type="range" id="scaleBottom" min="55" max="115" value="84" />
-                        </div>
-                    </div>
-
-                    <div class="sub-card hidden" id="captionFontCard">
-                        <div class="sub-card-title">ฟอนต์คำบรรยายด้านล่าง (แบบที่ 2)</div>
-                        <div class="input-wrap">
-                            <label>แบบอักษร</label>
-                            <select id="fontCaption" class="font-select"></select>
-                        </div>
-                        <div class="input-wrap">
-                            <label><span>ขนาดตัวอักษร</span><span id="sizeCaptionVal">30</span></label>
-                            <input type="range" id="sizeCaption" min="18" max="48" value="30" />
+                        <div class="btn-modal-row">
+                            <label class="btn-secondary-lg">
+                                อัปโหลดรูป Template เอง
+                                <input type="file" id="templateUpload" accept="image/*" hidden />
+                            </label>
+                            <button type="button" id="btnAutoDetect" class="btn-secondary-lg">ตรวจจับกรอบสีดำอัตโนมัติ</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. กล้อง Webcam -->
-                <div class="field-group">
-                    <h3>4. กล้อง Webcam</h3>
-                    <div class="input-wrap">
-                        <label for="cameraSelect">เลือกกล้อง</label>
-                        <select id="cameraSelect"></select>
-                    </div>
-                    <div class="toggle-touch">
-                        <span>กลับด้านภาพซ้าย-ขวา (Mirror)</span>
-                        <input type="checkbox" id="mirrorToggle" checked />
+                <!-- TAB 2: ข้อความ -->
+                <div class="tab-panel" data-tab-panel="text">
+                    <div class="field-group">
+                        <h3>แก้ไขข้อความบนหน้าหนังสือพิมพ์</h3>
+
+                        <div id="customOverlayToggles" class="custom-toggles-box hidden">
+                            <div class="toggle-touch">
+                                <span>แก้คำ "วัน เดือน ปี" และ "2 บรรทัดล่าง" ทับรูปอัปโหลด</span>
+                                <input type="checkbox" id="overrideTextToggle" checked />
+                            </div>
+                            <div class="toggle-touch">
+                                <span>เขียนทับหัวหนังสือพิมพ์ &amp; พาดหัวบนรูปอัปโหลดด้วย</span>
+                                <input type="checkbox" id="overrideHeaderToggle" />
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">ส่วนหัวหนังสือพิมพ์</div>
+                            <div class="input-wrap">
+                                <label for="inputMasthead">หัวหนังสือพิมพ์ (เช่น The News Thailand / The News)</label>
+                                <input type="text" id="inputMasthead" />
+                            </div>
+                            <div class="two-col-grid">
+                                <div class="input-wrap" id="wrapSubLeft">
+                                    <label for="inputSubLeft">ข้อความมุมซ้ายบน</label>
+                                    <input type="text" id="inputSubLeft" />
+                                </div>
+                                <div class="input-wrap">
+                                    <label for="inputDate">วัน เดือน ปี (ใส่ , ขึ้นบรรทัดใหม่ในแบบ 2)</label>
+                                    <input type="text" id="inputDate" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">พาดหัวและข้อความหลัก</div>
+                            <div class="input-wrap">
+                                <label for="inputHeadline">พาดหัวรอง (เช่น BREAKING NEW / BREAKING NEWS)</label>
+                                <input type="text" id="inputHeadline" />
+                            </div>
+                            <div class="two-col-grid">
+                                <div class="input-wrap">
+                                    <label for="inputLine1" id="labelLine1">ข้อความ 2 บรรทัดใหญ่ (บรรทัดที่ 1)</label>
+                                    <input type="text" id="inputLine1" />
+                                </div>
+                                <div class="input-wrap">
+                                    <label for="inputLine2" id="labelLine2">ข้อความ 2 บรรทัดใหญ่ (บรรทัดที่ 2)</label>
+                                    <input type="text" id="inputLine2" />
+                                </div>
+                            </div>
+                            <div class="input-wrap hidden" id="wrapCaption">
+                                <label for="inputCaption">คำบรรยายด้านล่าง (สำหรับแบบที่ 2)</label>
+                                <textarea id="inputCaption"></textarea>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 5. ปรับตำแหน่งช่องรูป -->
-                <div class="field-group">
-                    <h3>5. ปรับตำแหน่งช่องรูปให้ตรง Template</h3>
-                    <div class="toggle-touch">
-                        <span>แสดงเส้นขอบช่วยจัดตำแหน่ง</span>
-                        <input type="checkbox" id="guideToggle" />
-                    </div>
+                <!-- TAB 3: ฟอนต์ -->
+                <div class="tab-panel" data-tab-panel="fonts">
+                    <div class="field-group">
+                        <div class="field-header-row">
+                            <div>
+                                <h3>ปรับฟอนต์ทั้งหมด (Fonts)</h3>
+                                <p class="field-desc">เลือกใช้ฟอนต์เดียวกันทั้งหมด หรือปรับแยกเฉพาะจุดได้</p>
+                            </div>
+                            <button type="button" id="btnResetFonts" class="btn-reset-sm">รีเซ็ตฟอนต์เริ่มต้น</button>
+                        </div>
 
-                    <div class="input-wrap">
-                        <label><span>ด้านบน (Top)</span><span id="topVal">38.0%</span></label>
-                        <input type="range" id="boxTop" min="0" max="80" step="0.2" value="38.0" />
+                        <div class="sub-card">
+                            <div class="sub-card-title">เปลี่ยนฟอนต์ทุกส่วนพร้อมกัน</div>
+                            <div class="btn-modal-row" style="grid-template-columns: 1fr auto;">
+                                <select id="globalFontSelect" class="font-select"></select>
+                                <button type="button" id="btnApplyAllFonts" class="btn-secondary-lg">ใช้กับทั้งหมด</button>
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">ฟอนต์หัวหนังสือพิมพ์ (The News)</div>
+                            <div class="input-wrap">
+                                <label>แบบอักษร</label>
+                                <select id="fontMasthead" class="font-select"></select>
+                            </div>
+                            <div class="input-wrap">
+                                <label><span>ขนาดตัวอักษร</span><span id="sizeMastheadVal">112</span></label>
+                                <input type="range" id="sizeMasthead" min="45" max="170" value="112" />
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">ฟอนต์แถบ "วัน เดือน ปี" และกล่องหัวข้อ</div>
+                            <div class="input-wrap">
+                                <label>แบบอักษร</label>
+                                <select id="fontDate" class="font-select"></select>
+                            </div>
+                            <div class="input-wrap">
+                                <label><span>ขนาดตัวอักษร</span><span id="sizeDateVal">22</span></label>
+                                <input type="range" id="sizeDate" min="14" max="44" value="22" />
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">ฟอนต์พาดหัวรอง (BREAKING NEWS)</div>
+                            <div class="input-wrap">
+                                <label>แบบอักษร</label>
+                                <select id="fontHeadline" class="font-select"></select>
+                            </div>
+                            <div class="input-wrap">
+                                <label><span>ขนาดตัวอักษร</span><span id="sizeHeadlineVal">168</span></label>
+                                <input type="range" id="sizeHeadline" min="28" max="220" value="168" />
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">ฟอนต์ข้อความ 2 บรรทัดใหญ่ (Topic / ชื่อคู่บ่าวสาว)</div>
+                            <div class="input-wrap">
+                                <label>แบบอักษร</label>
+                                <select id="fontBottom" class="font-select"></select>
+                            </div>
+                            <div class="two-col-grid">
+                                <div class="input-wrap">
+                                    <label><span>ขนาดตัวอักษร</span><span id="sizeBottomVal">112</span></label>
+                                    <input type="range" id="sizeBottom" min="50" max="250" value="112" />
+                                </div>
+                                <div class="input-wrap">
+                                    <label><span>ความกว้างตัวอักษร</span><span id="scaleBottomVal">84%</span></label>
+                                    <input type="range" id="scaleBottom" min="55" max="115" value="84" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-card hidden" id="captionFontCard">
+                            <div class="sub-card-title">ฟอนต์คำบรรยายด้านล่าง (แบบที่ 2)</div>
+                            <div class="input-wrap">
+                                <label>แบบอักษร</label>
+                                <select id="fontCaption" class="font-select"></select>
+                            </div>
+                            <div class="input-wrap">
+                                <label><span>ขนาดตัวอักษร</span><span id="sizeCaptionVal">30</span></label>
+                                <input type="range" id="sizeCaption" min="18" max="48" value="30" />
+                            </div>
+                        </div>
                     </div>
-                    <div class="input-wrap">
-                        <label><span>ด้านซ้าย (Left)</span><span id="leftVal">7.4%</span></label>
-                        <input type="range" id="boxLeft" min="0" max="50" step="0.2" value="7.4" />
+                </div>
+
+                <!-- TAB 4: กล้อง -->
+                <div class="tab-panel" data-tab-panel="camera">
+                    <div class="field-group">
+                        <div>
+                            <h3>กล้อง Webcam</h3>
+                            <p class="field-desc">เลือกอุปกรณ์กล้องที่เชื่อมต่อและตั้งค่าการกลับด้านภาพ</p>
+                        </div>
+                        <div class="input-wrap">
+                            <label for="cameraSelect">เลือกกล้อง</label>
+                            <select id="cameraSelect"></select>
+                        </div>
+                        <div class="sub-card">
+                            <div class="toggle-touch">
+                                <span>กลับด้านภาพซ้าย-ขวา (Mirror)</span>
+                                <input type="checkbox" id="mirrorToggle" checked />
+                            </div>
+                        </div>
                     </div>
-                    <div class="input-wrap">
-                        <label><span>ความกว้าง (Width)</span><span id="widthVal">85.2%</span></label>
-                        <input type="range" id="boxWidth" min="10" max="100" step="0.2" value="85.2" />
-                    </div>
-                    <div class="input-wrap">
-                        <label><span>ความสูง (Height)</span><span id="heightVal">37.5%</span></label>
-                        <input type="range" id="boxHeight" min="10" max="80" step="0.2" value="37.5" />
+                </div>
+
+                <!-- TAB 5: ตำแหน่งช่องรูป -->
+                <div class="tab-panel" data-tab-panel="box">
+                    <div class="field-group">
+                        <div class="field-header-row">
+                            <div>
+                                <h3>ปรับตำแหน่งช่องรูปให้ตรง Template</h3>
+                                <p class="field-desc">เลื่อนปรับระยะกรอบกล้องให้พอดีกับช่องสีดำบนหน้ากระดาษ</p>
+                            </div>
+                            <button type="button" id="btnResetBox" class="btn-reset-sm">รีเซ็ตค่าเริ่มต้น</button>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="toggle-touch">
+                                <span>แสดงเส้นขอบช่วยจัดตำแหน่ง</span>
+                                <input type="checkbox" id="guideToggle" />
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <div class="sub-card-title">ตำแหน่งและขนาดกรอบภาพ (%)</div>
+                            <div class="two-col-grid">
+                                <div class="input-wrap">
+                                    <label><span>ด้านบน (Top)</span><span id="topVal">38.0%</span></label>
+                                    <input type="range" id="boxTop" min="0" max="80" step="0.2" value="38.0" />
+                                </div>
+                                <div class="input-wrap">
+                                    <label><span>ด้านซ้าย (Left)</span><span id="leftVal">7.4%</span></label>
+                                    <input type="range" id="boxLeft" min="0" max="50" step="0.2" value="7.4" />
+                                </div>
+                                <div class="input-wrap">
+                                    <label><span>ความกว้าง (Width)</span><span id="widthVal">85.2%</span></label>
+                                    <input type="range" id="boxWidth" min="10" max="100" step="0.2" value="85.2" />
+                                </div>
+                                <div class="input-wrap">
+                                    <label><span>ความสูง (Height)</span><span id="heightVal">37.5%</span></label>
+                                    <input type="range" id="boxHeight" min="10" max="80" step="0.2" value="37.5" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -963,273 +1153,271 @@
 
     <script>
         // ================= FONT OPTIONS =================
-    const FONT_OPTIONS = [
-      { label: "Old English (หนังสือพิมพ์คลาสสิก)", value: "'UnifrakturMaguntia', Georgia, serif" },
-      { label: "Anton / Impact (พาดหัวตัวหนาสูง)", value: "'Anton', Impact, 'Arial Black', sans-serif" },
-      { label: "Oswald (ตัวหนาสมัยใหม่)", value: "'Oswald', 'Arial Narrow', sans-serif" },
-      { label: "Playfair Display (Serif หรูหรา)", value: "'Playfair Display', Georgia, serif" },
-      { label: "Georgia (Serif มาตรฐาน)", value: "Georgia, 'Times New Roman', serif" },
-      { label: "Chonburi (ไทย-อังกฤษ คลาสสิก)", value: "'Chonburi', Georgia, serif" },
-      { label: "Noto Serif Thai (ไทยมีหัว ทางการ)", value: "'Noto Serif Thai', Georgia, serif" },
-      { label: "Prompt (ไทย-อังกฤษ ทันสมัย)", value: "'Prompt', sans-serif" },
-      { label: "Kanit (ไทย-อังกฤษ ตัวหนา)", value: "'Kanit', sans-serif" },
-      { label: "Sarabun (ไทยอ่านง่าย)", value: "'Sarabun', sans-serif" }
-    ];
+        const FONT_OPTIONS = [
+            { label: "Old English (หนังสือพิมพ์คลาสสิก)", value: "'UnifrakturMaguntia', Georgia, serif" },
+            { label: "Anton / Impact (พาดหัวตัวหนาสูง)", value: "'Anton', Impact, 'Arial Black', sans-serif" },
+            { label: "Oswald (ตัวหนาสมัยใหม่)", value: "'Oswald', 'Arial Narrow', sans-serif" },
+            { label: "Playfair Display (Serif หรูหรา)", value: "'Playfair Display', Georgia, serif" },
+            { label: "Georgia (Serif มาตรฐาน)", value: "Georgia, 'Times New Roman', serif" },
+            { label: "Chonburi (ไทย-อังกฤษ คลาสสิก)", value: "'Chonburi', Georgia, serif" },
+            { label: "Noto Serif Thai (ไทยมีหัว ทางการ)", value: "'Noto Serif Thai', Georgia, serif" },
+            { label: "Prompt (ไทย-อังกฤษ ทันสมัย)", value: "'Prompt', sans-serif" },
+            { label: "Kanit (ไทย-อังกฤษ ตัวหนา)", value: "'Kanit', sans-serif" },
+            { label: "Sarabun (ไทยอ่านง่าย)", value: "'Sarabun', sans-serif" }
+        ];
 
-    const STORAGE_KEY_STATE = "np_kiosk_state_v4";
+        const STORAGE_KEY_STATE = "np_kiosk_state_v4";
 
-    const PRESETS = {
-      t1: {
-        box: { top: 38.0, left: 7.4, width: 85.2, height: 37.5 },
-        text: {
-          override: true,
-          overrideHeader: false,
-          masthead: "The News Thailand",
-          subLeft: "VOL. 11, NO.5",
-          subMid: "SPECIAL EDITION",
-          date: "10 APRIL 2045",
-          headline: "BREAKING NEW",
-          line1: "BENJAMIN & ELEANOR",
-          line2: "ARE GETTING MARRIED",
-          caption: ""
-        },
-        fonts: {
-          mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
-          mastheadSize: 112,
-          dateFamily: "Georgia, 'Times New Roman', serif",
-          dateSize: 22,
-          headlineFamily: "'Anton', Impact, 'Arial Black', sans-serif",
-          headlineSize: 168,
-          bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
-          bottomSize: 112,
-          bottomScale: 84,
-          captionFamily: "Georgia, 'Noto Serif Thai', serif",
-          captionSize: 28
-        }
-      },
-      t2: {
-        box: { top: 44.4, left: 4.7, width: 90.6, height: 42.3 },
-        text: {
-          override: true,
-          overrideHeader: true,
-          masthead: "The News",
-          subLeft: "SPECIAL EDITION",
-          subMid: "",
-          date: "TUESDAY, 10 MAY",
-          headline: "BREAKING NEWS",
-          line1: "THE TOPIC",
-          line2: "2 LINE",
-          caption: "Every picture tells a story, and every moment is worth celebrating. Freeze this frame in time and hold onto the feeling—because today’s little snapshots become tomorrow’s favorite memories."
-        },
-        fonts: {
-          mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
-          mastheadSize: 88,
-          dateFamily: "Georgia, 'Times New Roman', serif",
-          dateSize: 29,
-          headlineFamily: "Georgia, 'Playfair Display', serif",
-          headlineSize: 44,
-          bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
-          bottomSize: 225,
-          bottomScale: 78,
-          captionFamily: "Georgia, 'Noto Serif Thai', serif",
-          captionSize: 30
-        }
-      }
-    };
+        const PRESETS = {
+            t1: {
+                box: { top: 38.0, left: 7.4, width: 85.2, height: 37.5 },
+                text: {
+                    override: true,
+                    overrideHeader: false,
+                    masthead: "The News Thailand",
+                    subLeft: "VOL. 11, NO.5",
+                    subMid: "SPECIAL EDITION",
+                    date: "10 APRIL 2045",
+                    headline: "BREAKING NEW",
+                    line1: "BENJAMIN & ELEANOR",
+                    line2: "ARE GETTING MARRIED",
+                    caption: ""
+                },
+                fonts: {
+                    mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
+                    mastheadSize: 112,
+                    dateFamily: "Georgia, 'Times New Roman', serif",
+                    dateSize: 22,
+                    headlineFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+                    headlineSize: 168,
+                    bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+                    bottomSize: 112,
+                    bottomScale: 84,
+                    captionFamily: "Georgia, 'Noto Serif Thai', serif",
+                    captionSize: 28
+                }
+            },
+            t2: {
+                box: { top: 44.4, left: 4.7, width: 90.6, height: 42.3 },
+                text: {
+                    override: true,
+                    overrideHeader: true,
+                    masthead: "The News",
+                    subLeft: "SPECIAL EDITION",
+                    subMid: "",
+                    date: "TUESDAY, 10 MAY",
+                    headline: "BREAKING NEWS",
+                    line1: "THE TOPIC",
+                    line2: "2 LINE",
+                    caption: "Every picture tells a story, and every moment is worth celebrating. Freeze this frame in time and hold onto the feeling—because today’s little snapshots become tomorrow’s favorite memories."
+                },
+                fonts: {
+                    mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
+                    mastheadSize: 88,
+                    dateFamily: "Georgia, 'Times New Roman', serif",
+                    dateSize: 29,
+                    headlineFamily: "Georgia, 'Playfair Display', serif",
+                    headlineSize: 44,
+                    bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+                    bottomSize: 225,
+                    bottomScale: 78,
+                    captionFamily: "Georgia, 'Noto Serif Thai', serif",
+                    captionSize: 30
+                }
+            }
+        };
 
-    // App State
-    let appState = {
-      mode: "t1", // "t1" | "t2" | "custom"
-      customDataUrl: null,
-      t1: JSON.parse(JSON.stringify(PRESETS.t1)),
-      t2: JSON.parse(JSON.stringify(PRESETS.t2)),
-      custom: JSON.parse(JSON.stringify(PRESETS.t1))
-    };
+        // App State
+        let appState = {
+            mode: "t1", // "t1" | "t2" | "custom"
+            customDataUrl: null,
+            t1: JSON.parse(JSON.stringify(PRESETS.t1)),
+            t2: JSON.parse(JSON.stringify(PRESETS.t2)),
+            custom: JSON.parse(JSON.stringify(PRESETS.t1))
+        };
 
-    let countdownSec = 3;
-    let tone = { contrast: 118, brightness: 105 };
-    let isCapturing = false;
-    let isPreviewMode = false;
-    let currentStream = null;
-    let templateImage = new Image();
-    let lastCapturedFrameCanvas = null;
-    let capturedDataUrl = null;
+        let countdownSec = 3;
+        let tone = { contrast: 118, brightness: 105 };
+        let isCapturing = false;
+        let isPreviewMode = false;
+        let currentStream = null;
+        let templateImage = new Image();
+        let lastCapturedFrameCanvas = null;
+        let capturedDataUrl = null;
 
-    const activeProfile = () => appState[appState.mode];
+        const activeProfile = () => appState[appState.mode];
 
-    // ================= DOM ELEMENTS =================
-    const headerBadge = document.getElementById("headerBadge");
-    const stageWrap = document.getElementById("stageWrap");
-    const paperStage = document.getElementById("paperStage");
-    const templateImgEl = document.getElementById("templateImg");
-    const photoSlot = document.getElementById("photoSlot");
-    const webcamVideo = document.getElementById("webcamVideo");
-    const capturedPaper = document.getElementById("capturedPaper");
-    const countdownOverlay = document.getElementById("countdownOverlay");
-    const flashOverlay = document.getElementById("flashOverlay");
-    const renderCanvas = document.getElementById("renderCanvas");
-    const printImg = document.getElementById("printImg");
-    const cameraError = document.getElementById("cameraError");
+        // ================= DOM ELEMENTS =================
+        const headerBadge = document.getElementById("headerBadge");
+        const stageWrap = document.getElementById("stageWrap");
+        const paperStage = document.getElementById("paperStage");
+        const templateImgEl = document.getElementById("templateImg");
+        const photoSlot = document.getElementById("photoSlot");
+        const webcamVideo = document.getElementById("webcamVideo");
+        const capturedPaper = document.getElementById("capturedPaper");
+        const countdownOverlay = document.getElementById("countdownOverlay");
+        const flashOverlay = document.getElementById("flashOverlay");
+        const renderCanvas = document.getElementById("renderCanvas");
+        const printImg = document.getElementById("printImg");
+        const cameraError = document.getElementById("cameraError");
 
-    const btnSnap = document.getElementById("btnSnap");
-    const btnPrint = document.getElementById("btnPrint");
+        const btnSnap = document.getElementById("btnSnap");
+        const btnPrint = document.getElementById("btnPrint");
 
-    const textOverlaySvg = document.getElementById("textOverlaySvg");
-    const t1TextLayer = document.getElementById("t1TextLayer");
-    const t2TextLayer = document.getElementById("t2TextLayer");
+        const textOverlaySvg = document.getElementById("textOverlaySvg");
+        const t1TextLayer = document.getElementById("t1TextLayer");
+        const t2TextLayer = document.getElementById("t2TextLayer");
 
-    // T1 SVG elements
-    const t1HeaderGroup = document.getElementById("t1HeaderGroup");
-    const t1DateGroup = document.getElementById("t1DateGroup");
-    const t1BottomGroup = document.getElementById("t1BottomGroup");
-    const t1HeaderMask = document.getElementById("t1HeaderMask");
-    const t1DateMask = document.getElementById("t1DateMask");
-    const t1BottomMask = document.getElementById("t1BottomMask");
-    const t1BottomScale = document.getElementById("t1BottomScale");
-    const t1Masthead = document.getElementById("t1Masthead");
-    const t1SubLeft = document.getElementById("t1SubLeft");
-    const t1SubMid = document.getElementById("t1SubMid");
-    const t1Date = document.getElementById("t1Date");
-    const t1Headline = document.getElementById("t1Headline");
-    const t1Line1 = document.getElementById("t1Line1");
-    const t1Line2 = document.getElementById("t1Line2");
+        // T1 SVG elements
+        const t1HeaderGroup = document.getElementById("t1HeaderGroup");
+        const t1DateGroup = document.getElementById("t1DateGroup");
+        const t1BottomGroup = document.getElementById("t1BottomGroup");
+        const t1HeaderMask = document.getElementById("t1HeaderMask");
+        const t1DateMask = document.getElementById("t1DateMask");
+        const t1BottomMask = document.getElementById("t1BottomMask");
+        const t1BottomScale = document.getElementById("t1BottomScale");
+        const t1Masthead = document.getElementById("t1Masthead");
+        const t1SubLeft = document.getElementById("t1SubLeft");
+        const t1SubMid = document.getElementById("t1SubMid");
+        const t1Date = document.getElementById("t1Date");
+        const t1Headline = document.getElementById("t1Headline");
+        const t1Line1 = document.getElementById("t1Line1");
+        const t1Line2 = document.getElementById("t1Line2");
 
-    // T2 SVG elements
-    const t2Left1 = document.getElementById("t2Left1");
-    const t2Left2 = document.getElementById("t2Left2");
-    const t2Masthead = document.getElementById("t2Masthead");
-    const t2Date1 = document.getElementById("t2Date1");
-    const t2Date2 = document.getElementById("t2Date2");
-    const t2SubHeadline = document.getElementById("t2SubHeadline");
-    const t2TopicScale = document.getElementById("t2TopicScale");
-    const t2Line1 = document.getElementById("t2Line1");
-    const t2Line2 = document.getElementById("t2Line2");
-    const t2Caption = document.getElementById("t2Caption");
+        // T2 SVG elements
+        const t2Left1 = document.getElementById("t2Left1");
+        const t2Left2 = document.getElementById("t2Left2");
+        const t2Masthead = document.getElementById("t2Masthead");
+        const t2Date1 = document.getElementById("t2Date1");
+        const t2Date2 = document.getElementById("t2Date2");
+        const t2SubHeadline = document.getElementById("t2SubHeadline");
+        const t2TopicScale = document.getElementById("t2TopicScale");
+        const t2Line1 = document.getElementById("t2Line1");
+        const t2Line2 = document.getElementById("t2Line2");
+        const t2Caption = document.getElementById("t2Caption");
 
-    // Settings Elements
-    const settingsModal = document.getElementById("settingsModal");
-    const btnSelectTpl1 = document.getElementById("btnSelectTpl1");
-    const btnSelectTpl2 = document.getElementById("btnSelectTpl2");
-    const customOverlayToggles = document.getElementById("customOverlayToggles");
-    const overrideTextToggle = document.getElementById("overrideTextToggle");
-    const overrideHeaderToggle = document.getElementById("overrideHeaderToggle");
+        // Settings Elements
+        const settingsModal = document.getElementById("settingsModal");
+        const modalBody = document.getElementById("modalBody");
+        const btnSelectTpl1 = document.getElementById("btnSelectTpl1");
+        const btnSelectTpl2 = document.getElementById("btnSelectTpl2");
+        const customOverlayToggles = document.getElementById("customOverlayToggles");
+        const overrideTextToggle = document.getElementById("overrideTextToggle");
+        const overrideHeaderToggle = document.getElementById("overrideHeaderToggle");
 
-    const inputMasthead = document.getElementById("inputMasthead");
-    const inputSubLeft = document.getElementById("inputSubLeft");
-    const inputDate = document.getElementById("inputDate");
-    const inputHeadline = document.getElementById("inputHeadline");
-    const inputLine1 = document.getElementById("inputLine1");
-    const inputLine2 = document.getElementById("inputLine2");
-    const inputCaption = document.getElementById("inputCaption");
-    const wrapCaption = document.getElementById("wrapCaption");
-    const captionFontCard = document.getElementById("captionFontCard");
+        const inputMasthead = document.getElementById("inputMasthead");
+        const inputSubLeft = document.getElementById("inputSubLeft");
+        const inputDate = document.getElementById("inputDate");
+        const inputHeadline = document.getElementById("inputHeadline");
+        const inputLine1 = document.getElementById("inputLine1");
+        const inputLine2 = document.getElementById("inputLine2");
+        const inputCaption = document.getElementById("inputCaption");
+        const wrapCaption = document.getElementById("wrapCaption");
+        const captionFontCard = document.getElementById("captionFontCard");
 
-    const globalFontSelect = document.getElementById("globalFontSelect");
-    const fontMasthead = document.getElementById("fontMasthead");
-    const sizeMasthead = document.getElementById("sizeMasthead");
-    const fontDate = document.getElementById("fontDate");
-    const sizeDate = document.getElementById("sizeDate");
-    const fontHeadline = document.getElementById("fontHeadline");
-    const sizeHeadline = document.getElementById("sizeHeadline");
-    const fontBottom = document.getElementById("fontBottom");
-    const sizeBottom = document.getElementById("sizeBottom");
-    const scaleBottom = document.getElementById("scaleBottom");
-    const fontCaption = document.getElementById("fontCaption");
-    const sizeCaption = document.getElementById("sizeCaption");
+        const globalFontSelect = document.getElementById("globalFontSelect");
+        const fontMasthead = document.getElementById("fontMasthead");
+        const sizeMasthead = document.getElementById("sizeMasthead");
+        const fontDate = document.getElementById("fontDate");
+        const sizeDate = document.getElementById("sizeDate");
+        const fontHeadline = document.getElementById("fontHeadline");
+        const sizeHeadline = document.getElementById("sizeHeadline");
+        const fontBottom = document.getElementById("fontBottom");
+        const sizeBottom = document.getElementById("sizeBottom");
+        const scaleBottom = document.getElementById("scaleBottom");
+        const fontCaption = document.getElementById("fontCaption");
+        const sizeCaption = document.getElementById("sizeCaption");
 
-    const cameraSelect = document.getElementById("cameraSelect");
-    const mirrorToggle = document.getElementById("mirrorToggle");
-    const guideToggle = document.getElementById("guideToggle");
-    const boxTop = document.getElementById("boxTop");
-    const boxLeft = document.getElementById("boxLeft");
-    const boxWidth = document.getElementById("boxWidth");
-    const boxHeight = document.getElementById("boxHeight");
+        const cameraSelect = document.getElementById("cameraSelect");
+        const mirrorToggle = document.getElementById("mirrorToggle");
+        const guideToggle = document.getElementById("guideToggle");
+        const boxTop = document.getElementById("boxTop");
+        const boxLeft = document.getElementById("boxLeft");
+        const boxWidth = document.getElementById("boxWidth");
+        const boxHeight = document.getElementById("boxHeight");
 
-    // ================= HELPERS =================
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
-      } catch (_) {
-        // Fallback if custom image exceeds storage quota
-        const slim = { ...appState, customDataUrl: null };
-        try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(slim)); } catch (_) {}
-      }
-    }
-
-    function getFontWeight(family) {
-      if (family.includes("UnifrakturMaguntia") || family.includes("Anton") || family.includes("Chonburi")) {
-        return "400";
-      }
-      return "700";
-    }
-
-    function populateFontSelects() {
-      document.querySelectorAll(".font-select").forEach(sel => {
-        sel.innerHTML = "";
-        FONT_OPTIONS.forEach(opt => {
-          const o = document.createElement("option");
-          o.value = opt.value;
-          o.textContent = opt.label;
-          sel.appendChild(o);
-        });
-      });
-    }
-
-    // Split text into 2 lines for Template 2 boxes (on newline or comma or middle space)
-    function splitTwoLines(str) {
-      const s = (str || "").trim().toUpperCase();
-      if (!s) return ["", ""];
-      if (s.includes("\n")) {
-        const p = s.split("\n");
-        return [p[0].trim(), p.slice(1).join(" ").trim()];
-      }
-      if (s.includes(",")) {
-        const idx = s.indexOf(",");
-        return [s.slice(0, idx + 1).trim(), s.slice(idx + 1).trim()];
-      }
-      const words = s.split(/\s+/);
-      if (words.length <= 1) return [s, ""];
-      const mid = Math.ceil(words.length / 2);
-      return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
-    }
-
-    // Word-wrap supporting English & Thai via Intl.Segmenter
-    function wrapTextLines(ctx, text, maxWidth) {
-      const paragraphs = (text || "").split("\n");
-      const lines = [];
-      const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
-        ? new Intl.Segmenter("th", { granularity: "word" })
-        : null;
-
-      paragraphs.forEach(p => {
-        const trimmed = p.trim();
-        if (!trimmed) { lines.push(""); return; }
-
-        let tokens;
-        if (segmenter && /[\u0E00-\u0E7F]/.test(trimmed)) {
-          tokens = Array.from(segmenter.segment(trimmed)).map(s => s.segment);
-        } else {
-          tokens = trimmed.split(/(\s+)/);
+        // ================= HELPERS =================
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+            } catch (_) {
+                const slim = { ...appState, customDataUrl: null };
+                try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(slim)); } catch (_) { }
+            }
         }
 
-        let current = "";
-        tokens.forEach(tok => {
-          const test = current + tok;
-          if (ctx.measureText(test.trimStart()).width <= maxWidth || !current) {
-            current = test;
-          } else {
-            lines.push(current.trim());
-            current = tok.trimStart();
-          }
-        });
-        if (current.trim()) lines.push(current.trim());
-      });
-      return lines;
-    }
+        function getFontWeight(family) {
+            if (family.includes("UnifrakturMaguntia") || family.includes("Anton") || family.includes("Chonburi")) {
+                return "400";
+            }
+            return "700";
+        }
 
-    // ================= BUILT-IN TEMPLATE SVGS =================
-    function createTemplate1BgUrl() {
-      const svg = `
+        function populateFontSelects() {
+            document.querySelectorAll(".font-select").forEach(sel => {
+                sel.innerHTML = "";
+                FONT_OPTIONS.forEach(opt => {
+                    const o = document.createElement("option");
+                    o.value = opt.value;
+                    o.textContent = opt.label;
+                    sel.appendChild(o);
+                });
+            });
+        }
+
+        function splitTwoLines(str) {
+            const s = (str || "").trim().toUpperCase();
+            if (!s) return ["", ""];
+            if (s.includes("\n")) {
+                const p = s.split("\n");
+                return [p[0].trim(), p.slice(1).join(" ").trim()];
+            }
+            if (s.includes(",")) {
+                const idx = s.indexOf(",");
+                return [s.slice(0, idx + 1).trim(), s.slice(idx + 1).trim()];
+            }
+            const words = s.split(/\s+/);
+            if (words.length <= 1) return [s, ""];
+            const mid = Math.ceil(words.length / 2);
+            return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+        }
+
+        function wrapTextLines(ctx, text, maxWidth) {
+            const paragraphs = (text || "").split("\n");
+            const lines = [];
+            const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+                ? new Intl.Segmenter("th", { granularity: "word" })
+                : null;
+
+            paragraphs.forEach(p => {
+                const trimmed = p.trim();
+                if (!trimmed) { lines.push(""); return; }
+
+                let tokens;
+                if (segmenter && /[\u0E00-\u0E7F]/.test(trimmed)) {
+                    tokens = Array.from(segmenter.segment(trimmed)).map(s => s.segment);
+                } else {
+                    tokens = trimmed.split(/(\s+)/);
+                }
+
+                let current = "";
+                tokens.forEach(tok => {
+                    const test = current + tok;
+                    if (ctx.measureText(test.trimStart()).width <= maxWidth || !current) {
+                        current = test;
+                    } else {
+                        lines.push(current.trim());
+                        current = tok.trimStart();
+                    }
+                });
+                if (current.trim()) lines.push(current.trim());
+            });
+            return lines;
+        }
+
+        // ================= BUILT-IN TEMPLATE SVGS =================
+        function createTemplate1BgUrl() {
+            const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1540" width="1200" height="1540">
         <rect width="1200" height="1540" fill="#ffffff"/>
         <line x1="88" y1="242" x2="1112" y2="242" stroke="#2f2f2f" stroke-width="3"/>
@@ -1240,11 +1428,11 @@
         <line x1="88" y1="1454" x2="1112" y2="1454" stroke="#2f2f2f" stroke-width="5"/>
         <line x1="88" y1="1466" x2="1112" y2="1466" stroke="#2f2f2f" stroke-width="2"/>
       </svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
 
-    function createTemplate2BgUrl() {
-      const svg = `
+        function createTemplate2BgUrl() {
+            const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1700" width="1200" height="1700">
         <rect width="1200" height="1700" fill="#ffffff"/>
         <!-- Top boxed header -->
@@ -1258,763 +1446,776 @@
         <!-- Bottom thick rule -->
         <line x1="56" y1="1500" x2="1144" y2="1500" stroke="#1a1a1a" stroke-width="7"/>
       </svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
-
-    // ================= LOAD TEMPLATE & SYNC UI =================
-    function activateTemplateMode(autoDetectCustom = false) {
-      const mode = appState.mode;
-      let src;
-      if (mode === "t2") {
-        src = createTemplate2BgUrl();
-        textOverlaySvg.setAttribute("viewBox", "0 0 1200 1700");
-        headerBadge.textContent = "TEMPLATE 2 • A3 B&W";
-      } else if (mode === "custom" && appState.customDataUrl) {
-        src = appState.customDataUrl;
-        textOverlaySvg.setAttribute("viewBox", "0 0 1200 1540");
-        headerBadge.textContent = "CUSTOM • A3 B&W";
-      } else {
-        appState.mode = "t1";
-        src = createTemplate1BgUrl();
-        textOverlaySvg.setAttribute("viewBox", "0 0 1200 1540");
-        headerBadge.textContent = "TEMPLATE 1 • A3 B&W";
-      }
-
-      btnSelectTpl1.classList.toggle("active", appState.mode === "t1");
-      btnSelectTpl2.classList.toggle("active", appState.mode === "t2");
-      customOverlayToggles.classList.toggle("hidden", appState.mode !== "custom");
-
-      const isT2 = appState.mode === "t2";
-      wrapCaption.classList.toggle("hidden", !isT2);
-      captionFontCard.classList.toggle("hidden", !isT2);
-      document.getElementById("labelLine1").textContent = isT2
-        ? "หัวข้อใหญ่เหนือรูป (บรรทัดที่ 1)"
-        : "ข้อความ 2 บรรทัดล่าง (บรรทัดที่ 1)";
-      document.getElementById("labelLine2").textContent = isT2
-        ? "หัวข้อใหญ่เหนือรูป (บรรทัดที่ 2)"
-        : "ข้อความ 2 บรรทัดล่าง (บรรทัดที่ 2)";
-
-      syncInputsFromActiveProfile();
-
-      templateImage = new Image();
-      templateImage.onload = () => {
-        templateImgEl.src = src;
-        const w = templateImage.naturalWidth || 1200;
-        const h = templateImage.naturalHeight || (isT2 ? 1700 : 1540);
-        paperStage.style.aspectRatio = `${w} / ${h}`;
-
-        if (autoDetectCustom) {
-          detectDarkRectangle(templateImage);
-        }
-        applyBoxStyles();
-        applyTextAndFonts();
-      };
-      templateImage.src = src;
-    }
-
-    function syncInputsFromActiveProfile() {
-      const p = activeProfile();
-      // Text
-      overrideTextToggle.checked = p.text.override;
-      overrideHeaderToggle.checked = p.text.overrideHeader;
-      inputMasthead.value = p.text.masthead;
-      inputSubLeft.value = p.text.subLeft;
-      inputDate.value = p.text.date;
-      inputHeadline.value = p.text.headline;
-      inputLine1.value = p.text.line1;
-      inputLine2.value = p.text.line2;
-      inputCaption.value = p.text.caption || "";
-
-      // Fonts
-      fontMasthead.value = p.fonts.mastheadFamily;
-      sizeMasthead.value = p.fonts.mastheadSize;
-      document.getElementById("sizeMastheadVal").textContent = p.fonts.mastheadSize;
-
-      fontDate.value = p.fonts.dateFamily;
-      sizeDate.value = p.fonts.dateSize;
-      document.getElementById("sizeDateVal").textContent = p.fonts.dateSize;
-
-      fontHeadline.value = p.fonts.headlineFamily;
-      sizeHeadline.value = p.fonts.headlineSize;
-      document.getElementById("sizeHeadlineVal").textContent = p.fonts.headlineSize;
-
-      fontBottom.value = p.fonts.bottomFamily;
-      sizeBottom.value = p.fonts.bottomSize;
-      document.getElementById("sizeBottomVal").textContent = p.fonts.bottomSize;
-      scaleBottom.value = p.fonts.bottomScale;
-      document.getElementById("scaleBottomVal").textContent = p.fonts.bottomScale + "%";
-
-      fontCaption.value = p.fonts.captionFamily || "Georgia, 'Noto Serif Thai', serif";
-      sizeCaption.value = p.fonts.captionSize || 30;
-      document.getElementById("sizeCaptionVal").textContent = p.fonts.captionSize || 30;
-
-      // Box
-      boxTop.value = p.box.top;
-      boxLeft.value = p.box.left;
-      boxWidth.value = p.box.width;
-      boxHeight.value = p.box.height;
-      document.getElementById("topVal").textContent = p.box.top + "%";
-      document.getElementById("leftVal").textContent = p.box.left + "%";
-      document.getElementById("widthVal").textContent = p.box.width + "%";
-      document.getElementById("heightVal").textContent = p.box.height + "%";
-    }
-
-    function fitSvgTextWidth(textEl, maxWidth, baseSize) {
-      textEl.setAttribute("font-size", baseSize);
-      try {
-        const len = textEl.getComputedTextLength();
-        if (len > maxWidth && len > 0) {
-          const scaled = Math.floor(baseSize * (maxWidth / len));
-          textEl.setAttribute("font-size", Math.max(12, scaled));
-        }
-      } catch (_) {}
-    }
-
-    function applyTextAndFonts() {
-      const p = activeProfile();
-      const tc = p.text;
-      const fc = p.fonts;
-      const isT2 = appState.mode === "t2";
-      const isCustom = appState.mode === "custom";
-
-      t1TextLayer.style.display = isT2 ? "none" : "block";
-      t2TextLayer.style.display = isT2 ? "block" : "none";
-
-      if (!isT2) {
-        const showHeader = !isCustom || tc.overrideHeader;
-        const showBody = !isCustom || tc.override;
-        t1HeaderGroup.style.display = showHeader ? "block" : "none";
-        t1DateGroup.style.display = showBody ? "block" : "none";
-        t1BottomGroup.style.display = showBody ? "block" : "none";
-
-        t1HeaderMask.setAttribute("fill", isCustom && tc.overrideHeader ? "#ffffff" : "transparent");
-        t1DateMask.setAttribute("fill", isCustom && tc.override ? "#ffffff" : "transparent");
-        t1BottomMask.setAttribute("fill", isCustom && tc.override ? "#ffffff" : "transparent");
-
-        t1Masthead.textContent = tc.masthead || "";
-        t1Masthead.setAttribute("font-family", fc.mastheadFamily);
-        t1Masthead.setAttribute("font-weight", getFontWeight(fc.mastheadFamily));
-        fitSvgTextWidth(t1Masthead, 1020, fc.mastheadSize);
-
-        const dw = getFontWeight(fc.dateFamily);
-        [t1SubLeft, t1SubMid, t1Date].forEach(el => {
-          el.setAttribute("font-family", fc.dateFamily);
-          el.setAttribute("font-weight", dw);
-          el.setAttribute("letter-spacing", "1.5");
-        });
-        t1SubLeft.textContent = tc.subLeft || "";
-        t1SubMid.textContent = tc.subMid || "";
-        t1Date.textContent = (tc.date || "").toUpperCase();
-        fitSvgTextWidth(t1SubLeft, 240, fc.dateSize);
-        fitSvgTextWidth(t1SubMid, 300, fc.dateSize);
-        fitSvgTextWidth(t1Date, 250, fc.dateSize);
-
-        t1Headline.textContent = (tc.headline || "").toUpperCase();
-        t1Headline.setAttribute("font-family", fc.headlineFamily);
-        t1Headline.setAttribute("font-weight", getFontWeight(fc.headlineFamily));
-        fitSvgTextWidth(t1Headline, 1024, fc.headlineSize);
-
-        const bScale = fc.bottomScale / 100;
-        t1BottomScale.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
-        const bw = getFontWeight(fc.bottomFamily);
-        const maxB = 1024 / bScale;
-        [t1Line1, t1Line2].forEach((el, idx) => {
-          el.textContent = ((idx === 0 ? tc.line1 : tc.line2) || "").toUpperCase();
-          el.setAttribute("font-family", fc.bottomFamily);
-          el.setAttribute("font-weight", bw);
-          fitSvgTextWidth(el, maxB, fc.bottomSize);
-        });
-      } else {
-        // ===== TEMPLATE 2 =====
-        t2Masthead.textContent = tc.masthead || "";
-        t2Masthead.setAttribute("font-family", fc.mastheadFamily);
-        t2Masthead.setAttribute("font-weight", getFontWeight(fc.mastheadFamily));
-        fitSvgTextWidth(t2Masthead, 550, fc.mastheadSize);
-
-        const [l1, l2] = splitTwoLines(tc.subLeft);
-        const [d1, d2] = splitTwoLines(tc.date);
-        const dw = getFontWeight(fc.dateFamily);
-        [t2Left1, t2Left2, t2Date1, t2Date2].forEach(el => {
-          el.setAttribute("font-family", fc.dateFamily);
-          el.setAttribute("font-weight", dw);
-          el.setAttribute("letter-spacing", "1");
-        });
-        t2Left1.textContent = l1;
-        t2Left2.textContent = l2;
-        t2Date1.textContent = d1;
-        t2Date2.textContent = d2;
-        fitSvgTextWidth(t2Left1, 220, fc.dateSize);
-        fitSvgTextWidth(t2Left2, 220, fc.dateSize);
-        fitSvgTextWidth(t2Date1, 185, fc.dateSize);
-        fitSvgTextWidth(t2Date2, 185, fc.dateSize);
-
-        t2SubHeadline.textContent = (tc.headline || "").toUpperCase();
-        t2SubHeadline.setAttribute("font-family", fc.headlineFamily);
-        t2SubHeadline.setAttribute("font-weight", getFontWeight(fc.headlineFamily));
-        fitSvgTextWidth(t2SubHeadline, 1040, fc.headlineSize);
-
-        const bScale = fc.bottomScale / 100;
-        t2TopicScale.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
-        const bw = getFontWeight(fc.bottomFamily);
-        const maxTopic = 1060 / bScale;
-        [t2Line1, t2Line2].forEach((el, idx) => {
-          el.textContent = ((idx === 0 ? tc.line1 : tc.line2) || "").toUpperCase();
-          el.setAttribute("font-family", fc.bottomFamily);
-          el.setAttribute("font-weight", bw);
-          fitSvgTextWidth(el, maxTopic, fc.bottomSize);
-        });
-
-        // Wrap Caption into SVG tspans using offscreen canvas measure
-        const mCtx = renderCanvas.getContext("2d");
-        const capFont = fc.captionFamily || "Georgia, 'Noto Serif Thai', serif";
-        const capSize = fc.captionSize || 30;
-        mCtx.font = `600 ${capSize}px ${capFont}`;
-        const lines = wrapTextLines(mCtx, tc.caption || "", 1088);
-
-        t2Caption.innerHTML = "";
-        t2Caption.setAttribute("font-family", capFont);
-        t2Caption.setAttribute("font-size", capSize);
-        t2Caption.setAttribute("font-weight", "600");
-        const lineH = Math.round(capSize * 1.42);
-        lines.slice(0, 4).forEach((line, idx) => {
-          const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-          tspan.setAttribute("x", "56");
-          tspan.setAttribute("y", String(1552 + idx * lineH));
-          tspan.textContent = line;
-          t2Caption.appendChild(tspan);
-        });
-      }
-
-      if (isPreviewMode && lastCapturedFrameCanvas) {
-        composeFinalNewspaper(lastCapturedFrameCanvas);
-      }
-    }
-
-    function applyBoxStyles() {
-      const b = activeProfile().box;
-      photoSlot.style.top = b.top + "%";
-      photoSlot.style.left = b.left + "%";
-      photoSlot.style.width = b.width + "%";
-      photoSlot.style.height = b.height + "%";
-    }
-
-    function detectDarkRectangle(img) {
-      const sampleW = 400;
-      const scale = sampleW / (img.naturalWidth || 1200);
-      const sampleH = Math.round((img.naturalHeight || 1540) * scale);
-
-      const c = document.createElement("canvas");
-      c.width = sampleW;
-      c.height = sampleH;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, sampleW, sampleH);
-      ctx.drawImage(img, 0, 0, sampleW, sampleH);
-
-      const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
-      const rowRuns = [];
-      for (let y = 0; y < sampleH; y++) {
-        let bestLen = 0, bestStart = 0, curLen = 0, curStart = 0;
-        for (let x = 0; x < sampleW; x++) {
-          const i = (y * sampleW + x) * 4;
-          const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
-          if (lum < 85) {
-            if (curLen === 0) curStart = x;
-            curLen++;
-            if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
-          } else { curLen = 0; }
-        }
-        rowRuns.push({ isBoxRow: bestLen > sampleW * 0.45, start: bestStart, len: bestLen });
-      }
-
-      let bestStart = -1, bestEnd = -1, curStart = -1;
-      for (let y = 0; y <= sampleH; y++) {
-        const active = y < sampleH && rowRuns[y].isBoxRow;
-        if (active && curStart === -1) curStart = y;
-        else if (!active && curStart !== -1) {
-          if (y - curStart > bestEnd - bestStart) { bestStart = curStart; bestEnd = y; }
-          curStart = -1;
-        }
-      }
-
-      if (bestEnd - bestStart > sampleH * 0.1) {
-        const midRun = rowRuns[Math.floor((bestStart + bestEnd) / 2)];
-        activeProfile().box = {
-          top: Number(((bestStart / sampleH) * 100).toFixed(1)),
-          left: Number(((midRun.start / sampleW) * 100).toFixed(1)),
-          width: Number(((midRun.len / sampleW) * 100).toFixed(1)),
-          height: Number((((bestEnd - bestStart) / sampleH) * 100).toFixed(1))
-        };
-        saveState();
-        syncInputsFromActiveProfile();
-        applyBoxStyles();
-      }
-    }
-
-    // ================= WEBCAM =================
-    async function initWebcam(deviceId = null) {
-      cameraError.classList.add("hidden");
-      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
-
-      const constraints = {
-        audio: false,
-        video: deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-          : { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }
-      };
-
-      try {
-        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
-        webcamVideo.srcObject = currentStream;
-        await listCameras();
-      } catch (err) {
-        cameraError.textContent = "ไม่สามารถเปิดกล้อง Webcam ได้: " + err.message;
-        cameraError.classList.remove("hidden");
-      }
-    }
-
-    async function listCameras() {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const videoDevices = devices.filter(d => d.kind === "videoinput");
-      const activeId = currentStream?.getVideoTracks()[0]?.getSettings()?.deviceId;
-
-      cameraSelect.innerHTML = "";
-      videoDevices.forEach((d, idx) => {
-        const opt = document.createElement("option");
-        opt.value = d.deviceId;
-        opt.textContent = d.label || `Camera ${idx + 1}`;
-        if (d.deviceId === activeId) opt.selected = true;
-        cameraSelect.appendChild(opt);
-      });
-    }
-
-    function applyToneFilter() {
-      webcamVideo.style.filter = `grayscale(100%) contrast(${tone.contrast}%) brightness(${tone.brightness}%)`;
-      if (isPreviewMode && lastCapturedFrameCanvas) {
-        composeFinalNewspaper(lastCapturedFrameCanvas);
-      }
-    }
-
-    // ================= CAPTURE & COMPOSITE =================
-    function handleSnapOrRetake() {
-      if (isPreviewMode) { exitPreviewMode(); return; }
-      if (isCapturing) return;
-      if (!currentStream) { alert("ไม่พบสัญญาณกล้อง Webcam กรุณาตรวจสอบในเมนูตั้งค่า"); return; }
-
-      if (countdownSec === 0) { snapPhoto(); return; }
-
-      isCapturing = true;
-      btnSnap.disabled = true;
-      let remaining = countdownSec;
-      countdownOverlay.textContent = remaining;
-      countdownOverlay.classList.add("active");
-
-      const timer = setInterval(() => {
-        remaining--;
-        if (remaining > 0) {
-          countdownOverlay.textContent = remaining;
-        } else {
-          clearInterval(timer);
-          countdownOverlay.classList.remove("active");
-          snapPhoto();
-          isCapturing = false;
-          btnSnap.disabled = false;
-        }
-      }, 1000);
-    }
-
-    function snapPhoto() {
-      flashOverlay.classList.add("flash");
-      setTimeout(() => flashOverlay.classList.remove("flash"), 80);
-
-      const vw = webcamVideo.videoWidth || 1280;
-      const vh = webcamVideo.videoHeight || 720;
-      const frameCanvas = document.createElement("canvas");
-      frameCanvas.width = vw;
-      frameCanvas.height = vh;
-      const fctx = frameCanvas.getContext("2d");
-
-      if (mirrorToggle.checked) {
-        fctx.translate(vw, 0);
-        fctx.scale(-1, 1);
-      }
-      fctx.drawImage(webcamVideo, 0, 0, vw, vh);
-      lastCapturedFrameCanvas = frameCanvas;
-
-      composeFinalNewspaper(frameCanvas);
-      enterPreviewMode();
-    }
-
-    function drawAutoFitCanvasText(ctx, text, x, y, maxWidth, fontFamily, baseSize, scaleX = 1) {
-      const weight = getFontWeight(fontFamily);
-      let fontSize = baseSize;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scaleX, 1);
-      ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
-      const measured = ctx.measureText(text).width * scaleX;
-      if (measured > maxWidth && measured > 0) {
-        fontSize = Math.max(12, Math.floor(fontSize * (maxWidth / measured)));
-        ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
-      }
-      ctx.fillText(text, 0, 0);
-      ctx.restore();
-    }
-
-    function composeFinalNewspaper(sourceFrameCanvas) {
-      const p = activeProfile();
-      const tc = p.text;
-      const fc = p.fonts;
-      const box = p.box;
-      const isT2 = appState.mode === "t2";
-      const isCustom = appState.mode === "custom";
-
-      const natW = templateImage.naturalWidth || 1200;
-      const natH = templateImage.naturalHeight || (isT2 ? 1700 : 1540);
-      const targetW = Math.max(natW, 2480);
-      const targetH = Math.round(targetW * (natH / natW));
-      const baseH = isT2 ? 1700 : 1540;
-      const scaleFactor = targetH / baseH;
-
-      renderCanvas.width = targetW;
-      renderCanvas.height = targetH;
-      const ctx = renderCanvas.getContext("2d");
-
-      // 1. Background Template
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, targetW, targetH);
-      ctx.drawImage(templateImage, 0, 0, targetW, targetH);
-
-      // 2. B&W Photo inside dark box
-      const bx = (box.left / 100) * targetW;
-      const by = (box.top / 100) * targetH;
-      const bw = (box.width / 100) * targetW;
-      const bh = (box.height / 100) * targetH;
-
-      const sw = sourceFrameCanvas.width;
-      const sh = sourceFrameCanvas.height;
-      const boxRatio = bw / bh;
-      const srcRatio = sw / sh;
-
-      let sx, sy, sWidth, sHeight;
-      if (srcRatio > boxRatio) {
-        sHeight = sh; sWidth = sh * boxRatio;
-        sx = (sw - sWidth) / 2; sy = 0;
-      } else {
-        sWidth = sw; sHeight = sw / boxRatio;
-        sx = 0; sy = (sh - sHeight) / 2;
-      }
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(bx, by, bw, bh);
-      ctx.clip();
-      ctx.filter = `grayscale(100%) contrast(${tone.contrast}%) brightness(${tone.brightness}%)`;
-      ctx.drawImage(sourceFrameCanvas, sx, sy, sWidth, sHeight, bx, by, bw, bh);
-      ctx.restore();
-
-      ctx.textBaseline = "alphabetic";
-
-      if (!isT2) {
-        // ===== TEMPLATE 1 / CUSTOM =====
-        if (!isCustom || tc.overrideHeader) {
-          if (isCustom) {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(targetW * 0.05, targetH * 0.038, targetW * 0.90, targetH * 0.115);
-            ctx.fillRect(targetW * 0.05, targetH * 0.162, targetW * 0.68, targetH * 0.038);
-            ctx.fillRect(targetW * 0.05, targetH * 0.215, targetW * 0.90, targetH * 0.132);
-          }
-
-          ctx.fillStyle = "#2f2f2f";
-          ctx.textAlign = "center";
-          drawAutoFitCanvasText(ctx, tc.masthead || "", targetW * 0.5, targetH * (195 / 1540), targetW * 0.85, fc.mastheadFamily, Math.round(fc.mastheadSize * scaleFactor), 1);
-
-          ctx.textAlign = "left";
-          drawAutoFitCanvasText(ctx, tc.subLeft || "", targetW * (88 / 1200), targetH * (288 / 1540), targetW * 0.20, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
-
-          ctx.textAlign = "center";
-          drawAutoFitCanvasText(ctx, tc.subMid || "", targetW * 0.5, targetH * (288 / 1540), targetW * 0.25, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
-
-          ctx.fillStyle = "#333333";
-          drawAutoFitCanvasText(ctx, (tc.headline || "").toUpperCase(), targetW * 0.5, targetH * (512 / 1540), targetW * 0.85, fc.headlineFamily, Math.round(fc.headlineSize * scaleFactor), 1);
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
         }
 
-        if (!isCustom || tc.override) {
-          if (isCustom) {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(targetW * 0.73, targetH * 0.162, targetW * 0.205, targetH * 0.038);
-            ctx.fillRect(targetW * 0.065, targetH * 0.763, targetW * 0.87, targetH * 0.17);
-          }
-
-          ctx.fillStyle = "#2f2f2f";
-          ctx.textAlign = "right";
-          drawAutoFitCanvasText(ctx, (tc.date || "").toUpperCase(), targetW * (1112 / 1200), targetH * (288 / 1540), targetW * 0.21, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
-
-          ctx.fillStyle = "#333333";
-          ctx.textAlign = "center";
-          const bScale = fc.bottomScale / 100;
-          const bSize = Math.round(fc.bottomSize * scaleFactor);
-          drawAutoFitCanvasText(ctx, (tc.line1 || "").toUpperCase(), targetW * 0.5, targetH * (1300 / 1540), targetW * 0.85, fc.bottomFamily, bSize, bScale);
-          drawAutoFitCanvasText(ctx, (tc.line2 || "").toUpperCase(), targetW * 0.5, targetH * (1426 / 1540), targetW * 0.85, fc.bottomFamily, bSize, bScale);
-        }
-      } else {
-        // ===== TEMPLATE 2 =====
-        const [l1, l2] = splitTwoLines(tc.subLeft);
-        const [d1, d2] = splitTwoLines(tc.date);
-        const dSize = Math.round(fc.dateSize * scaleFactor);
-
-        ctx.fillStyle = "#1a1a1a";
-        ctx.textAlign = "center";
-        drawAutoFitCanvasText(ctx, l1, targetW * (185 / 1200), targetH * (124 / 1700), targetW * (220 / 1200), fc.dateFamily, dSize, 1);
-        drawAutoFitCanvasText(ctx, l2, targetW * (185 / 1200), targetH * (158 / 1700), targetW * (220 / 1200), fc.dateFamily, dSize, 1);
-
-        drawAutoFitCanvasText(ctx, tc.masthead || "", targetW * (597 / 1200), targetH * (154 / 1700), targetW * (550 / 1200), fc.mastheadFamily, Math.round(fc.mastheadSize * scaleFactor), 1);
-
-        ctx.textAlign = "left";
-        drawAutoFitCanvasText(ctx, d1, targetW * (936 / 1200), targetH * (124 / 1700), targetW * (185 / 1200), fc.dateFamily, dSize, 1);
-        drawAutoFitCanvasText(ctx, d2, targetW * (936 / 1200), targetH * (158 / 1700), targetW * (185 / 1200), fc.dateFamily, dSize, 1);
-
-        ctx.textAlign = "center";
-        drawAutoFitCanvasText(ctx, (tc.headline || "").toUpperCase(), targetW * 0.5, targetH * (286 / 1700), targetW * (1040 / 1200), fc.headlineFamily, Math.round(fc.headlineSize * scaleFactor), 1);
-
-        ctx.fillStyle = "#0d0d0d";
-        const bScale = fc.bottomScale / 100;
-        const bSize = Math.round(fc.bottomSize * scaleFactor);
-        drawAutoFitCanvasText(ctx, (tc.line1 || "").toUpperCase(), targetW * 0.5, targetH * (508 / 1700), targetW * (1060 / 1200), fc.bottomFamily, bSize, bScale);
-        drawAutoFitCanvasText(ctx, (tc.line2 || "").toUpperCase(), targetW * 0.5, targetH * (716 / 1700), targetW * (1060 / 1200), fc.bottomFamily, bSize, bScale);
-
-        // Caption paragraph
-        const capFont = fc.captionFamily || "Georgia, 'Noto Serif Thai', serif";
-        const capSize = Math.round((fc.captionSize || 30) * scaleFactor);
-        ctx.fillStyle = "#1a1a1a";
-        ctx.textAlign = "left";
-        ctx.font = `600 ${capSize}px ${capFont}`;
-        const lines = wrapTextLines(ctx, tc.caption || "", targetW * (1088 / 1200));
-        const lineH = Math.round(capSize * 1.42);
-        lines.slice(0, 4).forEach((line, idx) => {
-          ctx.fillText(line, targetW * (56 / 1200), targetH * (1552 / 1700) + idx * lineH);
-        });
-      }
-
-      capturedDataUrl = renderCanvas.toDataURL("image/png", 1.0);
-      capturedPaper.src = capturedDataUrl;
-      printImg.src = capturedDataUrl;
-    }
-
-    function enterPreviewMode() {
-      isPreviewMode = true;
-      stageWrap.classList.add("is-preview");
-      btnSnap.textContent = "ถ่ายใหม่";
-      btnSnap.classList.add("is-retake");
-      btnPrint.disabled = false;
-    }
-
-    function exitPreviewMode() {
-      isPreviewMode = false;
-      capturedDataUrl = null;
-      stageWrap.classList.remove("is-preview");
-      btnSnap.textContent = "ถ่ายรูป";
-      btnSnap.classList.remove("is-retake");
-      btnPrint.disabled = true;
-    }
-
-    // ================= EVENTS =================
-    btnSnap.addEventListener("click", handleSnapOrRetake);
-
-    btnPrint.addEventListener("click", () => {
-      if (!capturedDataUrl) return;
-      window.print();
-    });
-
-    document.querySelectorAll(".timer-pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".timer-pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        countdownSec = Number(btn.dataset.sec);
-      });
-    });
-
-    document.querySelectorAll(".tone-pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tone-pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        tone = { contrast: Number(btn.dataset.contrast), brightness: Number(btn.dataset.brightness) };
-        applyToneFilter();
-      });
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (settingsModal.classList.contains("open")) return;
-      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
-        e.preventDefault();
-        if (!isPreviewMode) handleSnapOrRetake();
-      }
-    });
-
-    // Settings Modal
-    const openSettings = () => settingsModal.classList.add("open");
-    const closeSettings = () => settingsModal.classList.remove("open");
-    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
-    document.getElementById("btnCloseSettingsTop").addEventListener("click", closeSettings);
-    document.getElementById("btnSaveCloseSettings").addEventListener("click", closeSettings);
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
-
-    // Template Selection
-    btnSelectTpl1.addEventListener("click", () => {
-      appState.mode = "t1";
-      saveState();
-      activateTemplateMode(false);
-    });
-
-    btnSelectTpl2.addEventListener("click", () => {
-      appState.mode = "t2";
-      saveState();
-      activateTemplateMode(false);
-    });
-
-    document.getElementById("templateUpload").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        appState.customDataUrl = reader.result;
-        appState.mode = "custom";
-        saveState();
-        activateTemplateMode(true);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("btnAutoDetect").addEventListener("click", () => {
-      detectDarkRectangle(templateImage);
-    });
-
-    // Text inputs
-    function onTextChange() {
-      const t = activeProfile().text;
-      t.override = overrideTextToggle.checked;
-      t.overrideHeader = overrideHeaderToggle.checked;
-      t.masthead = inputMasthead.value;
-      t.subLeft = inputSubLeft.value;
-      t.date = inputDate.value;
-      t.headline = inputHeadline.value;
-      t.line1 = inputLine1.value;
-      t.line2 = inputLine2.value;
-      t.caption = inputCaption.value;
-      saveState();
-      applyTextAndFonts();
-    }
-
-    [overrideTextToggle, overrideHeaderToggle].forEach(el => el.addEventListener("change", onTextChange));
-    [inputMasthead, inputSubLeft, inputDate, inputHeadline, inputLine1, inputLine2, inputCaption]
-      .forEach(el => el.addEventListener("input", onTextChange));
-
-    // Font inputs
-    function onFontChange() {
-      const f = activeProfile().fonts;
-      f.mastheadFamily = fontMasthead.value;
-      f.mastheadSize = Number(sizeMasthead.value);
-      f.dateFamily = fontDate.value;
-      f.dateSize = Number(sizeDate.value);
-      f.headlineFamily = fontHeadline.value;
-      f.headlineSize = Number(sizeHeadline.value);
-      f.bottomFamily = fontBottom.value;
-      f.bottomSize = Number(sizeBottom.value);
-      f.bottomScale = Number(scaleBottom.value);
-      f.captionFamily = fontCaption.value;
-      f.captionSize = Number(sizeCaption.value);
-      saveState();
-      syncInputsFromActiveProfile();
-      applyTextAndFonts();
-    }
-
-    [fontMasthead, sizeMasthead, fontDate, sizeDate, fontHeadline, sizeHeadline, fontBottom, sizeBottom, scaleBottom, fontCaption, sizeCaption]
-      .forEach(el => el.addEventListener("input", onFontChange));
-
-    document.getElementById("btnApplyAllFonts").addEventListener("click", () => {
-      const fam = globalFontSelect.value;
-      const f = activeProfile().fonts;
-      f.mastheadFamily = fam;
-      f.dateFamily = fam;
-      f.headlineFamily = fam;
-      f.bottomFamily = fam;
-      f.captionFamily = fam;
-      saveState();
-      syncInputsFromActiveProfile();
-      applyTextAndFonts();
-    });
-
-    document.getElementById("btnResetFonts").addEventListener("click", () => {
-      const base = appState.mode === "t2" ? PRESETS.t2.fonts : PRESETS.t1.fonts;
-      activeProfile().fonts = { ...base };
-      saveState();
-      syncInputsFromActiveProfile();
-      applyTextAndFonts();
-    });
-
-    // Camera & Box Sliders
-    mirrorToggle.addEventListener("change", () => photoSlot.classList.toggle("mirrored", mirrorToggle.checked));
-    cameraSelect.addEventListener("change", () => initWebcam(cameraSelect.value));
-    guideToggle.addEventListener("change", () => photoSlot.classList.toggle("show-guide", guideToggle.checked));
-
-    [boxTop, boxLeft, boxWidth, boxHeight].forEach(input => {
-      input.addEventListener("input", () => {
-        activeProfile().box = {
-          top: Number(boxTop.value),
-          left: Number(boxLeft.value),
-          width: Number(boxWidth.value),
-          height: Number(boxHeight.value)
-        };
-        saveState();
-        syncInputsFromActiveProfile();
-        applyBoxStyles();
-      });
-    });
-
-    // ================= INIT =================
-    (function init() {
-      populateFontSelects();
-
-      const saved = localStorage.getItem(STORAGE_KEY_STATE);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          appState = {
-            mode: parsed.mode || "t1",
-            customDataUrl: parsed.customDataUrl || null,
-            t1: {
-              box: { ...PRESETS.t1.box, ...(parsed.t1?.box || {}) },
-              text: { ...PRESETS.t1.text, ...(parsed.t1?.text || {}) },
-              fonts: { ...PRESETS.t1.fonts, ...(parsed.t1?.fonts || {}) }
-            },
-            t2: {
-              box: { ...PRESETS.t2.box, ...(parsed.t2?.box || {}) },
-              text: { ...PRESETS.t2.text, ...(parsed.t2?.text || {}) },
-              fonts: { ...PRESETS.t2.fonts, ...(parsed.t2?.fonts || {}) }
-            },
-            custom: {
-              box: { ...PRESETS.t1.box, ...(parsed.custom?.box || {}) },
-              text: { ...PRESETS.t1.text, ...(parsed.custom?.text || {}) },
-              fonts: { ...PRESETS.t1.fonts, ...(parsed.custom?.fonts || {}) }
+        // ================= LOAD TEMPLATE & SYNC UI =================
+        function activateTemplateMode(autoDetectCustom = false) {
+            const mode = appState.mode;
+            let src;
+            if (mode === "t2") {
+                src = createTemplate2BgUrl();
+                textOverlaySvg.setAttribute("viewBox", "0 0 1200 1700");
+                headerBadge.textContent = "TEMPLATE 2 • A3 B&W";
+            } else if (mode === "custom" && appState.customDataUrl) {
+                src = appState.customDataUrl;
+                textOverlaySvg.setAttribute("viewBox", "0 0 1200 1540");
+                headerBadge.textContent = "CUSTOM • A3 B&W";
+            } else {
+                appState.mode = "t1";
+                src = createTemplate1BgUrl();
+                textOverlaySvg.setAttribute("viewBox", "0 0 1200 1540");
+                headerBadge.textContent = "TEMPLATE 1 • A3 B&W";
             }
-          };
-          if (appState.mode === "custom" && !appState.customDataUrl) {
+
+            btnSelectTpl1.classList.toggle("active", appState.mode === "t1");
+            btnSelectTpl2.classList.toggle("active", appState.mode === "t2");
+            customOverlayToggles.classList.toggle("hidden", appState.mode !== "custom");
+
+            const isT2 = appState.mode === "t2";
+            wrapCaption.classList.toggle("hidden", !isT2);
+            captionFontCard.classList.toggle("hidden", !isT2);
+            document.getElementById("labelLine1").textContent = isT2
+                ? "หัวข้อใหญ่เหนือรูป (บรรทัดที่ 1)"
+                : "ข้อความ 2 บรรทัดล่าง (บรรทัดที่ 1)";
+            document.getElementById("labelLine2").textContent = isT2
+                ? "หัวข้อใหญ่เหนือรูป (บรรทัดที่ 2)"
+                : "ข้อความ 2 บรรทัดล่าง (บรรทัดที่ 2)";
+
+            syncInputsFromActiveProfile();
+
+            templateImage = new Image();
+            templateImage.onload = () => {
+                templateImgEl.src = src;
+                const w = templateImage.naturalWidth || 1200;
+                const h = templateImage.naturalHeight || (isT2 ? 1700 : 1540);
+                paperStage.style.aspectRatio = `${w} / ${h}`;
+
+                if (autoDetectCustom) {
+                    detectDarkRectangle(templateImage);
+                }
+                applyBoxStyles();
+                applyTextAndFonts();
+            };
+            templateImage.src = src;
+        }
+
+        function syncInputsFromActiveProfile() {
+            const p = activeProfile();
+            overrideTextToggle.checked = p.text.override;
+            overrideHeaderToggle.checked = p.text.overrideHeader;
+            inputMasthead.value = p.text.masthead;
+            inputSubLeft.value = p.text.subLeft;
+            inputDate.value = p.text.date;
+            inputHeadline.value = p.text.headline;
+            inputLine1.value = p.text.line1;
+            inputLine2.value = p.text.line2;
+            inputCaption.value = p.text.caption || "";
+
+            fontMasthead.value = p.fonts.mastheadFamily;
+            sizeMasthead.value = p.fonts.mastheadSize;
+            document.getElementById("sizeMastheadVal").textContent = p.fonts.mastheadSize;
+
+            fontDate.value = p.fonts.dateFamily;
+            sizeDate.value = p.fonts.dateSize;
+            document.getElementById("sizeDateVal").textContent = p.fonts.dateSize;
+
+            fontHeadline.value = p.fonts.headlineFamily;
+            sizeHeadline.value = p.fonts.headlineSize;
+            document.getElementById("sizeHeadlineVal").textContent = p.fonts.headlineSize;
+
+            fontBottom.value = p.fonts.bottomFamily;
+            sizeBottom.value = p.fonts.bottomSize;
+            document.getElementById("sizeBottomVal").textContent = p.fonts.bottomSize;
+            scaleBottom.value = p.fonts.bottomScale;
+            document.getElementById("scaleBottomVal").textContent = p.fonts.bottomScale + "%";
+
+            fontCaption.value = p.fonts.captionFamily || "Georgia, 'Noto Serif Thai', serif";
+            sizeCaption.value = p.fonts.captionSize || 30;
+            document.getElementById("sizeCaptionVal").textContent = p.fonts.captionSize || 30;
+
+            boxTop.value = p.box.top;
+            boxLeft.value = p.box.left;
+            boxWidth.value = p.box.width;
+            boxHeight.value = p.box.height;
+            document.getElementById("topVal").textContent = p.box.top + "%";
+            document.getElementById("leftVal").textContent = p.box.left + "%";
+            document.getElementById("widthVal").textContent = p.box.width + "%";
+            document.getElementById("heightVal").textContent = p.box.height + "%";
+        }
+
+        function fitSvgTextWidth(textEl, maxWidth, baseSize) {
+            textEl.setAttribute("font-size", baseSize);
+            try {
+                const len = textEl.getComputedTextLength();
+                if (len > maxWidth && len > 0) {
+                    const scaled = Math.floor(baseSize * (maxWidth / len));
+                    textEl.setAttribute("font-size", Math.max(12, scaled));
+                }
+            } catch (_) { }
+        }
+
+        function applyTextAndFonts() {
+            const p = activeProfile();
+            const tc = p.text;
+            const fc = p.fonts;
+            const isT2 = appState.mode === "t2";
+            const isCustom = appState.mode === "custom";
+
+            t1TextLayer.style.display = isT2 ? "none" : "block";
+            t2TextLayer.style.display = isT2 ? "block" : "none";
+
+            if (!isT2) {
+                const showHeader = !isCustom || tc.overrideHeader;
+                const showBody = !isCustom || tc.override;
+                t1HeaderGroup.style.display = showHeader ? "block" : "none";
+                t1DateGroup.style.display = showBody ? "block" : "none";
+                t1BottomGroup.style.display = showBody ? "block" : "none";
+
+                t1HeaderMask.setAttribute("fill", isCustom && tc.overrideHeader ? "#ffffff" : "transparent");
+                t1DateMask.setAttribute("fill", isCustom && tc.override ? "#ffffff" : "transparent");
+                t1BottomMask.setAttribute("fill", isCustom && tc.override ? "#ffffff" : "transparent");
+
+                t1Masthead.textContent = tc.masthead || "";
+                t1Masthead.setAttribute("font-family", fc.mastheadFamily);
+                t1Masthead.setAttribute("font-weight", getFontWeight(fc.mastheadFamily));
+                fitSvgTextWidth(t1Masthead, 1020, fc.mastheadSize);
+
+                const dw = getFontWeight(fc.dateFamily);
+                [t1SubLeft, t1SubMid, t1Date].forEach(el => {
+                    el.setAttribute("font-family", fc.dateFamily);
+                    el.setAttribute("font-weight", dw);
+                    el.setAttribute("letter-spacing", "1.5");
+                });
+                t1SubLeft.textContent = tc.subLeft || "";
+                t1SubMid.textContent = tc.subMid || "";
+                t1Date.textContent = (tc.date || "").toUpperCase();
+                fitSvgTextWidth(t1SubLeft, 240, fc.dateSize);
+                fitSvgTextWidth(t1SubMid, 300, fc.dateSize);
+                fitSvgTextWidth(t1Date, 250, fc.dateSize);
+
+                t1Headline.textContent = (tc.headline || "").toUpperCase();
+                t1Headline.setAttribute("font-family", fc.headlineFamily);
+                t1Headline.setAttribute("font-weight", getFontWeight(fc.headlineFamily));
+                fitSvgTextWidth(t1Headline, 1024, fc.headlineSize);
+
+                const bScale = fc.bottomScale / 100;
+                t1BottomScale.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
+                const bw = getFontWeight(fc.bottomFamily);
+                const maxB = 1024 / bScale;
+                [t1Line1, t1Line2].forEach((el, idx) => {
+                    el.textContent = ((idx === 0 ? tc.line1 : tc.line2) || "").toUpperCase();
+                    el.setAttribute("font-family", fc.bottomFamily);
+                    el.setAttribute("font-weight", bw);
+                    fitSvgTextWidth(el, maxB, fc.bottomSize);
+                });
+            } else {
+                t2Masthead.textContent = tc.masthead || "";
+                t2Masthead.setAttribute("font-family", fc.mastheadFamily);
+                t2Masthead.setAttribute("font-weight", getFontWeight(fc.mastheadFamily));
+                fitSvgTextWidth(t2Masthead, 550, fc.mastheadSize);
+
+                const [l1, l2] = splitTwoLines(tc.subLeft);
+                const [d1, d2] = splitTwoLines(tc.date);
+                const dw = getFontWeight(fc.dateFamily);
+                [t2Left1, t2Left2, t2Date1, t2Date2].forEach(el => {
+                    el.setAttribute("font-family", fc.dateFamily);
+                    el.setAttribute("font-weight", dw);
+                    el.setAttribute("letter-spacing", "1");
+                });
+                t2Left1.textContent = l1;
+                t2Left2.textContent = l2;
+                t2Date1.textContent = d1;
+                t2Date2.textContent = d2;
+                fitSvgTextWidth(t2Left1, 220, fc.dateSize);
+                fitSvgTextWidth(t2Left2, 220, fc.dateSize);
+                fitSvgTextWidth(t2Date1, 185, fc.dateSize);
+                fitSvgTextWidth(t2Date2, 185, fc.dateSize);
+
+                t2SubHeadline.textContent = (tc.headline || "").toUpperCase();
+                t2SubHeadline.setAttribute("font-family", fc.headlineFamily);
+                t2SubHeadline.setAttribute("font-weight", getFontWeight(fc.headlineFamily));
+                fitSvgTextWidth(t2SubHeadline, 1040, fc.headlineSize);
+
+                const bScale = fc.bottomScale / 100;
+                t2TopicScale.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
+                const bw = getFontWeight(fc.bottomFamily);
+                const maxTopic = 1060 / bScale;
+                [t2Line1, t2Line2].forEach((el, idx) => {
+                    el.textContent = ((idx === 0 ? tc.line1 : tc.line2) || "").toUpperCase();
+                    el.setAttribute("font-family", fc.bottomFamily);
+                    el.setAttribute("font-weight", bw);
+                    fitSvgTextWidth(el, maxTopic, fc.bottomSize);
+                });
+
+                const mCtx = renderCanvas.getContext("2d");
+                const capFont = fc.captionFamily || "Georgia, 'Noto Serif Thai', serif";
+                const capSize = fc.captionSize || 30;
+                mCtx.font = `600 ${capSize}px ${capFont}`;
+                const lines = wrapTextLines(mCtx, tc.caption || "", 1088);
+
+                t2Caption.innerHTML = "";
+                t2Caption.setAttribute("font-family", capFont);
+                t2Caption.setAttribute("font-size", capSize);
+                t2Caption.setAttribute("font-weight", "600");
+                const lineH = Math.round(capSize * 1.42);
+                lines.slice(0, 4).forEach((line, idx) => {
+                    const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                    tspan.setAttribute("x", "56");
+                    tspan.setAttribute("y", String(1552 + idx * lineH));
+                    tspan.textContent = line;
+                    t2Caption.appendChild(tspan);
+                });
+            }
+
+            if (isPreviewMode && lastCapturedFrameCanvas) {
+                composeFinalNewspaper(lastCapturedFrameCanvas);
+            }
+        }
+
+        function applyBoxStyles() {
+            const b = activeProfile().box;
+            photoSlot.style.top = b.top + "%";
+            photoSlot.style.left = b.left + "%";
+            photoSlot.style.width = b.width + "%";
+            photoSlot.style.height = b.height + "%";
+
+            if (isPreviewMode && lastCapturedFrameCanvas) {
+                composeFinalNewspaper(lastCapturedFrameCanvas);
+            }
+        }
+
+        function detectDarkRectangle(img) {
+            const sampleW = 400;
+            const scale = sampleW / (img.naturalWidth || 1200);
+            const sampleH = Math.round((img.naturalHeight || 1540) * scale);
+
+            const c = document.createElement("canvas");
+            c.width = sampleW;
+            c.height = sampleH;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, sampleW, sampleH);
+            ctx.drawImage(img, 0, 0, sampleW, sampleH);
+
+            const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+            const rowRuns = [];
+            for (let y = 0; y < sampleH; y++) {
+                let bestLen = 0, bestStart = 0, curLen = 0, curStart = 0;
+                for (let x = 0; x < sampleW; x++) {
+                    const i = (y * sampleW + x) * 4;
+                    const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                    if (lum < 85) {
+                        if (curLen === 0) curStart = x;
+                        curLen++;
+                        if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
+                    } else { curLen = 0; }
+                }
+                rowRuns.push({ isBoxRow: bestLen > sampleW * 0.45, start: bestStart, len: bestLen });
+            }
+
+            let bestStart = -1, bestEnd = -1, curStart = -1;
+            for (let y = 0; y <= sampleH; y++) {
+                const active = y < sampleH && rowRuns[y].isBoxRow;
+                if (active && curStart === -1) curStart = y;
+                else if (!active && curStart !== -1) {
+                    if (y - curStart > bestEnd - bestStart) { bestStart = curStart; bestEnd = y; }
+                    curStart = -1;
+                }
+            }
+
+            if (bestEnd - bestStart > sampleH * 0.1) {
+                const midRun = rowRuns[Math.floor((bestStart + bestEnd) / 2)];
+                activeProfile().box = {
+                    top: Number(((bestStart / sampleH) * 100).toFixed(1)),
+                    left: Number(((midRun.start / sampleW) * 100).toFixed(1)),
+                    width: Number(((midRun.len / sampleW) * 100).toFixed(1)),
+                    height: Number((((bestEnd - bestStart) / sampleH) * 100).toFixed(1))
+                };
+                saveState();
+                syncInputsFromActiveProfile();
+                applyBoxStyles();
+            }
+        }
+
+        // ================= WEBCAM =================
+        async function initWebcam(deviceId = null) {
+            cameraError.classList.add("hidden");
+            if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+
+            const constraints = {
+                audio: false,
+                video: deviceId
+                    ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+                    : { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }
+            };
+
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                webcamVideo.srcObject = currentStream;
+                await listCameras();
+            } catch (err) {
+                cameraError.textContent = "ไม่สามารถเปิดกล้อง Webcam ได้: " + err.message;
+                cameraError.classList.remove("hidden");
+            }
+        }
+
+        async function listCameras() {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const videoDevices = devices.filter(d => d.kind === "videoinput");
+            const activeId = currentStream?.getVideoTracks()[0]?.getSettings()?.deviceId;
+
+            cameraSelect.innerHTML = "";
+            videoDevices.forEach((d, idx) => {
+                const opt = document.createElement("option");
+                opt.value = d.deviceId;
+                opt.textContent = d.label || `Camera ${idx + 1}`;
+                if (d.deviceId === activeId) opt.selected = true;
+                cameraSelect.appendChild(opt);
+            });
+        }
+
+        function applyToneFilter() {
+            webcamVideo.style.filter = `grayscale(100%) contrast(${tone.contrast}%) brightness(${tone.brightness}%)`;
+            if (isPreviewMode && lastCapturedFrameCanvas) {
+                composeFinalNewspaper(lastCapturedFrameCanvas);
+            }
+        }
+
+        // ================= CAPTURE & COMPOSITE =================
+        function handleSnapOrRetake() {
+            if (isPreviewMode) { exitPreviewMode(); return; }
+            if (isCapturing) return;
+            if (!currentStream) { alert("ไม่พบสัญญาณกล้อง Webcam กรุณาตรวจสอบในเมนูตั้งค่า"); return; }
+
+            if (countdownSec === 0) { snapPhoto(); return; }
+
+            isCapturing = true;
+            btnSnap.disabled = true;
+            let remaining = countdownSec;
+            countdownOverlay.textContent = remaining;
+            countdownOverlay.classList.add("active");
+
+            const timer = setInterval(() => {
+                remaining--;
+                if (remaining > 0) {
+                    countdownOverlay.textContent = remaining;
+                } else {
+                    clearInterval(timer);
+                    countdownOverlay.classList.remove("active");
+                    snapPhoto();
+                    isCapturing = false;
+                    btnSnap.disabled = false;
+                }
+            }, 1000);
+        }
+
+        function snapPhoto() {
+            flashOverlay.classList.add("flash");
+            setTimeout(() => flashOverlay.classList.remove("flash"), 80);
+
+            const vw = webcamVideo.videoWidth || 1280;
+            const vh = webcamVideo.videoHeight || 720;
+            const frameCanvas = document.createElement("canvas");
+            frameCanvas.width = vw;
+            frameCanvas.height = vh;
+            const fctx = frameCanvas.getContext("2d");
+
+            if (mirrorToggle.checked) {
+                fctx.translate(vw, 0);
+                fctx.scale(-1, 1);
+            }
+            fctx.drawImage(webcamVideo, 0, 0, vw, vh);
+            lastCapturedFrameCanvas = frameCanvas;
+
+            composeFinalNewspaper(frameCanvas);
+            enterPreviewMode();
+        }
+
+        function drawAutoFitCanvasText(ctx, text, x, y, maxWidth, fontFamily, baseSize, scaleX = 1) {
+            const weight = getFontWeight(fontFamily);
+            let fontSize = baseSize;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scaleX, 1);
+            ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+            const measured = ctx.measureText(text).width * scaleX;
+            if (measured > maxWidth && measured > 0) {
+                fontSize = Math.max(12, Math.floor(fontSize * (maxWidth / measured)));
+                ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+            }
+            ctx.fillText(text, 0, 0);
+            ctx.restore();
+        }
+
+        function composeFinalNewspaper(sourceFrameCanvas) {
+            const p = activeProfile();
+            const tc = p.text;
+            const fc = p.fonts;
+            const box = p.box;
+            const isT2 = appState.mode === "t2";
+            const isCustom = appState.mode === "custom";
+
+            const natW = templateImage.naturalWidth || 1200;
+            const natH = templateImage.naturalHeight || (isT2 ? 1700 : 1540);
+            const targetW = Math.max(natW, 2480);
+            const targetH = Math.round(targetW * (natH / natW));
+            const baseH = isT2 ? 1700 : 1540;
+            const scaleFactor = targetH / baseH;
+
+            renderCanvas.width = targetW;
+            renderCanvas.height = targetH;
+            const ctx = renderCanvas.getContext("2d");
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(templateImage, 0, 0, targetW, targetH);
+
+            const bx = (box.left / 100) * targetW;
+            const by = (box.top / 100) * targetH;
+            const bw = (box.width / 100) * targetW;
+            const bh = (box.height / 100) * targetH;
+
+            const sw = sourceFrameCanvas.width;
+            const sh = sourceFrameCanvas.height;
+            const boxRatio = bw / bh;
+            const srcRatio = sw / sh;
+
+            let sx, sy, sWidth, sHeight;
+            if (srcRatio > boxRatio) {
+                sHeight = sh; sWidth = sh * boxRatio;
+                sx = (sw - sWidth) / 2; sy = 0;
+            } else {
+                sWidth = sw; sHeight = sw / boxRatio;
+                sx = 0; sy = (sh - sHeight) / 2;
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(bx, by, bw, bh);
+            ctx.clip();
+            ctx.filter = `grayscale(100%) contrast(${tone.contrast}%) brightness(${tone.brightness}%)`;
+            ctx.drawImage(sourceFrameCanvas, sx, sy, sWidth, sHeight, bx, by, bw, bh);
+            ctx.restore();
+
+            ctx.textBaseline = "alphabetic";
+
+            if (!isT2) {
+                if (!isCustom || tc.overrideHeader) {
+                    if (isCustom) {
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(targetW * 0.05, targetH * 0.038, targetW * 0.90, targetH * 0.115);
+                        ctx.fillRect(targetW * 0.05, targetH * 0.162, targetW * 0.68, targetH * 0.038);
+                        ctx.fillRect(targetW * 0.05, targetH * 0.215, targetW * 0.90, targetH * 0.132);
+                    }
+
+                    ctx.fillStyle = "#2f2f2f";
+                    ctx.textAlign = "center";
+                    drawAutoFitCanvasText(ctx, tc.masthead || "", targetW * 0.5, targetH * (195 / 1540), targetW * 0.85, fc.mastheadFamily, Math.round(fc.mastheadSize * scaleFactor), 1);
+
+                    ctx.textAlign = "left";
+                    drawAutoFitCanvasText(ctx, tc.subLeft || "", targetW * (88 / 1200), targetH * (288 / 1540), targetW * 0.20, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
+
+                    ctx.textAlign = "center";
+                    drawAutoFitCanvasText(ctx, tc.subMid || "", targetW * 0.5, targetH * (288 / 1540), targetW * 0.25, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
+
+                    ctx.fillStyle = "#333333";
+                    drawAutoFitCanvasText(ctx, (tc.headline || "").toUpperCase(), targetW * 0.5, targetH * (512 / 1540), targetW * 0.85, fc.headlineFamily, Math.round(fc.headlineSize * scaleFactor), 1);
+                }
+
+                if (!isCustom || tc.override) {
+                    if (isCustom) {
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(targetW * 0.73, targetH * 0.162, targetW * 0.205, targetH * 0.038);
+                        ctx.fillRect(targetW * 0.065, targetH * 0.763, targetW * 0.87, targetH * 0.17);
+                    }
+
+                    ctx.fillStyle = "#2f2f2f";
+                    ctx.textAlign = "right";
+                    drawAutoFitCanvasText(ctx, (tc.date || "").toUpperCase(), targetW * (1112 / 1200), targetH * (288 / 1540), targetW * 0.21, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
+
+                    ctx.fillStyle = "#333333";
+                    ctx.textAlign = "center";
+                    const bScale = fc.bottomScale / 100;
+                    const bSize = Math.round(fc.bottomSize * scaleFactor);
+                    drawAutoFitCanvasText(ctx, (tc.line1 || "").toUpperCase(), targetW * 0.5, targetH * (1300 / 1540), targetW * 0.85, fc.bottomFamily, bSize, bScale);
+                    drawAutoFitCanvasText(ctx, (tc.line2 || "").toUpperCase(), targetW * 0.5, targetH * (1426 / 1540), targetW * 0.85, fc.bottomFamily, bSize, bScale);
+                }
+            } else {
+                const [l1, l2] = splitTwoLines(tc.subLeft);
+                const [d1, d2] = splitTwoLines(tc.date);
+                const dSize = Math.round(fc.dateSize * scaleFactor);
+
+                ctx.fillStyle = "#1a1a1a";
+                ctx.textAlign = "center";
+                drawAutoFitCanvasText(ctx, l1, targetW * (185 / 1200), targetH * (124 / 1700), targetW * (220 / 1200), fc.dateFamily, dSize, 1);
+                drawAutoFitCanvasText(ctx, l2, targetW * (185 / 1200), targetH * (158 / 1700), targetW * (220 / 1200), fc.dateFamily, dSize, 1);
+
+                drawAutoFitCanvasText(ctx, tc.masthead || "", targetW * (597 / 1200), targetH * (154 / 1700), targetW * (550 / 1200), fc.mastheadFamily, Math.round(fc.mastheadSize * scaleFactor), 1);
+
+                ctx.textAlign = "left";
+                drawAutoFitCanvasText(ctx, d1, targetW * (936 / 1200), targetH * (124 / 1700), targetW * (185 / 1200), fc.dateFamily, dSize, 1);
+                drawAutoFitCanvasText(ctx, d2, targetW * (936 / 1200), targetH * (158 / 1700), targetW * (185 / 1200), fc.dateFamily, dSize, 1);
+
+                ctx.textAlign = "center";
+                drawAutoFitCanvasText(ctx, (tc.headline || "").toUpperCase(), targetW * 0.5, targetH * (286 / 1700), targetW * (1040 / 1200), fc.headlineFamily, Math.round(fc.headlineSize * scaleFactor), 1);
+
+                ctx.fillStyle = "#0d0d0d";
+                const bScale = fc.bottomScale / 100;
+                const bSize = Math.round(fc.bottomSize * scaleFactor);
+                drawAutoFitCanvasText(ctx, (tc.line1 || "").toUpperCase(), targetW * 0.5, targetH * (508 / 1700), targetW * (1060 / 1200), fc.bottomFamily, bSize, bScale);
+                drawAutoFitCanvasText(ctx, (tc.line2 || "").toUpperCase(), targetW * 0.5, targetH * (716 / 1700), targetW * (1060 / 1200), fc.bottomFamily, bSize, bScale);
+
+                const capFont = fc.captionFamily || "Georgia, 'Noto Serif Thai', serif";
+                const capSize = Math.round((fc.captionSize || 30) * scaleFactor);
+                ctx.fillStyle = "#1a1a1a";
+                ctx.textAlign = "left";
+                ctx.font = `600 ${capSize}px ${capFont}`;
+                const lines = wrapTextLines(ctx, tc.caption || "", targetW * (1088 / 1200));
+                const lineH = Math.round(capSize * 1.42);
+                lines.slice(0, 4).forEach((line, idx) => {
+                    ctx.fillText(line, targetW * (56 / 1200), targetH * (1552 / 1700) + idx * lineH);
+                });
+            }
+
+            capturedDataUrl = renderCanvas.toDataURL("image/png", 1.0);
+            capturedPaper.src = capturedDataUrl;
+            printImg.src = capturedDataUrl;
+        }
+
+        function enterPreviewMode() {
+            isPreviewMode = true;
+            stageWrap.classList.add("is-preview");
+            btnSnap.textContent = "ถ่ายใหม่";
+            btnSnap.classList.add("is-retake");
+            btnPrint.disabled = false;
+        }
+
+        function exitPreviewMode() {
+            isPreviewMode = false;
+            capturedDataUrl = null;
+            stageWrap.classList.remove("is-preview");
+            btnSnap.textContent = "ถ่ายรูป";
+            btnSnap.classList.remove("is-retake");
+            btnPrint.disabled = true;
+        }
+
+        // ================= EVENTS =================
+        btnSnap.addEventListener("click", handleSnapOrRetake);
+
+        btnPrint.addEventListener("click", () => {
+            if (!capturedDataUrl) return;
+            window.print();
+        });
+
+        document.querySelectorAll(".timer-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".timer-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                countdownSec = Number(btn.dataset.sec);
+            });
+        });
+
+        document.querySelectorAll(".tone-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tone-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                tone = { contrast: Number(btn.dataset.contrast), brightness: Number(btn.dataset.brightness) };
+                applyToneFilter();
+            });
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (settingsModal.classList.contains("open")) return;
+            if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                if (!isPreviewMode) handleSnapOrRetake();
+            }
+        });
+
+        // Settings Modal & Tabs
+        const openSettings = () => settingsModal.classList.add("open");
+        const closeSettings = () => settingsModal.classList.remove("open");
+        document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+        document.getElementById("btnCloseSettingsTop").addEventListener("click", closeSettings);
+        document.getElementById("btnSaveCloseSettings").addEventListener("click", closeSettings);
+        settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
+
+        document.querySelectorAll(".settings-tab-btn").forEach(tabBtn => {
+            tabBtn.addEventListener("click", () => {
+                const target = tabBtn.dataset.tab;
+                document.querySelectorAll(".settings-tab-btn").forEach(b => b.classList.toggle("active", b === tabBtn));
+                document.querySelectorAll(".tab-panel").forEach(panel => {
+                    panel.classList.toggle("active", panel.dataset.tabPanel === target);
+                });
+                modalBody.scrollTop = 0;
+            });
+        });
+
+        // Template Selection
+        btnSelectTpl1.addEventListener("click", () => {
             appState.mode = "t1";
-          }
-        } catch (_) {}
-      }
+            saveState();
+            activateTemplateMode(false);
+        });
 
-      activateTemplateMode(false);
+        btnSelectTpl2.addEventListener("click", () => {
+            appState.mode = "t2";
+            saveState();
+            activateTemplateMode(false);
+        });
 
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => applyTextAndFonts());
-      }
+        document.getElementById("templateUpload").addEventListener("change", (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                appState.customDataUrl = reader.result;
+                appState.mode = "custom";
+                saveState();
+                activateTemplateMode(true);
+            };
+            reader.readAsDataURL(file);
+        });
 
-      applyToneFilter();
-      initWebcam();
-    })();
+        document.getElementById("btnAutoDetect").addEventListener("click", () => {
+            detectDarkRectangle(templateImage);
+        });
+
+        // Text inputs
+        function onTextChange() {
+            const t = activeProfile().text;
+            t.override = overrideTextToggle.checked;
+            t.overrideHeader = overrideHeaderToggle.checked;
+            t.masthead = inputMasthead.value;
+            t.subLeft = inputSubLeft.value;
+            t.date = inputDate.value;
+            t.headline = inputHeadline.value;
+            t.line1 = inputLine1.value;
+            t.line2 = inputLine2.value;
+            t.caption = inputCaption.value;
+            saveState();
+            applyTextAndFonts();
+        }
+
+        [overrideTextToggle, overrideHeaderToggle].forEach(el => el.addEventListener("change", onTextChange));
+        [inputMasthead, inputSubLeft, inputDate, inputHeadline, inputLine1, inputLine2, inputCaption]
+            .forEach(el => el.addEventListener("input", onTextChange));
+
+        // Font inputs
+        function onFontChange() {
+            const f = activeProfile().fonts;
+            f.mastheadFamily = fontMasthead.value;
+            f.mastheadSize = Number(sizeMasthead.value);
+            f.dateFamily = fontDate.value;
+            f.dateSize = Number(sizeDate.value);
+            f.headlineFamily = fontHeadline.value;
+            f.headlineSize = Number(sizeHeadline.value);
+            f.bottomFamily = fontBottom.value;
+            f.bottomSize = Number(sizeBottom.value);
+            f.bottomScale = Number(scaleBottom.value);
+            f.captionFamily = fontCaption.value;
+            f.captionSize = Number(sizeCaption.value);
+            saveState();
+            syncInputsFromActiveProfile();
+            applyTextAndFonts();
+        }
+
+        [fontMasthead, sizeMasthead, fontDate, sizeDate, fontHeadline, sizeHeadline, fontBottom, sizeBottom, scaleBottom, fontCaption, sizeCaption]
+            .forEach(el => el.addEventListener("input", onFontChange));
+
+        document.getElementById("btnApplyAllFonts").addEventListener("click", () => {
+            const fam = globalFontSelect.value;
+            const f = activeProfile().fonts;
+            f.mastheadFamily = fam;
+            f.dateFamily = fam;
+            f.headlineFamily = fam;
+            f.bottomFamily = fam;
+            f.captionFamily = fam;
+            saveState();
+            syncInputsFromActiveProfile();
+            applyTextAndFonts();
+        });
+
+        document.getElementById("btnResetFonts").addEventListener("click", () => {
+            const base = appState.mode === "t2" ? PRESETS.t2.fonts : PRESETS.t1.fonts;
+            activeProfile().fonts = { ...base };
+            saveState();
+            syncInputsFromActiveProfile();
+            applyTextAndFonts();
+        });
+
+        // Camera & Box Sliders
+        mirrorToggle.addEventListener("change", () => photoSlot.classList.toggle("mirrored", mirrorToggle.checked));
+        cameraSelect.addEventListener("change", () => initWebcam(cameraSelect.value));
+        guideToggle.addEventListener("change", () => photoSlot.classList.toggle("show-guide", guideToggle.checked));
+
+        [boxTop, boxLeft, boxWidth, boxHeight].forEach(input => {
+            input.addEventListener("input", () => {
+                activeProfile().box = {
+                    top: Number(boxTop.value),
+                    left: Number(boxLeft.value),
+                    width: Number(boxWidth.value),
+                    height: Number(boxHeight.value)
+                };
+                saveState();
+                syncInputsFromActiveProfile();
+                applyBoxStyles();
+            });
+        });
+
+        document.getElementById("btnResetBox").addEventListener("click", () => {
+            const base = appState.mode === "t2" ? PRESETS.t2.box : PRESETS.t1.box;
+            activeProfile().box = { ...base };
+            saveState();
+            syncInputsFromActiveProfile();
+            applyBoxStyles();
+        });
+
+        // ================= INIT =================
+        (function init() {
+            populateFontSelects();
+
+            const saved = localStorage.getItem(STORAGE_KEY_STATE);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        mode: parsed.mode || "t1",
+                        customDataUrl: parsed.customDataUrl || null,
+                        t1: {
+                            box: { ...PRESETS.t1.box, ...(parsed.t1?.box || {}) },
+                            text: { ...PRESETS.t1.text, ...(parsed.t1?.text || {}) },
+                            fonts: { ...PRESETS.t1.fonts, ...(parsed.t1?.fonts || {}) }
+                        },
+                        t2: {
+                            box: { ...PRESETS.t2.box, ...(parsed.t2?.box || {}) },
+                            text: { ...PRESETS.t2.text, ...(parsed.t2?.text || {}) },
+                            fonts: { ...PRESETS.t2.fonts, ...(parsed.t2?.fonts || {}) }
+                        },
+                        custom: {
+                            box: { ...PRESETS.t1.box, ...(parsed.custom?.box || {}) },
+                            text: { ...PRESETS.t1.text, ...(parsed.custom?.text || {}) },
+                            fonts: { ...PRESETS.t1.fonts, ...(parsed.custom?.fonts || {}) }
+                        }
+                    };
+                    if (appState.mode === "custom" && !appState.customDataUrl) {
+                        appState.mode = "t1";
+                    }
+                } catch (_) { }
+            }
+
+            activateTemplateMode(false);
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => applyTextAndFonts());
+            }
+
+            applyToneFilter();
+            initWebcam();
+        })();
     </script>
-<script src="motion.js"></script>
+    <script src="motion.js"></script>
 </body>
 
 </html>
