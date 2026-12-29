@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Anton&family=Chonburi&family=Kanit:wght@600;800&family=Noto+Serif+Thai:wght@600;800&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Prompt:wght@600;800&family=Sarabun:wght@600;800&family=UnifrakturMaguntia&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Chonburi&family=Kanit:wght@600;800&family=Noto+Serif+Thai:wght@500;700&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Prompt:wght@600;800&family=Sarabun:wght@600;800&family=UnifrakturMaguntia&display=swap"
         rel="stylesheet">
 
     <style>
@@ -22,8 +22,6 @@
             --border: #363636;
             --text: #f5f5f5;
             --muted: #a6a6a6;
-            --accent: #ffffff;
-            --accent-text: #111111;
             --green: #22c55e;
             --danger: #ef4444;
         }
@@ -107,7 +105,6 @@
             padding: 18px;
         }
 
-        /* Left: Newspaper Stage */
         .stage-wrap {
             background: #080808;
             border: 1px solid var(--border);
@@ -143,12 +140,11 @@
             z-index: 1;
         }
 
-        /* Live Webcam Box */
         .photo-slot {
             position: absolute;
             z-index: 2;
             overflow: hidden;
-            background: #1c1c1c;
+            background: #141414;
         }
 
         .photo-slot video {
@@ -167,7 +163,6 @@
             outline-offset: -3px;
         }
 
-        /* Dynamic Text Overlays */
         .text-overlay-layer {
             position: absolute;
             inset: 0;
@@ -177,7 +172,6 @@
             pointer-events: none;
         }
 
-        /* Final Rendered Preview Image */
         .captured-paper {
             position: absolute;
             inset: 0;
@@ -193,7 +187,6 @@
             display: block;
         }
 
-        /* Countdown & Flash */
         .countdown-overlay {
             position: absolute;
             inset: 0;
@@ -227,7 +220,7 @@
             transition: none;
         }
 
-        /* Right: Touch Control Dock */
+        /* Touch Control Dock */
         .touch-dock {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -307,7 +300,7 @@
         .btn-snap {
             min-height: 76px;
             border-radius: 16px;
-            background: #FD3F3F;
+            background: #F35044;
             color: #111111;
             font-size: 1.35rem;
             font-weight: 900;
@@ -394,7 +387,7 @@
 
         .modal-box {
             width: 100%;
-            max-width: 680px;
+            max-width: 700px;
             max-height: 92vh;
             background: var(--panel);
             border: 1px solid var(--border);
@@ -464,6 +457,45 @@
             color: #e2e2e2;
         }
 
+        .tpl-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .tpl-card-btn {
+            min-height: 68px;
+            border-radius: 12px;
+            background: #1b1b1b;
+            border: 2px solid #3a3a3a;
+            color: #e5e5e5;
+            padding: 10px 12px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .tpl-card-btn strong {
+            font-size: 0.98rem;
+        }
+
+        .tpl-card-btn span {
+            font-size: 0.8rem;
+            color: #9e9e9e;
+        }
+
+        .tpl-card-btn.active {
+            background: #ffffff;
+            color: #111111;
+            border-color: #ffffff;
+        }
+
+        .tpl-card-btn.active span {
+            color: #444444;
+        }
+
         .input-wrap {
             display: flex;
             flex-direction: column;
@@ -479,16 +511,23 @@
         }
 
         input[type="text"],
+        textarea,
         select {
             width: 100%;
             min-height: 46px;
-            padding: 8px 12px;
+            padding: 10px 12px;
             border-radius: 10px;
             border: 1px solid #444;
             background: #141414;
             color: #fff;
             font-size: 0.98rem;
             font-family: inherit;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+            line-height: 1.4;
         }
 
         input[type="range"] {
@@ -594,7 +633,7 @@
     <header>
         <div class="brand">
             <span>THE NEWS PHOTOBOOTH</span>
-            <span class="badge">A3 B&amp;W</span>
+            <div hidden><span class="badge" id="headerBadge">TEMPLATE 1 • A3 B&amp;W</span></div>
         </div>
         <button id="btnOpenSettings" class="btn-settings-top" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -607,7 +646,6 @@
 
     <!-- MAIN SCREEN -->
     <main class="main-kiosk">
-        <!-- Newspaper Stage -->
         <section class="stage-wrap" id="stageWrap">
             <div class="paper-stage" id="paperStage">
                 <img id="templateImg" class="template-img" alt="Newspaper Template" />
@@ -616,35 +654,62 @@
                     <video id="webcamVideo" autoplay playsinline muted></video>
                 </div>
 
-                <!-- Dynamic SVG Text Layer (Supports ALL fonts & sizes) -->
+                <!-- Dynamic SVG Text Layer (Handles Template 1, Template 2, and Custom Overlays) -->
                 <svg id="textOverlaySvg" class="text-overlay-layer" viewBox="0 0 1200 1540" preserveAspectRatio="none">
-                    <!-- Header (Masthead + Subheader + Headline) -->
-                    <g id="svgHeaderGroup">
-                        <rect id="headerMaskRect" x="60" y="60" width="1080" height="470" fill="transparent" />
-                        <text id="svgMastheadText" x="600" y="195" text-anchor="middle" fill="#2f2f2f">The News
-                            Thailand</text>
-                        <text id="svgSubLeftText" x="88" y="288" text-anchor="start" fill="#2f2f2f">VOL. 11, NO.5</text>
-                        <text id="svgSubMidText" x="600" y="288" text-anchor="middle" fill="#2f2f2f">SPECIAL
-                            EDITION</text>
-                        <text id="svgHeadlineText" x="600" y="512" text-anchor="middle" fill="#333333">BREAKING
-                            NEW</text>
-                    </g>
-
-                    <!-- Date (Top-Right) -->
-                    <g id="svgDateGroup">
-                        <rect id="dateMaskRect" x="876" y="250" width="246" height="58" fill="#ffffff" />
-                        <text id="svgDateText" x="1112" y="288" text-anchor="end" fill="#2f2f2f">10 APRIL 2045</text>
-                    </g>
-
-                    <!-- Bottom 2 Lines -->
-                    <g id="svgBottomGroup">
-                        <rect id="bottomMaskRect" x="78" y="1175" width="1044" height="262" fill="#ffffff" />
-                        <g id="svgBottomScaleGroup" transform="translate(600, 0) scale(0.84, 1)">
-                            <text id="svgLine1Text" x="0" y="1300" text-anchor="middle" fill="#333333">BENJAMIN &amp;
-                                ELEANOR</text>
-                            <text id="svgLine2Text" x="0" y="1426" text-anchor="middle" fill="#333333">ARE GETTING
-                                MARRIED</text>
+                    <!-- ===== TEMPLATE 1 / CUSTOM OVERLAY ===== -->
+                    <g id="t1TextLayer">
+                        <g id="t1HeaderGroup">
+                            <rect id="t1HeaderMask" x="60" y="60" width="1080" height="470" fill="transparent" />
+                            <text id="t1Masthead" x="600" y="195" text-anchor="middle" fill="#2f2f2f">The News
+                                Thailand</text>
+                            <text id="t1SubLeft" x="88" y="288" text-anchor="start" fill="#2f2f2f">VOL. 11, NO.5</text>
+                            <text id="t1SubMid" x="600" y="288" text-anchor="middle" fill="#2f2f2f">SPECIAL
+                                EDITION</text>
+                            <text id="t1Headline" x="600" y="512" text-anchor="middle" fill="#333333">BREAKING
+                                NEW</text>
                         </g>
+
+                        <g id="t1DateGroup">
+                            <rect id="t1DateMask" x="876" y="250" width="246" height="58" fill="transparent" />
+                            <text id="t1Date" x="1112" y="288" text-anchor="end" fill="#2f2f2f">10 APRIL 2045</text>
+                        </g>
+
+                        <g id="t1BottomGroup">
+                            <rect id="t1BottomMask" x="78" y="1175" width="1044" height="262" fill="transparent" />
+                            <g id="t1BottomScale" transform="translate(600, 0) scale(0.84, 1)">
+                                <text id="t1Line1" x="0" y="1300" text-anchor="middle" fill="#333333">BENJAMIN &amp;
+                                    ELEANOR</text>
+                                <text id="t1Line2" x="0" y="1426" text-anchor="middle" fill="#333333">ARE GETTING
+                                    MARRIED</text>
+                            </g>
+                        </g>
+                    </g>
+
+                    <!-- ===== TEMPLATE 2 LAYER (1200x1700) ===== -->
+                    <g id="t2TextLayer" style="display:none;">
+                        <!-- Left Box (2 lines) -->
+                        <text id="t2Left1" x="185" y="124" text-anchor="middle" fill="#1a1a1a">SPECIAL</text>
+                        <text id="t2Left2" x="185" y="158" text-anchor="middle" fill="#1a1a1a">EDITION</text>
+
+                        <!-- Center Masthead -->
+                        <text id="t2Masthead" x="597" y="154" text-anchor="middle" fill="#1a1a1a">The News</text>
+
+                        <!-- Right Box Date (2 lines) -->
+                        <text id="t2Date1" x="936" y="124" text-anchor="start" fill="#1a1a1a">TUESDAY,</text>
+                        <text id="t2Date2" x="936" y="158" text-anchor="start" fill="#1a1a1a">10 MAY</text>
+
+                        <!-- Sub-headline -->
+                        <text id="t2SubHeadline" x="600" y="286" text-anchor="middle" fill="#1a1a1a">BREAKING
+                            NEWS</text>
+
+                        <!-- Big 2-Line Topic above Photo -->
+                        <g id="t2TopicScale" transform="translate(600, 0) scale(0.78, 1)">
+                            <text id="t2Line1" x="0" y="508" text-anchor="middle" fill="#0d0d0d">THE TOPIC</text>
+                            <text id="t2Line2" x="0" y="716" text-anchor="middle" fill="#0d0d0d">2 LINE</text>
+                        </g>
+
+                        <!-- Bottom 3-line Caption -->
+                        <text id="t2Caption" x="56" y="1556" text-anchor="start" fill="#1a1a1a"></text>
                     </g>
                 </svg>
 
@@ -660,7 +725,6 @@
         <aside class="touch-dock">
             <div id="cameraError" class="status-banner hidden"></div>
 
-            <!-- 1. ตั้งดีเลย์ -->
             <div class="dock-group">
                 <p class="dock-label">ตั้งดีเลย์ถ่ายรูป</p>
                 <div class="pill-grid-3">
@@ -670,7 +734,6 @@
                 </div>
             </div>
 
-            <!-- 2. โทนสีหนังสือพิมพ์ (ขาว-ดำ) -->
             <div class="dock-group">
                 <p class="dock-label">โทนสีหนังสือพิมพ์ (ขาว-ดำ)</p>
                 <div class="pill-grid-3">
@@ -680,7 +743,6 @@
                 </div>
             </div>
 
-            <!-- 3. ปุ่มถ่าย / ถ่ายใหม่ & ปริ้น -->
             <div class="action-stack">
                 <button id="btnSnap" class="btn-snap" type="button">ถ่ายรูป</button>
                 <button id="btnPrint" class="btn-print" type="button" disabled>ปริ้น A3</button>
@@ -692,133 +754,163 @@
     <div class="modal-backdrop" id="settingsModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h2>ตั้งค่าหนังสือพิมพ์ &amp; ฟอนต์ทั้งหมด</h2>
+                <h2>ตั้งค่า Template, ข้อความ &amp; ฟอนต์ทั้งหมด</h2>
                 <button id="btnCloseSettingsTop" class="btn-secondary-lg" style="min-height:40px;" type="button">ปิด</button>
             </div>
 
             <div class="modal-body">
-                <!-- 1. ข้อความบนหน้าหนังสือพิมพ์ -->
+                <!-- 1. เลือกรูปแบบ Template -->
                 <div class="field-group">
-                    <h3>1. แก้ไขข้อความบนหน้าหนังสือพิมพ์</h3>
-
-                    <div class="toggle-touch">
-                        <span>แก้คำ "วัน เดือน ปี" และ "2 บรรทัดล่าง" ทับ Template</span>
-                        <input type="checkbox" id="overrideTextToggle" checked />
+                    <h3>1. เลือกรูปแบบ Template</h3>
+                    <div class="tpl-grid">
+                        <button type="button" class="tpl-card-btn active" id="btnSelectTpl1">
+              <strong>แบบที่ 1 (รูปใหญ่กลาง)</strong>
+              <span>The News Thailand • ข้อความ 2 บรรทัดล่าง</span>
+            </button>
+                        <button type="button" class="tpl-card-btn" id="btnSelectTpl2">
+              <strong>แบบที่ 2 (Topic 2 บรรทัดบน)</strong>
+              <span>หัวตาราง 3 ช่อง • THE TOPIC 2 LINE • คำบรรยายล่าง</span>
+            </button>
                     </div>
-
-                    <div class="input-wrap">
-                        <label for="inputDate">วัน เดือน ปี (มุมขวาบน)</label>
-                        <input type="text" id="inputDate" placeholder="เช่น 10 APRIL 2045" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputLine1">ข้อความบรรทัดล่างที่ 1</label>
-                        <input type="text" id="inputLine1" placeholder="เช่น BENJAMIN &amp; ELEANOR" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputLine2">ข้อความบรรทัดล่างที่ 2</label>
-                        <input type="text" id="inputLine2" placeholder="เช่น ARE GETTING MARRIED" />
-                    </div>
-
-                    <div class="toggle-touch">
-                        <span>เขียนทับหัวหนังสือพิมพ์ &amp; พาดหัวบนรูป Template ด้วย</span>
-                        <input type="checkbox" id="overrideHeaderToggle" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputMasthead">หัวหนังสือพิมพ์ (ด้านบนสุด)</label>
-                        <input type="text" id="inputMasthead" />
-                    </div>
-
-                    <div class="input-wrap">
-                        <label for="inputHeadline">พาดหัวใหญ่</label>
-                        <input type="text" id="inputHeadline" />
+                    <div class="btn-modal-row">
+                        <label class="btn-secondary-lg">
+              อัปโหลดรูป Template เอง
+              <input type="file" id="templateUpload" accept="image/*" hidden />
+            </label>
+                        <button type="button" id="btnAutoDetect" class="btn-secondary-lg">ตรวจจับกรอบสีดำอัตโนมัติ</button>
                     </div>
                 </div>
 
-                <!-- 2. ปรับฟอนต์ทั้งหมด -->
+                <!-- 2. แก้ไขข้อความ -->
                 <div class="field-group">
-                    <h3>2. ปรับฟอนต์ทั้งหมด (Fonts)</h3>
+                    <h3>2. แก้ไขข้อความบนหน้าหนังสือพิมพ์</h3>
 
-                    <!-- Global Apply All -->
+                    <div id="customOverlayToggles" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+                        <div class="toggle-touch">
+                            <span>แก้คำ "วัน เดือน ปี" และ "2 บรรทัดล่าง" ทับรูปอัปโหลด</span>
+                            <input type="checkbox" id="overrideTextToggle" checked />
+                        </div>
+                        <div class="toggle-touch">
+                            <span>เขียนทับหัวหนังสือพิมพ์ &amp; พาดหัวบนรูปอัปโหลดด้วย</span>
+                            <input type="checkbox" id="overrideHeaderToggle" />
+                        </div>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputMasthead">หัวหนังสือพิมพ์ (เช่น The News Thailand / The News)</label>
+                        <input type="text" id="inputMasthead" />
+                    </div>
+
+                    <div class="input-wrap" id="wrapSubLeft">
+                        <label for="inputSubLeft">ข้อความมุมซ้ายบน (เช่น SPECIAL EDITION)</label>
+                        <input type="text" id="inputSubLeft" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputDate">วัน เดือน ปี (มุมขวาบน — ใส่ , เพื่อขึ้นบรรทัดใหม่ในแบบที่ 2)</label>
+                        <input type="text" id="inputDate" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputHeadline">พาดหัวรอง (เช่น BREAKING NEW / BREAKING NEWS)</label>
+                        <input type="text" id="inputHeadline" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputLine1" id="labelLine1">ข้อความ 2 บรรทัดใหญ่ (บรรทัดที่ 1)</label>
+                        <input type="text" id="inputLine1" />
+                    </div>
+
+                    <div class="input-wrap">
+                        <label for="inputLine2" id="labelLine2">ข้อความ 2 บรรทัดใหญ่ (บรรทัดที่ 2)</label>
+                        <input type="text" id="inputLine2" />
+                    </div>
+
+                    <div class="input-wrap hidden" id="wrapCaption">
+                        <label for="inputCaption">คำบรรยายด้านล่าง (สำหรับแบบที่ 2)</label>
+                        <textarea id="inputCaption"></textarea>
+                    </div>
+                </div>
+
+                <!-- 3. ปรับฟอนต์ทั้งหมด -->
+                <div class="field-group">
+                    <h3>3. ปรับฟอนต์ทั้งหมด (Fonts)</h3>
+
                     <div class="sub-card">
                         <div class="sub-card-title">เปลี่ยนฟอนต์ทุกส่วนพร้อมกัน</div>
                         <div class="btn-modal-row" style="grid-template-columns: 1fr auto;">
                             <select id="globalFontSelect" class="font-select"></select>
                             <button type="button" id="btnApplyAllFonts" class="btn-secondary-lg">ใช้กับทั้งหมด</button>
                         </div>
-                        <button type="button" id="btnResetFonts" class="btn-secondary-lg" style="min-height:40px; font-size:0.85rem;">รีเซ็ตฟอนต์เริ่มต้น</button>
+                        <button type="button" id="btnResetFonts" class="btn-secondary-lg" style="min-height:40px; font-size:0.85rem;">รีเซ็ตฟอนต์เริ่มต้นของแบบที่เลือก</button>
                     </div>
 
-                    <!-- Per-section Fonts -->
                     <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์หัวหนังสือพิมพ์ (บนสุด)</div>
+                        <div class="sub-card-title">ฟอนต์หัวหนังสือพิมพ์ (The News)</div>
                         <div class="input-wrap">
                             <label>แบบอักษร</label>
                             <select id="fontMasthead" class="font-select"></select>
                         </div>
                         <div class="input-wrap">
                             <label><span>ขนาดตัวอักษร</span><span id="sizeMastheadVal">112</span></label>
-                            <input type="range" id="sizeMasthead" min="50" max="170" value="112" />
+                            <input type="range" id="sizeMasthead" min="45" max="170" value="112" />
                         </div>
                     </div>
 
                     <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์แถบ "วัน เดือน ปี" และฉบับที่</div>
+                        <div class="sub-card-title">ฟอนต์แถบ "วัน เดือน ปี" และกล่องหัวข้อ</div>
                         <div class="input-wrap">
                             <label>แบบอักษร</label>
                             <select id="fontDate" class="font-select"></select>
                         </div>
                         <div class="input-wrap">
                             <label><span>ขนาดตัวอักษร</span><span id="sizeDateVal">22</span></label>
-                            <input type="range" id="sizeDate" min="14" max="42" value="22" />
+                            <input type="range" id="sizeDate" min="14" max="44" value="22" />
                         </div>
                     </div>
 
                     <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์พาดหัวใหญ่ (BREAKING NEW)</div>
+                        <div class="sub-card-title">ฟอนต์พาดหัวรอง (BREAKING NEWS)</div>
                         <div class="input-wrap">
                             <label>แบบอักษร</label>
                             <select id="fontHeadline" class="font-select"></select>
                         </div>
                         <div class="input-wrap">
                             <label><span>ขนาดตัวอักษร</span><span id="sizeHeadlineVal">168</span></label>
-                            <input type="range" id="sizeHeadline" min="70" max="220" value="168" />
+                            <input type="range" id="sizeHeadline" min="28" max="220" value="168" />
                         </div>
                     </div>
 
                     <div class="sub-card">
-                        <div class="sub-card-title">ฟอนต์ข้อความ 2 บรรทัดล่างสุด</div>
+                        <div class="sub-card-title">ฟอนต์ข้อความ 2 บรรทัดใหญ่ (Topic / ชื่อคู่บ่าวสาว)</div>
                         <div class="input-wrap">
                             <label>แบบอักษร</label>
                             <select id="fontBottom" class="font-select"></select>
                         </div>
                         <div class="input-wrap">
                             <label><span>ขนาดตัวอักษร</span><span id="sizeBottomVal">112</span></label>
-                            <input type="range" id="sizeBottom" min="50" max="160" value="112" />
+                            <input type="range" id="sizeBottom" min="50" max="250" value="112" />
                         </div>
                         <div class="input-wrap">
                             <label><span>ความกว้างตัวอักษร</span><span id="scaleBottomVal">84%</span></label>
-                            <input type="range" id="scaleBottom" min="60" max="115" value="84" />
+                            <input type="range" id="scaleBottom" min="55" max="115" value="84" />
+                        </div>
+                    </div>
+
+                    <div class="sub-card hidden" id="captionFontCard">
+                        <div class="sub-card-title">ฟอนต์คำบรรยายด้านล่าง (แบบที่ 2)</div>
+                        <div class="input-wrap">
+                            <label>แบบอักษร</label>
+                            <select id="fontCaption" class="font-select"></select>
+                        </div>
+                        <div class="input-wrap">
+                            <label><span>ขนาดตัวอักษร</span><span id="sizeCaptionVal">30</span></label>
+                            <input type="range" id="sizeCaption" min="18" max="48" value="30" />
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. Template Image -->
-                <div class="field-group">
-                    <h3>3. รูปพื้นหลัง Template</h3>
-                    <div class="btn-modal-row">
-                        <label class="btn-secondary-lg">
-              อัปโหลดรูป Template
-              <input type="file" id="templateUpload" accept="image/*" hidden />
-            </label>
-                        <button type="button" id="btnResetTemplate" class="btn-secondary-lg">ใช้แบบจำลองเริ่มต้น</button>
-                    </div>
-                    <button type="button" id="btnAutoDetect" class="btn-secondary-lg">ตรวจจับกรอบสีดำอัตโนมัติ</button>
-                </div>
-
-                <!-- 4. Camera & Mirror -->
+                <!-- 4. กล้อง Webcam -->
                 <div class="field-group">
                     <h3>4. กล้อง Webcam</h3>
                     <div class="input-wrap">
@@ -831,7 +923,7 @@
                     </div>
                 </div>
 
-                <!-- 5. Fine Box Alignment -->
+                <!-- 5. ปรับตำแหน่งช่องรูป -->
                 <div class="field-group">
                     <h3>5. ปรับตำแหน่งช่องรูปให้ตรง Template</h3>
                     <div class="toggle-touch">
@@ -870,7 +962,7 @@
     </div>
 
     <script>
-        // ================= FONT OPTIONS & DEFAULTS =================
+        // ================= FONT OPTIONS =================
     const FONT_OPTIONS = [
       { label: "Old English (หนังสือพิมพ์คลาสสิก)", value: "'UnifrakturMaguntia', Georgia, serif" },
       { label: "Anton / Impact (พาดหัวตัวหนาสูง)", value: "'Anton', Impact, 'Arial Black', sans-serif" },
@@ -884,50 +976,89 @@
       { label: "Sarabun (ไทยอ่านง่าย)", value: "'Sarabun', sans-serif" }
     ];
 
-    const STORAGE_KEY_TEMPLATE = "np_kiosk_template_v3";
-    const STORAGE_KEY_BOX = "np_kiosk_box_v3";
-    const STORAGE_KEY_TEXT = "np_kiosk_text_v3";
-    const STORAGE_KEY_FONTS = "np_kiosk_fonts_v3";
+    const STORAGE_KEY_STATE = "np_kiosk_state_v4";
 
-    const DEFAULT_BOX = { top: 38.0, left: 7.4, width: 85.2, height: 37.5 };
-    const DEFAULT_TEXT = {
-      override: true,
-      overrideHeader: false,
-      masthead: "The News Thailand",
-      subLeft: "VOL. 11, NO.5",
-      subMid: "SPECIAL EDITION",
-      date: "10 APRIL 2045",
-      headline: "BREAKING NEW",
-      line1: "BENJAMIN & ELEANOR",
-      line2: "ARE GETTING MARRIED"
+    const PRESETS = {
+      t1: {
+        box: { top: 38.0, left: 7.4, width: 85.2, height: 37.5 },
+        text: {
+          override: true,
+          overrideHeader: false,
+          masthead: "The News Thailand",
+          subLeft: "VOL. 11, NO.5",
+          subMid: "SPECIAL EDITION",
+          date: "10 APRIL 2045",
+          headline: "BREAKING NEW",
+          line1: "BENJAMIN & ELEANOR",
+          line2: "ARE GETTING MARRIED",
+          caption: ""
+        },
+        fonts: {
+          mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
+          mastheadSize: 112,
+          dateFamily: "Georgia, 'Times New Roman', serif",
+          dateSize: 22,
+          headlineFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+          headlineSize: 168,
+          bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+          bottomSize: 112,
+          bottomScale: 84,
+          captionFamily: "Georgia, 'Noto Serif Thai', serif",
+          captionSize: 28
+        }
+      },
+      t2: {
+        box: { top: 44.4, left: 4.7, width: 90.6, height: 42.3 },
+        text: {
+          override: true,
+          overrideHeader: true,
+          masthead: "The News",
+          subLeft: "SPECIAL EDITION",
+          subMid: "",
+          date: "TUESDAY, 10 MAY",
+          headline: "BREAKING NEWS",
+          line1: "THE TOPIC",
+          line2: "2 LINE",
+          caption: "Every picture tells a story, and every moment is worth celebrating. Freeze this frame in time and hold onto the feeling—because today’s little snapshots become tomorrow’s favorite memories."
+        },
+        fonts: {
+          mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
+          mastheadSize: 88,
+          dateFamily: "Georgia, 'Times New Roman', serif",
+          dateSize: 29,
+          headlineFamily: "Georgia, 'Playfair Display', serif",
+          headlineSize: 44,
+          bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
+          bottomSize: 225,
+          bottomScale: 78,
+          captionFamily: "Georgia, 'Noto Serif Thai', serif",
+          captionSize: 30
+        }
+      }
     };
 
-    const DEFAULT_FONTS = {
-      mastheadFamily: "'UnifrakturMaguntia', Georgia, serif",
-      mastheadSize: 112,
-      dateFamily: "Georgia, 'Times New Roman', serif",
-      dateSize: 22,
-      headlineFamily: "'Anton', Impact, 'Arial Black', sans-serif",
-      headlineSize: 168,
-      bottomFamily: "'Anton', Impact, 'Arial Black', sans-serif",
-      bottomSize: 112,
-      bottomScale: 84
+    // App State
+    let appState = {
+      mode: "t1", // "t1" | "t2" | "custom"
+      customDataUrl: null,
+      t1: JSON.parse(JSON.stringify(PRESETS.t1)),
+      t2: JSON.parse(JSON.stringify(PRESETS.t2)),
+      custom: JSON.parse(JSON.stringify(PRESETS.t1))
     };
 
-    let box = { ...DEFAULT_BOX };
-    let textConfig = { ...DEFAULT_TEXT };
-    let fontConfig = { ...DEFAULT_FONTS };
     let countdownSec = 3;
     let tone = { contrast: 118, brightness: 105 };
     let isCapturing = false;
     let isPreviewMode = false;
-    let isCustomTemplate = false;
     let currentStream = null;
     let templateImage = new Image();
     let lastCapturedFrameCanvas = null;
     let capturedDataUrl = null;
 
+    const activeProfile = () => appState[appState.mode];
+
     // ================= DOM ELEMENTS =================
+    const headerBadge = document.getElementById("headerBadge");
     const stageWrap = document.getElementById("stageWrap");
     const paperStage = document.getElementById("paperStage");
     const templateImgEl = document.getElementById("templateImg");
@@ -943,32 +1074,55 @@
     const btnSnap = document.getElementById("btnSnap");
     const btnPrint = document.getElementById("btnPrint");
 
-    // SVG Text Elements
-    const svgHeaderGroup = document.getElementById("svgHeaderGroup");
-    const svgDateGroup = document.getElementById("svgDateGroup");
-    const svgBottomGroup = document.getElementById("svgBottomGroup");
-    const headerMaskRect = document.getElementById("headerMaskRect");
-    const dateMaskRect = document.getElementById("dateMaskRect");
-    const bottomMaskRect = document.getElementById("bottomMaskRect");
-    const svgBottomScaleGroup = document.getElementById("svgBottomScaleGroup");
+    const textOverlaySvg = document.getElementById("textOverlaySvg");
+    const t1TextLayer = document.getElementById("t1TextLayer");
+    const t2TextLayer = document.getElementById("t2TextLayer");
 
-    const svgMastheadText = document.getElementById("svgMastheadText");
-    const svgSubLeftText = document.getElementById("svgSubLeftText");
-    const svgSubMidText = document.getElementById("svgSubMidText");
-    const svgDateText = document.getElementById("svgDateText");
-    const svgHeadlineText = document.getElementById("svgHeadlineText");
-    const svgLine1Text = document.getElementById("svgLine1Text");
-    const svgLine2Text = document.getElementById("svgLine2Text");
+    // T1 SVG elements
+    const t1HeaderGroup = document.getElementById("t1HeaderGroup");
+    const t1DateGroup = document.getElementById("t1DateGroup");
+    const t1BottomGroup = document.getElementById("t1BottomGroup");
+    const t1HeaderMask = document.getElementById("t1HeaderMask");
+    const t1DateMask = document.getElementById("t1DateMask");
+    const t1BottomMask = document.getElementById("t1BottomMask");
+    const t1BottomScale = document.getElementById("t1BottomScale");
+    const t1Masthead = document.getElementById("t1Masthead");
+    const t1SubLeft = document.getElementById("t1SubLeft");
+    const t1SubMid = document.getElementById("t1SubMid");
+    const t1Date = document.getElementById("t1Date");
+    const t1Headline = document.getElementById("t1Headline");
+    const t1Line1 = document.getElementById("t1Line1");
+    const t1Line2 = document.getElementById("t1Line2");
 
-    // Settings Controls
+    // T2 SVG elements
+    const t2Left1 = document.getElementById("t2Left1");
+    const t2Left2 = document.getElementById("t2Left2");
+    const t2Masthead = document.getElementById("t2Masthead");
+    const t2Date1 = document.getElementById("t2Date1");
+    const t2Date2 = document.getElementById("t2Date2");
+    const t2SubHeadline = document.getElementById("t2SubHeadline");
+    const t2TopicScale = document.getElementById("t2TopicScale");
+    const t2Line1 = document.getElementById("t2Line1");
+    const t2Line2 = document.getElementById("t2Line2");
+    const t2Caption = document.getElementById("t2Caption");
+
+    // Settings Elements
     const settingsModal = document.getElementById("settingsModal");
+    const btnSelectTpl1 = document.getElementById("btnSelectTpl1");
+    const btnSelectTpl2 = document.getElementById("btnSelectTpl2");
+    const customOverlayToggles = document.getElementById("customOverlayToggles");
     const overrideTextToggle = document.getElementById("overrideTextToggle");
     const overrideHeaderToggle = document.getElementById("overrideHeaderToggle");
+
     const inputMasthead = document.getElementById("inputMasthead");
+    const inputSubLeft = document.getElementById("inputSubLeft");
     const inputDate = document.getElementById("inputDate");
     const inputHeadline = document.getElementById("inputHeadline");
     const inputLine1 = document.getElementById("inputLine1");
     const inputLine2 = document.getElementById("inputLine2");
+    const inputCaption = document.getElementById("inputCaption");
+    const wrapCaption = document.getElementById("wrapCaption");
+    const captionFontCard = document.getElementById("captionFontCard");
 
     const globalFontSelect = document.getElementById("globalFontSelect");
     const fontMasthead = document.getElementById("fontMasthead");
@@ -980,6 +1134,8 @@
     const fontBottom = document.getElementById("fontBottom");
     const sizeBottom = document.getElementById("sizeBottom");
     const scaleBottom = document.getElementById("scaleBottom");
+    const fontCaption = document.getElementById("fontCaption");
+    const sizeCaption = document.getElementById("sizeCaption");
 
     const cameraSelect = document.getElementById("cameraSelect");
     const mirrorToggle = document.getElementById("mirrorToggle");
@@ -990,6 +1146,16 @@
     const boxHeight = document.getElementById("boxHeight");
 
     // ================= HELPERS =================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+      } catch (_) {
+        // Fallback if custom image exceeds storage quota
+        const slim = { ...appState, customDataUrl: null };
+        try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(slim)); } catch (_) {}
+      }
+    }
+
     function getFontWeight(family) {
       if (family.includes("UnifrakturMaguntia") || family.includes("Anton") || family.includes("Chonburi")) {
         return "400";
@@ -1009,8 +1175,60 @@
       });
     }
 
-    // Fallback paper lines only (all text rendered dynamically so ALL fonts are editable!)
-    function createFallbackTemplateDataUrl() {
+    // Split text into 2 lines for Template 2 boxes (on newline or comma or middle space)
+    function splitTwoLines(str) {
+      const s = (str || "").trim().toUpperCase();
+      if (!s) return ["", ""];
+      if (s.includes("\n")) {
+        const p = s.split("\n");
+        return [p[0].trim(), p.slice(1).join(" ").trim()];
+      }
+      if (s.includes(",")) {
+        const idx = s.indexOf(",");
+        return [s.slice(0, idx + 1).trim(), s.slice(idx + 1).trim()];
+      }
+      const words = s.split(/\s+/);
+      if (words.length <= 1) return [s, ""];
+      const mid = Math.ceil(words.length / 2);
+      return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+    }
+
+    // Word-wrap supporting English & Thai via Intl.Segmenter
+    function wrapTextLines(ctx, text, maxWidth) {
+      const paragraphs = (text || "").split("\n");
+      const lines = [];
+      const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+        ? new Intl.Segmenter("th", { granularity: "word" })
+        : null;
+
+      paragraphs.forEach(p => {
+        const trimmed = p.trim();
+        if (!trimmed) { lines.push(""); return; }
+
+        let tokens;
+        if (segmenter && /[\u0E00-\u0E7F]/.test(trimmed)) {
+          tokens = Array.from(segmenter.segment(trimmed)).map(s => s.segment);
+        } else {
+          tokens = trimmed.split(/(\s+)/);
+        }
+
+        let current = "";
+        tokens.forEach(tok => {
+          const test = current + tok;
+          if (ctx.measureText(test.trimStart()).width <= maxWidth || !current) {
+            current = test;
+          } else {
+            lines.push(current.trim());
+            current = tok.trimStart();
+          }
+        });
+        if (current.trim()) lines.push(current.trim());
+      });
+      return lines;
+    }
+
+    // ================= BUILT-IN TEMPLATE SVGS =================
+    function createTemplate1BgUrl() {
       const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1540" width="1200" height="1540">
         <rect width="1200" height="1540" fill="#ffffff"/>
@@ -1025,7 +1243,122 @@
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
-    // ================= TEXT & FONT OVERLAY SYNC =================
+    function createTemplate2BgUrl() {
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1700" width="1200" height="1700">
+        <rect width="1200" height="1700" fill="#ffffff"/>
+        <!-- Top boxed header -->
+        <line x1="64" y1="64" x2="1136" y2="64" stroke="#1a1a1a" stroke-width="2.5"/>
+        <line x1="306" y1="64" x2="306" y2="194" stroke="#1a1a1a" stroke-width="2.5"/>
+        <line x1="888" y1="64" x2="888" y2="194" stroke="#1a1a1a" stroke-width="2.5"/>
+        <line x1="64" y1="194" x2="1136" y2="194" stroke="#1a1a1a" stroke-width="7"/>
+        <line x1="64" y1="207" x2="1136" y2="207" stroke="#1a1a1a" stroke-width="2.5"/>
+        <!-- Large black photo box -->
+        <rect x="56" y="754" width="1088" height="720" fill="#000000"/>
+        <!-- Bottom thick rule -->
+        <line x1="56" y1="1500" x2="1144" y2="1500" stroke="#1a1a1a" stroke-width="7"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // ================= LOAD TEMPLATE & SYNC UI =================
+    function activateTemplateMode(autoDetectCustom = false) {
+      const mode = appState.mode;
+      let src;
+      if (mode === "t2") {
+        src = createTemplate2BgUrl();
+        textOverlaySvg.setAttribute("viewBox", "0 0 1200 1700");
+        headerBadge.textContent = "TEMPLATE 2 • A3 B&W";
+      } else if (mode === "custom" && appState.customDataUrl) {
+        src = appState.customDataUrl;
+        textOverlaySvg.setAttribute("viewBox", "0 0 1200 1540");
+        headerBadge.textContent = "CUSTOM • A3 B&W";
+      } else {
+        appState.mode = "t1";
+        src = createTemplate1BgUrl();
+        textOverlaySvg.setAttribute("viewBox", "0 0 1200 1540");
+        headerBadge.textContent = "TEMPLATE 1 • A3 B&W";
+      }
+
+      btnSelectTpl1.classList.toggle("active", appState.mode === "t1");
+      btnSelectTpl2.classList.toggle("active", appState.mode === "t2");
+      customOverlayToggles.classList.toggle("hidden", appState.mode !== "custom");
+
+      const isT2 = appState.mode === "t2";
+      wrapCaption.classList.toggle("hidden", !isT2);
+      captionFontCard.classList.toggle("hidden", !isT2);
+      document.getElementById("labelLine1").textContent = isT2
+        ? "หัวข้อใหญ่เหนือรูป (บรรทัดที่ 1)"
+        : "ข้อความ 2 บรรทัดล่าง (บรรทัดที่ 1)";
+      document.getElementById("labelLine2").textContent = isT2
+        ? "หัวข้อใหญ่เหนือรูป (บรรทัดที่ 2)"
+        : "ข้อความ 2 บรรทัดล่าง (บรรทัดที่ 2)";
+
+      syncInputsFromActiveProfile();
+
+      templateImage = new Image();
+      templateImage.onload = () => {
+        templateImgEl.src = src;
+        const w = templateImage.naturalWidth || 1200;
+        const h = templateImage.naturalHeight || (isT2 ? 1700 : 1540);
+        paperStage.style.aspectRatio = `${w} / ${h}`;
+
+        if (autoDetectCustom) {
+          detectDarkRectangle(templateImage);
+        }
+        applyBoxStyles();
+        applyTextAndFonts();
+      };
+      templateImage.src = src;
+    }
+
+    function syncInputsFromActiveProfile() {
+      const p = activeProfile();
+      // Text
+      overrideTextToggle.checked = p.text.override;
+      overrideHeaderToggle.checked = p.text.overrideHeader;
+      inputMasthead.value = p.text.masthead;
+      inputSubLeft.value = p.text.subLeft;
+      inputDate.value = p.text.date;
+      inputHeadline.value = p.text.headline;
+      inputLine1.value = p.text.line1;
+      inputLine2.value = p.text.line2;
+      inputCaption.value = p.text.caption || "";
+
+      // Fonts
+      fontMasthead.value = p.fonts.mastheadFamily;
+      sizeMasthead.value = p.fonts.mastheadSize;
+      document.getElementById("sizeMastheadVal").textContent = p.fonts.mastheadSize;
+
+      fontDate.value = p.fonts.dateFamily;
+      sizeDate.value = p.fonts.dateSize;
+      document.getElementById("sizeDateVal").textContent = p.fonts.dateSize;
+
+      fontHeadline.value = p.fonts.headlineFamily;
+      sizeHeadline.value = p.fonts.headlineSize;
+      document.getElementById("sizeHeadlineVal").textContent = p.fonts.headlineSize;
+
+      fontBottom.value = p.fonts.bottomFamily;
+      sizeBottom.value = p.fonts.bottomSize;
+      document.getElementById("sizeBottomVal").textContent = p.fonts.bottomSize;
+      scaleBottom.value = p.fonts.bottomScale;
+      document.getElementById("scaleBottomVal").textContent = p.fonts.bottomScale + "%";
+
+      fontCaption.value = p.fonts.captionFamily || "Georgia, 'Noto Serif Thai', serif";
+      sizeCaption.value = p.fonts.captionSize || 30;
+      document.getElementById("sizeCaptionVal").textContent = p.fonts.captionSize || 30;
+
+      // Box
+      boxTop.value = p.box.top;
+      boxLeft.value = p.box.left;
+      boxWidth.value = p.box.width;
+      boxHeight.value = p.box.height;
+      document.getElementById("topVal").textContent = p.box.top + "%";
+      document.getElementById("leftVal").textContent = p.box.left + "%";
+      document.getElementById("widthVal").textContent = p.box.width + "%";
+      document.getElementById("heightVal").textContent = p.box.height + "%";
+    }
+
     function fitSvgTextWidth(textEl, maxWidth, baseSize) {
       textEl.setAttribute("font-size", baseSize);
       try {
@@ -1038,109 +1371,131 @@
     }
 
     function applyTextAndFonts() {
-      const showHeader = !isCustomTemplate || textConfig.overrideHeader;
-      const showDateAndBottom = !isCustomTemplate || textConfig.override;
+      const p = activeProfile();
+      const tc = p.text;
+      const fc = p.fonts;
+      const isT2 = appState.mode === "t2";
+      const isCustom = appState.mode === "custom";
 
-      svgHeaderGroup.style.display = showHeader ? "block" : "none";
-      svgDateGroup.style.display = showDateAndBottom ? "block" : "none";
-      svgBottomGroup.style.display = showDateAndBottom ? "block" : "none";
+      t1TextLayer.style.display = isT2 ? "none" : "block";
+      t2TextLayer.style.display = isT2 ? "block" : "none";
 
-      // Mask rectangles only when overlaying on a custom uploaded template
-      const headerMask = isCustomTemplate && textConfig.overrideHeader ? "#ffffff" : "transparent";
-      const bodyMask = isCustomTemplate && textConfig.override ? "#ffffff" : "transparent";
-      headerMaskRect.setAttribute("fill", headerMask);
-      dateMaskRect.setAttribute("fill", bodyMask);
-      bottomMaskRect.setAttribute("fill", bodyMask);
+      if (!isT2) {
+        const showHeader = !isCustom || tc.overrideHeader;
+        const showBody = !isCustom || tc.override;
+        t1HeaderGroup.style.display = showHeader ? "block" : "none";
+        t1DateGroup.style.display = showBody ? "block" : "none";
+        t1BottomGroup.style.display = showBody ? "block" : "none";
 
-      // Masthead
-      svgMastheadText.textContent = textConfig.masthead || "";
-      svgMastheadText.setAttribute("font-family", fontConfig.mastheadFamily);
-      svgMastheadText.setAttribute("font-weight", getFontWeight(fontConfig.mastheadFamily));
-      fitSvgTextWidth(svgMastheadText, 1020, fontConfig.mastheadSize);
+        t1HeaderMask.setAttribute("fill", isCustom && tc.overrideHeader ? "#ffffff" : "transparent");
+        t1DateMask.setAttribute("fill", isCustom && tc.override ? "#ffffff" : "transparent");
+        t1BottomMask.setAttribute("fill", isCustom && tc.override ? "#ffffff" : "transparent");
 
-      // Subheader & Date
-      const dateWeight = getFontWeight(fontConfig.dateFamily);
-      [svgSubLeftText, svgSubMidText, svgDateText].forEach(el => {
-        el.setAttribute("font-family", fontConfig.dateFamily);
-        el.setAttribute("font-weight", dateWeight);
-        el.setAttribute("letter-spacing", "1.5");
-      });
-      svgSubLeftText.textContent = textConfig.subLeft;
-      svgSubMidText.textContent = textConfig.subMid;
-      svgDateText.textContent = (textConfig.date || "").toUpperCase();
-      fitSvgTextWidth(svgSubLeftText, 240, fontConfig.dateSize);
-      fitSvgTextWidth(svgSubMidText, 300, fontConfig.dateSize);
-      fitSvgTextWidth(svgDateText, 250, fontConfig.dateSize);
+        t1Masthead.textContent = tc.masthead || "";
+        t1Masthead.setAttribute("font-family", fc.mastheadFamily);
+        t1Masthead.setAttribute("font-weight", getFontWeight(fc.mastheadFamily));
+        fitSvgTextWidth(t1Masthead, 1020, fc.mastheadSize);
 
-      // Headline
-      svgHeadlineText.textContent = (textConfig.headline || "").toUpperCase();
-      svgHeadlineText.setAttribute("font-family", fontConfig.headlineFamily);
-      svgHeadlineText.setAttribute("font-weight", getFontWeight(fontConfig.headlineFamily));
-      fitSvgTextWidth(svgHeadlineText, 1024, fontConfig.headlineSize);
+        const dw = getFontWeight(fc.dateFamily);
+        [t1SubLeft, t1SubMid, t1Date].forEach(el => {
+          el.setAttribute("font-family", fc.dateFamily);
+          el.setAttribute("font-weight", dw);
+          el.setAttribute("letter-spacing", "1.5");
+        });
+        t1SubLeft.textContent = tc.subLeft || "";
+        t1SubMid.textContent = tc.subMid || "";
+        t1Date.textContent = (tc.date || "").toUpperCase();
+        fitSvgTextWidth(t1SubLeft, 240, fc.dateSize);
+        fitSvgTextWidth(t1SubMid, 300, fc.dateSize);
+        fitSvgTextWidth(t1Date, 250, fc.dateSize);
 
-      // Bottom 2 Lines
-      const bScale = fontConfig.bottomScale / 100;
-      svgBottomScaleGroup.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
-      const bottomWeight = getFontWeight(fontConfig.bottomFamily);
-      const maxBottomUnscaled = 1024 / bScale;
+        t1Headline.textContent = (tc.headline || "").toUpperCase();
+        t1Headline.setAttribute("font-family", fc.headlineFamily);
+        t1Headline.setAttribute("font-weight", getFontWeight(fc.headlineFamily));
+        fitSvgTextWidth(t1Headline, 1024, fc.headlineSize);
 
-      [svgLine1Text, svgLine2Text].forEach((el, idx) => {
-        el.textContent = ((idx === 0 ? textConfig.line1 : textConfig.line2) || "").toUpperCase();
-        el.setAttribute("font-family", fontConfig.bottomFamily);
-        el.setAttribute("font-weight", bottomWeight);
-        fitSvgTextWidth(el, maxBottomUnscaled, fontConfig.bottomSize);
-      });
+        const bScale = fc.bottomScale / 100;
+        t1BottomScale.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
+        const bw = getFontWeight(fc.bottomFamily);
+        const maxB = 1024 / bScale;
+        [t1Line1, t1Line2].forEach((el, idx) => {
+          el.textContent = ((idx === 0 ? tc.line1 : tc.line2) || "").toUpperCase();
+          el.setAttribute("font-family", fc.bottomFamily);
+          el.setAttribute("font-weight", bw);
+          fitSvgTextWidth(el, maxB, fc.bottomSize);
+        });
+      } else {
+        // ===== TEMPLATE 2 =====
+        t2Masthead.textContent = tc.masthead || "";
+        t2Masthead.setAttribute("font-family", fc.mastheadFamily);
+        t2Masthead.setAttribute("font-weight", getFontWeight(fc.mastheadFamily));
+        fitSvgTextWidth(t2Masthead, 550, fc.mastheadSize);
+
+        const [l1, l2] = splitTwoLines(tc.subLeft);
+        const [d1, d2] = splitTwoLines(tc.date);
+        const dw = getFontWeight(fc.dateFamily);
+        [t2Left1, t2Left2, t2Date1, t2Date2].forEach(el => {
+          el.setAttribute("font-family", fc.dateFamily);
+          el.setAttribute("font-weight", dw);
+          el.setAttribute("letter-spacing", "1");
+        });
+        t2Left1.textContent = l1;
+        t2Left2.textContent = l2;
+        t2Date1.textContent = d1;
+        t2Date2.textContent = d2;
+        fitSvgTextWidth(t2Left1, 220, fc.dateSize);
+        fitSvgTextWidth(t2Left2, 220, fc.dateSize);
+        fitSvgTextWidth(t2Date1, 185, fc.dateSize);
+        fitSvgTextWidth(t2Date2, 185, fc.dateSize);
+
+        t2SubHeadline.textContent = (tc.headline || "").toUpperCase();
+        t2SubHeadline.setAttribute("font-family", fc.headlineFamily);
+        t2SubHeadline.setAttribute("font-weight", getFontWeight(fc.headlineFamily));
+        fitSvgTextWidth(t2SubHeadline, 1040, fc.headlineSize);
+
+        const bScale = fc.bottomScale / 100;
+        t2TopicScale.setAttribute("transform", `translate(600, 0) scale(${bScale}, 1)`);
+        const bw = getFontWeight(fc.bottomFamily);
+        const maxTopic = 1060 / bScale;
+        [t2Line1, t2Line2].forEach((el, idx) => {
+          el.textContent = ((idx === 0 ? tc.line1 : tc.line2) || "").toUpperCase();
+          el.setAttribute("font-family", fc.bottomFamily);
+          el.setAttribute("font-weight", bw);
+          fitSvgTextWidth(el, maxTopic, fc.bottomSize);
+        });
+
+        // Wrap Caption into SVG tspans using offscreen canvas measure
+        const mCtx = renderCanvas.getContext("2d");
+        const capFont = fc.captionFamily || "Georgia, 'Noto Serif Thai', serif";
+        const capSize = fc.captionSize || 30;
+        mCtx.font = `600 ${capSize}px ${capFont}`;
+        const lines = wrapTextLines(mCtx, tc.caption || "", 1088);
+
+        t2Caption.innerHTML = "";
+        t2Caption.setAttribute("font-family", capFont);
+        t2Caption.setAttribute("font-size", capSize);
+        t2Caption.setAttribute("font-weight", "600");
+        const lineH = Math.round(capSize * 1.42);
+        lines.slice(0, 4).forEach((line, idx) => {
+          const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+          tspan.setAttribute("x", "56");
+          tspan.setAttribute("y", String(1552 + idx * lineH));
+          tspan.textContent = line;
+          t2Caption.appendChild(tspan);
+        });
+      }
 
       if (isPreviewMode && lastCapturedFrameCanvas) {
         composeFinalNewspaper(lastCapturedFrameCanvas);
       }
     }
 
-    function syncFontInputs() {
-      fontMasthead.value = fontConfig.mastheadFamily;
-      sizeMasthead.value = fontConfig.mastheadSize;
-      document.getElementById("sizeMastheadVal").textContent = fontConfig.mastheadSize;
-
-      fontDate.value = fontConfig.dateFamily;
-      sizeDate.value = fontConfig.dateSize;
-      document.getElementById("sizeDateVal").textContent = fontConfig.dateSize;
-
-      fontHeadline.value = fontConfig.headlineFamily;
-      sizeHeadline.value = fontConfig.headlineSize;
-      document.getElementById("sizeHeadlineVal").textContent = fontConfig.headlineSize;
-
-      fontBottom.value = fontConfig.bottomFamily;
-      sizeBottom.value = fontConfig.bottomSize;
-      document.getElementById("sizeBottomVal").textContent = fontConfig.bottomSize;
-      scaleBottom.value = fontConfig.bottomScale;
-      document.getElementById("scaleBottomVal").textContent = fontConfig.bottomScale + "%";
-    }
-
-    function saveTextConfig() {
-      localStorage.setItem(STORAGE_KEY_TEXT, JSON.stringify(textConfig));
-    }
-
-    function saveFontConfig() {
-      localStorage.setItem(STORAGE_KEY_FONTS, JSON.stringify(fontConfig));
-    }
-
-    // ================= TEMPLATE LOADING & AUTO-DETECT =================
-    function loadTemplate(src, customFlag, autoDetect = false) {
-      isCustomTemplate = customFlag;
-      templateImage = new Image();
-      templateImage.onload = () => {
-        templateImgEl.src = src;
-        const w = templateImage.naturalWidth || 1200;
-        const h = templateImage.naturalHeight || 1540;
-        paperStage.style.aspectRatio = `${w} / ${h}`;
-
-        if (autoDetect) {
-          detectDarkRectangle(templateImage);
-        }
-        applyBoxStyles();
-        applyTextAndFonts();
-      };
-      templateImage.src = src;
+    function applyBoxStyles() {
+      const b = activeProfile().box;
+      photoSlot.style.top = b.top + "%";
+      photoSlot.style.left = b.left + "%";
+      photoSlot.style.width = b.width + "%";
+      photoSlot.style.height = b.height + "%";
     }
 
     function detectDarkRectangle(img) {
@@ -1158,7 +1513,6 @@
 
       const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
       const rowRuns = [];
-
       for (let y = 0; y < sampleH; y++) {
         let bestLen = 0, bestStart = 0, curLen = 0, curStart = 0;
         for (let x = 0; x < sampleW; x++) {
@@ -1167,19 +1521,10 @@
           if (lum < 85) {
             if (curLen === 0) curStart = x;
             curLen++;
-            if (curLen > bestLen) {
-              bestLen = curLen;
-              bestStart = curStart;
-            }
-          } else {
-            curLen = 0;
-          }
+            if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
+          } else { curLen = 0; }
         }
-        rowRuns.push({
-          isBoxRow: bestLen > sampleW * 0.45,
-          start: bestStart,
-          len: bestLen
-        });
+        rowRuns.push({ isBoxRow: bestLen > sampleW * 0.45, start: bestStart, len: bestLen });
       }
 
       let bestStart = -1, bestEnd = -1, curStart = -1;
@@ -1187,56 +1532,29 @@
         const active = y < sampleH && rowRuns[y].isBoxRow;
         if (active && curStart === -1) curStart = y;
         else if (!active && curStart !== -1) {
-          if (y - curStart > bestEnd - bestStart) {
-            bestStart = curStart;
-            bestEnd = y;
-          }
+          if (y - curStart > bestEnd - bestStart) { bestStart = curStart; bestEnd = y; }
           curStart = -1;
         }
       }
 
       if (bestEnd - bestStart > sampleH * 0.1) {
         const midRun = rowRuns[Math.floor((bestStart + bestEnd) / 2)];
-        box = {
+        activeProfile().box = {
           top: Number(((bestStart / sampleH) * 100).toFixed(1)),
           left: Number(((midRun.start / sampleW) * 100).toFixed(1)),
           width: Number(((midRun.len / sampleW) * 100).toFixed(1)),
           height: Number((((bestEnd - bestStart) / sampleH) * 100).toFixed(1))
         };
-        saveBox();
-        syncBoxInputs();
+        saveState();
+        syncInputsFromActiveProfile();
         applyBoxStyles();
       }
-    }
-
-    function applyBoxStyles() {
-      photoSlot.style.top = box.top + "%";
-      photoSlot.style.left = box.left + "%";
-      photoSlot.style.width = box.width + "%";
-      photoSlot.style.height = box.height + "%";
-    }
-
-    function syncBoxInputs() {
-      boxTop.value = box.top;
-      boxLeft.value = box.left;
-      boxWidth.value = box.width;
-      boxHeight.value = box.height;
-      document.getElementById("topVal").textContent = box.top + "%";
-      document.getElementById("leftVal").textContent = box.left + "%";
-      document.getElementById("widthVal").textContent = box.width + "%";
-      document.getElementById("heightVal").textContent = box.height + "%";
-    }
-
-    function saveBox() {
-      localStorage.setItem(STORAGE_KEY_BOX, JSON.stringify(box));
     }
 
     // ================= WEBCAM =================
     async function initWebcam(deviceId = null) {
       cameraError.classList.add("hidden");
-      if (currentStream) {
-        currentStream.getTracks().forEach(t => t.stop());
-      }
+      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
 
       const constraints = {
         audio: false,
@@ -1279,20 +1597,11 @@
 
     // ================= CAPTURE & COMPOSITE =================
     function handleSnapOrRetake() {
-      if (isPreviewMode) {
-        exitPreviewMode();
-        return;
-      }
+      if (isPreviewMode) { exitPreviewMode(); return; }
       if (isCapturing) return;
-      if (!currentStream) {
-        alert("ไม่พบสัญญาณกล้อง Webcam กรุณาตรวจสอบในเมนูตั้งค่า");
-        return;
-      }
+      if (!currentStream) { alert("ไม่พบสัญญาณกล้อง Webcam กรุณาตรวจสอบในเมนูตั้งค่า"); return; }
 
-      if (countdownSec === 0) {
-        snapPhoto();
-        return;
-      }
+      if (countdownSec === 0) { snapPhoto(); return; }
 
       isCapturing = true;
       btnSnap.disabled = true;
@@ -1353,22 +1662,30 @@
     }
 
     function composeFinalNewspaper(sourceFrameCanvas) {
+      const p = activeProfile();
+      const tc = p.text;
+      const fc = p.fonts;
+      const box = p.box;
+      const isT2 = appState.mode === "t2";
+      const isCustom = appState.mode === "custom";
+
       const natW = templateImage.naturalWidth || 1200;
-      const natH = templateImage.naturalHeight || 1540;
+      const natH = templateImage.naturalHeight || (isT2 ? 1700 : 1540);
       const targetW = Math.max(natW, 2480);
       const targetH = Math.round(targetW * (natH / natW));
-      const scaleFactor = targetH / 1540;
+      const baseH = isT2 ? 1700 : 1540;
+      const scaleFactor = targetH / baseH;
 
       renderCanvas.width = targetW;
       renderCanvas.height = targetH;
       const ctx = renderCanvas.getContext("2d");
 
-      // 1. Template
+      // 1. Background Template
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, targetW, targetH);
       ctx.drawImage(templateImage, 0, 0, targetW, targetH);
 
-      // 2. B&W Photo inside dark rectangle
+      // 2. B&W Photo inside dark box
       const bx = (box.left / 100) * targetW;
       const by = (box.top / 100) * targetH;
       const bw = (box.width / 100) * targetW;
@@ -1381,15 +1698,11 @@
 
       let sx, sy, sWidth, sHeight;
       if (srcRatio > boxRatio) {
-        sHeight = sh;
-        sWidth = sh * boxRatio;
-        sx = (sw - sWidth) / 2;
-        sy = 0;
+        sHeight = sh; sWidth = sh * boxRatio;
+        sx = (sw - sWidth) / 2; sy = 0;
       } else {
-        sWidth = sw;
-        sHeight = sw / boxRatio;
-        sx = 0;
-        sy = (sh - sHeight) / 2;
+        sWidth = sw; sHeight = sw / boxRatio;
+        sx = 0; sy = (sh - sHeight) / 2;
       }
 
       ctx.save();
@@ -1400,113 +1713,87 @@
       ctx.drawImage(sourceFrameCanvas, sx, sy, sWidth, sHeight, bx, by, bw, bh);
       ctx.restore();
 
-      // 3. Header & Headline (Built-in or Override Header enabled)
       ctx.textBaseline = "alphabetic";
-      if (!isCustomTemplate || textConfig.overrideHeader) {
-        if (isCustomTemplate) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(targetW * 0.05, targetH * 0.038, targetW * 0.90, targetH * 0.115);
-          ctx.fillRect(targetW * 0.05, targetH * 0.162, targetW * 0.68, targetH * 0.038);
-          ctx.fillRect(targetW * 0.05, targetH * 0.215, targetW * 0.90, targetH * 0.132);
+
+      if (!isT2) {
+        // ===== TEMPLATE 1 / CUSTOM =====
+        if (!isCustom || tc.overrideHeader) {
+          if (isCustom) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(targetW * 0.05, targetH * 0.038, targetW * 0.90, targetH * 0.115);
+            ctx.fillRect(targetW * 0.05, targetH * 0.162, targetW * 0.68, targetH * 0.038);
+            ctx.fillRect(targetW * 0.05, targetH * 0.215, targetW * 0.90, targetH * 0.132);
+          }
+
+          ctx.fillStyle = "#2f2f2f";
+          ctx.textAlign = "center";
+          drawAutoFitCanvasText(ctx, tc.masthead || "", targetW * 0.5, targetH * (195 / 1540), targetW * 0.85, fc.mastheadFamily, Math.round(fc.mastheadSize * scaleFactor), 1);
+
+          ctx.textAlign = "left";
+          drawAutoFitCanvasText(ctx, tc.subLeft || "", targetW * (88 / 1200), targetH * (288 / 1540), targetW * 0.20, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
+
+          ctx.textAlign = "center";
+          drawAutoFitCanvasText(ctx, tc.subMid || "", targetW * 0.5, targetH * (288 / 1540), targetW * 0.25, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
+
+          ctx.fillStyle = "#333333";
+          drawAutoFitCanvasText(ctx, (tc.headline || "").toUpperCase(), targetW * 0.5, targetH * (512 / 1540), targetW * 0.85, fc.headlineFamily, Math.round(fc.headlineSize * scaleFactor), 1);
         }
 
-        ctx.fillStyle = "#2f2f2f";
+        if (!isCustom || tc.override) {
+          if (isCustom) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(targetW * 0.73, targetH * 0.162, targetW * 0.205, targetH * 0.038);
+            ctx.fillRect(targetW * 0.065, targetH * 0.763, targetW * 0.87, targetH * 0.17);
+          }
+
+          ctx.fillStyle = "#2f2f2f";
+          ctx.textAlign = "right";
+          drawAutoFitCanvasText(ctx, (tc.date || "").toUpperCase(), targetW * (1112 / 1200), targetH * (288 / 1540), targetW * 0.21, fc.dateFamily, Math.round(fc.dateSize * scaleFactor), 1);
+
+          ctx.fillStyle = "#333333";
+          ctx.textAlign = "center";
+          const bScale = fc.bottomScale / 100;
+          const bSize = Math.round(fc.bottomSize * scaleFactor);
+          drawAutoFitCanvasText(ctx, (tc.line1 || "").toUpperCase(), targetW * 0.5, targetH * (1300 / 1540), targetW * 0.85, fc.bottomFamily, bSize, bScale);
+          drawAutoFitCanvasText(ctx, (tc.line2 || "").toUpperCase(), targetW * 0.5, targetH * (1426 / 1540), targetW * 0.85, fc.bottomFamily, bSize, bScale);
+        }
+      } else {
+        // ===== TEMPLATE 2 =====
+        const [l1, l2] = splitTwoLines(tc.subLeft);
+        const [d1, d2] = splitTwoLines(tc.date);
+        const dSize = Math.round(fc.dateSize * scaleFactor);
+
+        ctx.fillStyle = "#1a1a1a";
         ctx.textAlign = "center";
-        drawAutoFitCanvasText(
-          ctx,
-          textConfig.masthead || "",
-          targetW * 0.5,
-          targetH * (195 / 1540),
-          targetW * 0.85,
-          fontConfig.mastheadFamily,
-          Math.round(fontConfig.mastheadSize * scaleFactor),
-          1
-        );
+        drawAutoFitCanvasText(ctx, l1, targetW * (185 / 1200), targetH * (124 / 1700), targetW * (220 / 1200), fc.dateFamily, dSize, 1);
+        drawAutoFitCanvasText(ctx, l2, targetW * (185 / 1200), targetH * (158 / 1700), targetW * (220 / 1200), fc.dateFamily, dSize, 1);
+
+        drawAutoFitCanvasText(ctx, tc.masthead || "", targetW * (597 / 1200), targetH * (154 / 1700), targetW * (550 / 1200), fc.mastheadFamily, Math.round(fc.mastheadSize * scaleFactor), 1);
 
         ctx.textAlign = "left";
-        drawAutoFitCanvasText(
-          ctx,
-          textConfig.subLeft || "",
-          targetW * (88 / 1200),
-          targetH * (288 / 1540),
-          targetW * 0.20,
-          fontConfig.dateFamily,
-          Math.round(fontConfig.dateSize * scaleFactor),
-          1
-        );
+        drawAutoFitCanvasText(ctx, d1, targetW * (936 / 1200), targetH * (124 / 1700), targetW * (185 / 1200), fc.dateFamily, dSize, 1);
+        drawAutoFitCanvasText(ctx, d2, targetW * (936 / 1200), targetH * (158 / 1700), targetW * (185 / 1200), fc.dateFamily, dSize, 1);
 
         ctx.textAlign = "center";
-        drawAutoFitCanvasText(
-          ctx,
-          textConfig.subMid || "",
-          targetW * 0.5,
-          targetH * (288 / 1540),
-          targetW * 0.25,
-          fontConfig.dateFamily,
-          Math.round(fontConfig.dateSize * scaleFactor),
-          1
-        );
+        drawAutoFitCanvasText(ctx, (tc.headline || "").toUpperCase(), targetW * 0.5, targetH * (286 / 1700), targetW * (1040 / 1200), fc.headlineFamily, Math.round(fc.headlineSize * scaleFactor), 1);
 
-        ctx.fillStyle = "#333333";
-        drawAutoFitCanvasText(
-          ctx,
-          (textConfig.headline || "").toUpperCase(),
-          targetW * 0.5,
-          targetH * (512 / 1540),
-          targetW * 0.85,
-          fontConfig.headlineFamily,
-          Math.round(fontConfig.headlineSize * scaleFactor),
-          1
-        );
-      }
+        ctx.fillStyle = "#0d0d0d";
+        const bScale = fc.bottomScale / 100;
+        const bSize = Math.round(fc.bottomSize * scaleFactor);
+        drawAutoFitCanvasText(ctx, (tc.line1 || "").toUpperCase(), targetW * 0.5, targetH * (508 / 1700), targetW * (1060 / 1200), fc.bottomFamily, bSize, bScale);
+        drawAutoFitCanvasText(ctx, (tc.line2 || "").toUpperCase(), targetW * 0.5, targetH * (716 / 1700), targetW * (1060 / 1200), fc.bottomFamily, bSize, bScale);
 
-      // 4. Date & Bottom 2 Lines
-      if (!isCustomTemplate || textConfig.override) {
-        if (isCustomTemplate) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(targetW * 0.73, targetH * 0.162, targetW * 0.205, targetH * 0.038);
-          ctx.fillRect(targetW * 0.065, targetH * 0.763, targetW * 0.87, targetH * 0.17);
-        }
-
-        ctx.fillStyle = "#2f2f2f";
-        ctx.textAlign = "right";
-        drawAutoFitCanvasText(
-          ctx,
-          (textConfig.date || "").toUpperCase(),
-          targetW * (1112 / 1200),
-          targetH * (288 / 1540),
-          targetW * 0.21,
-          fontConfig.dateFamily,
-          Math.round(fontConfig.dateSize * scaleFactor),
-          1
-        );
-
-        ctx.fillStyle = "#333333";
-        ctx.textAlign = "center";
-        const bScale = fontConfig.bottomScale / 100;
-        const bSize = Math.round(fontConfig.bottomSize * scaleFactor);
-
-        drawAutoFitCanvasText(
-          ctx,
-          (textConfig.line1 || "").toUpperCase(),
-          targetW * 0.5,
-          targetH * (1300 / 1540),
-          targetW * 0.85,
-          fontConfig.bottomFamily,
-          bSize,
-          bScale
-        );
-
-        drawAutoFitCanvasText(
-          ctx,
-          (textConfig.line2 || "").toUpperCase(),
-          targetW * 0.5,
-          targetH * (1426 / 1540),
-          targetW * 0.85,
-          fontConfig.bottomFamily,
-          bSize,
-          bScale
-        );
+        // Caption paragraph
+        const capFont = fc.captionFamily || "Georgia, 'Noto Serif Thai', serif";
+        const capSize = Math.round((fc.captionSize || 30) * scaleFactor);
+        ctx.fillStyle = "#1a1a1a";
+        ctx.textAlign = "left";
+        ctx.font = `600 ${capSize}px ${capFont}`;
+        const lines = wrapTextLines(ctx, tc.caption || "", targetW * (1088 / 1200));
+        const lineH = Math.round(capSize * 1.42);
+        lines.slice(0, 4).forEach((line, idx) => {
+          ctx.fillText(line, targetW * (56 / 1200), targetH * (1552 / 1700) + idx * lineH);
+        });
       }
 
       capturedDataUrl = renderCanvas.toDataURL("image/png", 1.0);
@@ -1539,7 +1826,6 @@
       window.print();
     });
 
-    // Delay pills
     document.querySelectorAll(".timer-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".timer-pill").forEach(b => b.classList.remove("active"));
@@ -1548,143 +1834,139 @@
       });
     });
 
-    // B&W Tone pills
     document.querySelectorAll(".tone-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tone-pill").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        tone = {
-          contrast: Number(btn.dataset.contrast),
-          brightness: Number(btn.dataset.brightness)
-        };
+        tone = { contrast: Number(btn.dataset.contrast), brightness: Number(btn.dataset.brightness) };
         applyToneFilter();
       });
     });
 
     window.addEventListener("keydown", (e) => {
       if (settingsModal.classList.contains("open")) return;
-      if (e.code === "Space" && !["INPUT", "SELECT"].includes(document.activeElement.tagName)) {
+      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
         e.preventDefault();
         if (!isPreviewMode) handleSnapOrRetake();
       }
     });
 
-    // Settings Modal Controls
+    // Settings Modal
     const openSettings = () => settingsModal.classList.add("open");
     const closeSettings = () => settingsModal.classList.remove("open");
-
     document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
     document.getElementById("btnCloseSettingsTop").addEventListener("click", closeSettings);
     document.getElementById("btnSaveCloseSettings").addEventListener("click", closeSettings);
-    settingsModal.addEventListener("click", (e) => {
-      if (e.target === settingsModal) closeSettings();
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
+
+    // Template Selection
+    btnSelectTpl1.addEventListener("click", () => {
+      appState.mode = "t1";
+      saveState();
+      activateTemplateMode(false);
     });
 
-    // Text inputs
-    function onTextChange() {
-      textConfig = {
-        ...textConfig,
-        override: overrideTextToggle.checked,
-        overrideHeader: overrideHeaderToggle.checked,
-        masthead: inputMasthead.value,
-        date: inputDate.value,
-        headline: inputHeadline.value,
-        line1: inputLine1.value,
-        line2: inputLine2.value
-      };
-      saveTextConfig();
-      applyTextAndFonts();
-    }
-
-    [overrideTextToggle, overrideHeaderToggle].forEach(el => el.addEventListener("change", onTextChange));
-    [inputMasthead, inputDate, inputHeadline, inputLine1, inputLine2].forEach(el => el.addEventListener("input", onTextChange));
-
-    // Font inputs
-    function onFontChange() {
-      fontConfig = {
-        mastheadFamily: fontMasthead.value,
-        mastheadSize: Number(sizeMasthead.value),
-        dateFamily: fontDate.value,
-        dateSize: Number(sizeDate.value),
-        headlineFamily: fontHeadline.value,
-        headlineSize: Number(sizeHeadline.value),
-        bottomFamily: fontBottom.value,
-        bottomSize: Number(sizeBottom.value),
-        bottomScale: Number(scaleBottom.value)
-      };
-      saveFontConfig();
-      syncFontInputs();
-      applyTextAndFonts();
-    }
-
-    [fontMasthead, sizeMasthead, fontDate, sizeDate, fontHeadline, sizeHeadline, fontBottom, sizeBottom, scaleBottom]
-      .forEach(el => el.addEventListener("input", onFontChange));
-
-    document.getElementById("btnApplyAllFonts").addEventListener("click", () => {
-      const f = globalFontSelect.value;
-      fontConfig.mastheadFamily = f;
-      fontConfig.dateFamily = f;
-      fontConfig.headlineFamily = f;
-      fontConfig.bottomFamily = f;
-      saveFontConfig();
-      syncFontInputs();
-      applyTextAndFonts();
+    btnSelectTpl2.addEventListener("click", () => {
+      appState.mode = "t2";
+      saveState();
+      activateTemplateMode(false);
     });
 
-    document.getElementById("btnResetFonts").addEventListener("click", () => {
-      fontConfig = { ...DEFAULT_FONTS };
-      saveFontConfig();
-      syncFontInputs();
-      applyTextAndFonts();
-    });
-
-    // Template Upload & Reset
     document.getElementById("templateUpload").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = reader.result;
-        try { localStorage.setItem(STORAGE_KEY_TEMPLATE, dataUrl); } catch (_) {}
-        loadTemplate(dataUrl, true, true);
+        appState.customDataUrl = reader.result;
+        appState.mode = "custom";
+        saveState();
+        activateTemplateMode(true);
       };
       reader.readAsDataURL(file);
-    });
-
-    document.getElementById("btnResetTemplate").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY_TEMPLATE);
-      box = { ...DEFAULT_BOX };
-      saveBox();
-      syncBoxInputs();
-      loadTemplate(createFallbackTemplateDataUrl(), false, false);
     });
 
     document.getElementById("btnAutoDetect").addEventListener("click", () => {
       detectDarkRectangle(templateImage);
     });
 
-    mirrorToggle.addEventListener("change", () => {
-      photoSlot.classList.toggle("mirrored", mirrorToggle.checked);
+    // Text inputs
+    function onTextChange() {
+      const t = activeProfile().text;
+      t.override = overrideTextToggle.checked;
+      t.overrideHeader = overrideHeaderToggle.checked;
+      t.masthead = inputMasthead.value;
+      t.subLeft = inputSubLeft.value;
+      t.date = inputDate.value;
+      t.headline = inputHeadline.value;
+      t.line1 = inputLine1.value;
+      t.line2 = inputLine2.value;
+      t.caption = inputCaption.value;
+      saveState();
+      applyTextAndFonts();
+    }
+
+    [overrideTextToggle, overrideHeaderToggle].forEach(el => el.addEventListener("change", onTextChange));
+    [inputMasthead, inputSubLeft, inputDate, inputHeadline, inputLine1, inputLine2, inputCaption]
+      .forEach(el => el.addEventListener("input", onTextChange));
+
+    // Font inputs
+    function onFontChange() {
+      const f = activeProfile().fonts;
+      f.mastheadFamily = fontMasthead.value;
+      f.mastheadSize = Number(sizeMasthead.value);
+      f.dateFamily = fontDate.value;
+      f.dateSize = Number(sizeDate.value);
+      f.headlineFamily = fontHeadline.value;
+      f.headlineSize = Number(sizeHeadline.value);
+      f.bottomFamily = fontBottom.value;
+      f.bottomSize = Number(sizeBottom.value);
+      f.bottomScale = Number(scaleBottom.value);
+      f.captionFamily = fontCaption.value;
+      f.captionSize = Number(sizeCaption.value);
+      saveState();
+      syncInputsFromActiveProfile();
+      applyTextAndFonts();
+    }
+
+    [fontMasthead, sizeMasthead, fontDate, sizeDate, fontHeadline, sizeHeadline, fontBottom, sizeBottom, scaleBottom, fontCaption, sizeCaption]
+      .forEach(el => el.addEventListener("input", onFontChange));
+
+    document.getElementById("btnApplyAllFonts").addEventListener("click", () => {
+      const fam = globalFontSelect.value;
+      const f = activeProfile().fonts;
+      f.mastheadFamily = fam;
+      f.dateFamily = fam;
+      f.headlineFamily = fam;
+      f.bottomFamily = fam;
+      f.captionFamily = fam;
+      saveState();
+      syncInputsFromActiveProfile();
+      applyTextAndFonts();
     });
 
-    cameraSelect.addEventListener("change", () => {
-      initWebcam(cameraSelect.value);
+    document.getElementById("btnResetFonts").addEventListener("click", () => {
+      const base = appState.mode === "t2" ? PRESETS.t2.fonts : PRESETS.t1.fonts;
+      activeProfile().fonts = { ...base };
+      saveState();
+      syncInputsFromActiveProfile();
+      applyTextAndFonts();
     });
 
-    guideToggle.addEventListener("change", () => {
-      photoSlot.classList.toggle("show-guide", guideToggle.checked);
-    });
+    // Camera & Box Sliders
+    mirrorToggle.addEventListener("change", () => photoSlot.classList.toggle("mirrored", mirrorToggle.checked));
+    cameraSelect.addEventListener("change", () => initWebcam(cameraSelect.value));
+    guideToggle.addEventListener("change", () => photoSlot.classList.toggle("show-guide", guideToggle.checked));
 
     [boxTop, boxLeft, boxWidth, boxHeight].forEach(input => {
       input.addEventListener("input", () => {
-        box = {
+        activeProfile().box = {
           top: Number(boxTop.value),
           left: Number(boxLeft.value),
           width: Number(boxWidth.value),
           height: Number(boxHeight.value)
         };
-        saveBox();
-        syncBoxInputs();
+        saveState();
+        syncInputsFromActiveProfile();
         applyBoxStyles();
       });
     });
@@ -1693,36 +1975,36 @@
     (function init() {
       populateFontSelects();
 
-      const savedBox = localStorage.getItem(STORAGE_KEY_BOX);
-      if (savedBox) {
-        try { box = JSON.parse(savedBox); } catch (_) {}
+      const saved = localStorage.getItem(STORAGE_KEY_STATE);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState = {
+            mode: parsed.mode || "t1",
+            customDataUrl: parsed.customDataUrl || null,
+            t1: {
+              box: { ...PRESETS.t1.box, ...(parsed.t1?.box || {}) },
+              text: { ...PRESETS.t1.text, ...(parsed.t1?.text || {}) },
+              fonts: { ...PRESETS.t1.fonts, ...(parsed.t1?.fonts || {}) }
+            },
+            t2: {
+              box: { ...PRESETS.t2.box, ...(parsed.t2?.box || {}) },
+              text: { ...PRESETS.t2.text, ...(parsed.t2?.text || {}) },
+              fonts: { ...PRESETS.t2.fonts, ...(parsed.t2?.fonts || {}) }
+            },
+            custom: {
+              box: { ...PRESETS.t1.box, ...(parsed.custom?.box || {}) },
+              text: { ...PRESETS.t1.text, ...(parsed.custom?.text || {}) },
+              fonts: { ...PRESETS.t1.fonts, ...(parsed.custom?.fonts || {}) }
+            }
+          };
+          if (appState.mode === "custom" && !appState.customDataUrl) {
+            appState.mode = "t1";
+          }
+        } catch (_) {}
       }
-      syncBoxInputs();
 
-      const savedText = localStorage.getItem(STORAGE_KEY_TEXT);
-      if (savedText) {
-        try { textConfig = { ...DEFAULT_TEXT, ...JSON.parse(savedText) }; } catch (_) {}
-      }
-      overrideTextToggle.checked = textConfig.override;
-      overrideHeaderToggle.checked = textConfig.overrideHeader;
-      inputMasthead.value = textConfig.masthead;
-      inputDate.value = textConfig.date;
-      inputHeadline.value = textConfig.headline;
-      inputLine1.value = textConfig.line1;
-      inputLine2.value = textConfig.line2;
-
-      const savedFonts = localStorage.getItem(STORAGE_KEY_FONTS);
-      if (savedFonts) {
-        try { fontConfig = { ...DEFAULT_FONTS, ...JSON.parse(savedFonts) }; } catch (_) {}
-      }
-      syncFontInputs();
-
-      const savedTpl = localStorage.getItem(STORAGE_KEY_TEMPLATE);
-      if (savedTpl) {
-        loadTemplate(savedTpl, true, false);
-      } else {
-        loadTemplate(createFallbackTemplateDataUrl(), false, false);
-      }
+      activateTemplateMode(false);
 
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => applyTextAndFonts());
